@@ -1,0 +1,34 @@
+import os
+from playwright.sync_api import sync_playwright, expect
+
+# The deterministic smoke isolates actual browser/WebGL and UI wiring from
+# external provider availability. Optional real mode exercises live data.
+live = os.getenv('HUXLEY_LIVE_BROWSER') == '1'
+with sync_playwright() as p:
+    browser = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
+    page = browser.new_page(viewport={'width': 1280, 'height': 850})
+    errors=[]
+    page.on('pageerror',lambda err:errors.append(str(err)))
+    if not live:
+        # Same MapLibre engine with empty legitimate style. No synthetic map evidence.
+        page.route('https://tiles.openfreemap.org/styles/liberty',lambda route:route.fulfill(json={'version':8,'sources':{},'layers':[{'id':'background','type':'background','paint':{'background-color':'#495b53'}}]},headers={'access-control-allow-origin':'*'}))
+        page.route('https://s3.amazonaws.com/elevation-tiles-prod/**',lambda route:route.fulfill(status=503,headers={'access-control-allow-origin':'*'}))
+        page.route('https://api.open-meteo.com/**',lambda route:route.fulfill(status=503,headers={'access-control-allow-origin':'*'}))
+    page.goto('http://127.0.0.1:4173/')
+    expect(page.get_by_role('heading',name='Palawan, Philippines')).to_be_visible()
+    expect(page.locator('canvas.maplibregl-canvas')).to_have_count(1,timeout=30000)
+    expect(page.get_by_label('Official statistical area')).to_be_visible(timeout=15000)
+    page.get_by_label('Official statistical area').select_option('puerto-princesa')
+    expect(page.get_by_text('Population: 316,384',exact=False)).to_be_visible()
+    if live:
+        expect(page.locator('#map-status')).to_contain_text('Map connected',timeout=90000)
+        expect(page.locator('#elevation')).not_to_have_text('Unavailable',timeout=45000)
+    else:
+        expect(page.locator('#elevation')).to_have_text('Unavailable',timeout=30000)
+    page.get_by_role('button',name='Fly',exact=True).click()
+    page.get_by_role('button',name='Refresh land weather').click()
+    if not live:
+        expect(page.get_by_text('Model unavailable:',exact=False)).to_be_visible(timeout=30000)
+    page.screenshot(path='browser-smoke.png')
+    assert not errors, errors
+    browser.close()
