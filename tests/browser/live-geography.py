@@ -43,12 +43,32 @@ def png_rgb_rows(blob):
         rows.append(row);previous=row
     return w,h,bpp,rows
 
+def capture_canvas(page, canvas):
+    """Take an actual screenshot of the canvas bounds, not a synthesized image.
+    Page screenshot avoids the element-stability animation wait on continuously
+    rendering maps while preserving viewport-bounded geographic evidence.
+    """
+    bounds=canvas.bounding_box(timeout=15000)
+    assert bounds and bounds['width'] >= 320 and bounds['height'] >= 240, bounds
+    viewport=page.viewport_size
+    assert viewport, 'A fixed viewport is required'
+    assert bounds['x'] >= 0 and bounds['y'] >= 0, bounds
+    assert bounds['x']+bounds['width'] <= viewport['width']+0.01, bounds
+    assert bounds['y']+bounds['height'] <= viewport['height']+0.01, bounds
+    blob=page.screenshot(clip=bounds,timeout=30000,scale='css')
+    assert blob[:8] == b'\x89PNG\r\n\x1a\n' and blob[12:16] == b'IHDR'
+    width,height=struct.unpack('>II',blob[16:24])
+    assert abs(width-bounds['width']) <= 1 and abs(height-bounds['height']) <= 1, (bounds,width,height)
+    return blob
+
 def observed_colors(blob):
     w,h,bpp,rows=png_rgb_rows(blob)
     # Ignore border/controls, sample central canvas rather than sidebar.
     return len({tuple(rows[y][x*bpp:x*bpp+3]) for y in range(h//4,3*h//4,7) for x in range(w//4,3*w//4,7)})
 
 result={'kind':'live-geography-browser','town':'Puerto Princesa','provider_responses':[],'assertions':[]}
+# MapLibre loads fonts independently; avoid unrelated DOM font promises.
+os.environ['PW_TEST_SCREENSHOT_NO_FONTS_READY']='1'
 with sync_playwright() as p:
     browser=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     page=browser.new_page(viewport={'width':1280,'height':850})
@@ -62,7 +82,8 @@ with sync_playwright() as p:
     page.on('response',response)
     page.goto(os.getenv('HUXLEY_PREVIEW_URL','http://127.0.0.1:4173/'))
     expect(page.locator('#map-status')).to_contain_text('Map connected',timeout=90000)
-    page.locator('canvas.maplibregl-canvas').screenshot(path='live-geography-overview.png')
+    canvas=page.locator('canvas.maplibregl-canvas')
+    Path('live-geography-overview.png').write_bytes(capture_canvas(page,canvas))
     page.locator('.places').get_by_role('button',name='Puerto Princesa',exact=True).click()
     expect(page.locator('#lat')).to_have_text('9.73920°',timeout=30000)
     expect(page.locator('#lng')).to_have_text('118.73840°',timeout=30000)
@@ -79,7 +100,7 @@ with sync_playwright() as p:
     result['assertions']+=['live vector tile HTTP200','live DEM tile HTTP200','selected town with numeric DEM elevation']
     # Map canvas only, actual browser screenshot; require varied map pixels.
     canvas=page.locator('canvas.maplibregl-canvas')
-    first=canvas.screenshot();Path('live-geography-town.png').write_bytes(first)
+    first=capture_canvas(page,canvas);Path('live-geography-town.png').write_bytes(first)
     colors=observed_colors(first);assert colors>20, f'Map rendered too few distinct colors ({colors})'
     result['town_colors']=colors
     page.get_by_role('button',name='Overview',exact=True).click()
@@ -87,15 +108,15 @@ with sync_playwright() as p:
     page.wait_for_timeout(650)
     canvas.click(position={'x':150,'y':150})
     page.wait_for_timeout(250)
-    before=canvas.screenshot()
+    before=capture_canvas(page,canvas)
     page.keyboard.down('w');page.wait_for_timeout(600);page.keyboard.up('w')
     page.wait_for_timeout(500)
-    after=canvas.screenshot();Path('live-geography-travel.png').write_bytes(after)
+    after=capture_canvas(page,canvas);Path('live-geography-travel.png').write_bytes(after)
     assert hashlib.sha256(before).digest()!=hashlib.sha256(after).digest(), 'No visible canvas change after navigation'
     result['assertions']+=['rendered map canvas distinct color sample','canvas changed after overview movement']
     result['town_screenshot_sha256']=hashlib.sha256(first).hexdigest()
     result['travel_screenshot_sha256']=hashlib.sha256(after).hexdigest()
-    result['observations']='Live provider transport, rendered canvas, numeric DEM and movement. Does not establish each rendered feature identity or visual fidelity.'
+    result['observations']='Live provider transport, actual viewport-clipped rendered canvas, numeric DEM and movement. Does not establish each rendered feature identity or visual fidelity.'
     assert not errors,errors
     Path('live-geography-evidence.json').write_text(json.dumps(result,indent=2)+'\n')
     browser.close()
