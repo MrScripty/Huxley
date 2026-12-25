@@ -1,2 +1,33 @@
 # Huxley
-Digital twin of Palawan, Phillipines
+
+Huxley is a browser-native TypeScript geospatial digital-twin foundation for Palawan. The map streams OpenStreetMap-derived vector tiles with real DEM terrain; it does not yet replace a physical survey, engineering analysis or commercial research dataset.
+
+## Run
+Node 22.12+ or 24. Install pinned dependencies with `npm ci`.
+```sh
+npm run check
+npm test
+npm run build
+npm run dev -- --host 127.0.0.1
+```
+Vite produces `dist/`, a relative-path static site. GitHub Pages: create a public repository, push main, select GitHub Actions under Settings → Pages. The included workflow checks TypeScript and unit tests, builds and deploys. It needs no backend or API secret, but live data requires Internet connectivity.
+ 
+## Explore
+Choose a destination or pan continuously; wheel to zoom and rotate by right dragging. Overview, walk, drive and fly choose camera presets with different W/A/S/D movement speeds; Q/E turn. Touch controls are available. These are free navigation camera modes, not first-person avatars, road routing, collision or vehicle physics. Click places or map points for coordinates, terrain elevation, nearby rendered OSM feature labels and solar geometry in Philippine time. Toggle mapped data layers. Fetch timestamped model weather at a selected point. Elevation screening compares a single point against a user threshold only.
+
+## Provenance and limitations
+- OpenFreeMap/OSM: real mapped road, waterway, land cover and building footprints, not comprehensive cadastral or vegetation surveys; variable coverage and height accuracy. OSM data ODbL; preserve attribution.
+- AWS Terrain Tiles: source-dependent DEM resolution and date; no bathymetry. Terrain exaggeration 1.0. Attribution: https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+- Open-Meteo: public model output, no claim of station readings; free API noncommercial terms and usage limits.
+- NOAA approximate solar geometry: geographic azimuth/elevation and approximate building light, not full shadows, irradiation or annual exposure.
+- Point threshold analysis is neither a flood forecast nor coastal hydraulic connectivity model. Engineering and official planning decisions need separate validated data.
+- Data layers listed as references or unavailable are not integrated. Palawan province includes outlying islands and excludes Puerto Princesa in some provincial statistical products; do not confuse the statistical boundaries with the main island.
+- No private cameras, private personal records, protected wildlife coordinates, detailed utility topology or live individual vessel monitoring. Aggregate civilian service and environmental statistics can be added when licensed. Do not infer absence of an unmapped feature.
+- Streaming tiles removes explicit scene transitions but network availability and device WebGL capability govern actual detail; missing data must not be interpreted as zero. No production uptime commitment from third-party providers.
+
+See [data roadmap](docs/data-roadmap.md) for acquisition and scientific qualification steps.
+
+## Verification
+TypeScript compile, geometry/sun/screening unit tests and static production build passed in the development environment. Live map-provider and DEM HTTP requests were separately checked; full browser/WebGL acceptance still required. No geographic surveying, native device performance or scientific validity is claimed.
+
+App code: Apache-2.0; map and data providers retain their own licenses.
