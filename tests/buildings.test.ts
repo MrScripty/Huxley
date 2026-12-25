@@ -15,3 +15,17 @@ test('unlabeled buildings are inspectable, overlapping POI does not steal extrud
  assert.equal(pickFeature([poi,footprint,face]),face);assert.equal(pickFeature([poi,footprint]),footprint);
  assert.equal(describeBuilding(face.properties).title,'Mapped building footprint');assert.match(describeBuilding(face.properties).description,/not survey/);
 });
+import {validateStyleMin} from '@maplibre/maplibre-gl-style-spec';
+import {BUILDING_3D_MIN_ZOOM,BUILDING_FULL_HEIGHT_ZOOM} from '../src/buildings.ts';
+test('building LOD and provider color expression validate against installed MapLibre style spec',()=>{
+ const layer=buildingLayer('openmaptiles');
+ assert.equal(layer.minzoom,BUILDING_3D_MIN_ZOOM);
+ assert.ok(BUILDING_FULL_HEIGHT_ZOOM>BUILDING_3D_MIN_ZOOM);
+ const report=validateStyleMin({version:8,sources:{openmaptiles:{type:'vector',tiles:['https://example.invalid/{z}/{x}/{y}.pbf']}},layers:[layer]});
+ assert.deepEqual(report.map(e=>e.message),[]);
+ assert.equal(layer.type,'fill-extrusion');
+ if(layer.type==='fill-extrusion'){
+  assert.deepEqual(layer.paint?.['fill-extrusion-height'],['interpolate',['linear'],['zoom'],BUILDING_3D_MIN_ZOOM,0,BUILDING_FULL_HEIGHT_ZOOM,['to-number',['get','render_height'],0]]);
+  assert.deepEqual(layer.paint?.['fill-extrusion-base'],['interpolate',['linear'],['zoom'],BUILDING_3D_MIN_ZOOM,0,BUILDING_FULL_HEIGHT_ZOOM,['to-number',['get','render_min_height'],0]]);
+ }
+});
