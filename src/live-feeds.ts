@@ -19,7 +19,7 @@ export function decode(kind:FeedKind,p:Point,value:unknown,now=new Date()):Snaps
  const d=record(value), current=record(d.current),units=record(d.current_units)
  if(typeof current.time!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(current.time)||d.utc_offset_seconds!==0)throw Error('Unknown model valid time or timezone')
  const time=new Date(current.time+'Z');
- if(!Number.isFinite(time.getTime()))throw Error('Invalid model valid time')
+ if(!Number.isFinite(time.getTime())||time.toISOString().slice(0,current.time.length)!==current.time)throw Error('Invalid model valid time')
  const readings=Object.entries(definitions[kind].fields).map(([key,label])=>{
  const val=current[key],unit=units[key];return {label,value:typeof val==='number'&&Number.isFinite(val)&&typeof unit==='string'?val:null,unit:typeof unit==='string'?unit:''}
  })
@@ -30,6 +30,15 @@ export function snapshotStatus(s:Snapshot,now=Date.now()):'current interval'|'st
  const age=now-Date.parse(s.validAt)
  if(age < -30*60000)return 'future interval'
  return age>2*3600000?'stale interval':'current interval'
+}
+// The threshold is based on modeled interval time, not the time data was downloaded.
+export function nextStatusChange(s:Snapshot,now=Date.now()):number|null {
+ const valid=Date.parse(s.validAt)
+ if(!Number.isFinite(valid)||!Number.isFinite(now))return null
+ const age=now-valid
+ if(age < -30*60000)return valid-30*60000
+ if(age <= 2*3600000)return valid+2*3600000+1
+ return null
 }
 export async function requestFeed(kind:FeedKind,p:Point,signal:AbortSignal,fetcher:Fetcher=fetch):Promise<Snapshot>{
  const response=await fetcher(feedUrl(kind,p),{signal:AbortSignal.any([signal,AbortSignal.timeout(12000)])})
