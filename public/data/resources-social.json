@@ -1,0 +1,464 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-25",
+  "status": "source-verified-static",
+  "sources": [
+    {
+      "id": "quickstat",
+      "title": "Palawan QuickStat, August 2026",
+      "url": "https://rssomimaropa.psa.gov.ph/system/files/publication/2026-QSTAT-009%20-%20QuickStat%20-%20August%202026.pdf.pdf",
+      "release": "2026-10-07",
+      "locator": "2026-QS-009, p.1",
+      "attribution": "Philippine Statistics Authority",
+      "license": "CC BY 4.0 unless otherwise specified"
+    },
+    {
+      "id": "social",
+      "title": "MIMAROPA QuickStat, social sector, November 2026",
+      "url": "https://rssomimaropa.psa.gov.ph/system/files/publication/QuickStat17112026-SOC.pdf",
+      "release": "2026-11",
+      "locator": "pp. 3–4, family income / expenditure and poverty",
+      "attribution": "Philippine Statistics Authority",
+      "license": "CC BY 4.0 unless otherwise specified"
+    },
+    {
+      "id": "fish",
+      "title": "2025 fish situation report",
+      "url": "https://rssomimaropa.psa.gov.ph/system/files/infographics/2026-IG-038%202025%20Fisheries.pdf",
+      "release": "2026-03-24",
+      "locator": "2026-IG-038, total, subsectors and species",
+      "attribution": "Philippine Statistics Authority",
+      "license": "CC BY 4.0 unless otherwise specified"
+    },
+    {
+      "id": "palay",
+      "title": "2025 Palay Situation, final results",
+      "url": "https://rssomimaropa.psa.gov.ph/content/2025-palay-situation-mimaropa-region-final-results",
+      "release": "2026-05-06",
+      "locator": "2026-SR-030, Tables 1–3",
+      "attribution": "Philippine Statistics Authority",
+      "license": "CC BY 4.0 unless otherwise specified"
+    },
+    {
+      "id": "corn",
+      "title": "2025 Corn Situation, final results",
+      "url": "https://rssomimaropa.psa.gov.ph/content/2025-corn-situation-mimaropa-region-final-results",
+      "release": "2026-05-20",
+      "locator": "2026-SR-032, Tables 1–2",
+      "attribution": "Philippine Statistics Authority",
+      "license": "CC BY 4.0 unless otherwise specified"
+    }
+  ],
+  "scopes": [
+    {
+      "id": "palawan-production-scope",
+      "label": "Palawan as reported by agricultural survey",
+      "geography": "province-level production, Puerto Princesa inclusion not separately identified on QuickStat table; do not join to the statistical province polygon or combine with city values"
+    },
+    {
+      "id": "palawan-plus-ppc",
+      "label": "Palawan including Puerto Princesa City",
+      "geography": "combined provincial fisheries reporting, explicitly includes city"
+    },
+    {
+      "id": "palawan-province",
+      "label": "Palawan excluding Puerto Princesa City",
+      "geography": "separate statistical province in social survey"
+    },
+    {
+      "id": "puerto-princesa",
+      "label": "City of Puerto Princesa",
+      "geography": "separate highly urbanized city"
+    }
+  ],
+  "series": [
+    {
+      "id": "palay-production",
+      "label": "Palay production",
+      "unit": "metric tons",
+      "sourceId": "quickstat",
+      "scopeId": "palawan-production-scope",
+      "values": {
+        "2022": 433395,
+        "2023": 461925,
+        "2024": 453839,
+        "2025": 454528
+      },
+      "confirmed2025SourceId": "palay"
+    },
+    {
+      "id": "palay-harvested",
+      "label": "Palay harvested area",
+      "unit": "hectares",
+      "sourceId": "quickstat",
+      "scopeId": "palawan-production-scope",
+      "values": {
+        "2022": 111118,
+        "2023": 117460,
+        "2024": 115737,
+        "2025": 114578
+      },
+      "confirmed2025SourceId": "palay"
+    },
+    {
+      "id": "corn-production",
+      "label": "Corn production",
+      "unit": "metric tons",
+      "sourceId": "quickstat",
+      "scopeId": "palawan-production-scope",
+      "values": {
+        "2022": 20375,
+        "2023": 19471,
+        "2024": 18968,
+        "2025": 18676
+      },
+      "confirmed2025SourceId": "corn"
+    },
+    {
+      "id": "corn-harvested",
+      "label": "Corn harvested area",
+      "unit": "hectares",
+      "sourceId": "quickstat",
+      "scopeId": "palawan-production-scope",
+      "values": {
+        "2022": 6415,
+        "2023": 6198,
+        "2024": 6078,
+        "2025": 5922
+      },
+      "confirmed2025SourceId": "corn"
+    },
+    {
+      "id": "coconut-production",
+      "label": "Coconut production",
+      "unit": "metric tons",
+      "sourceId": "quickstat",
+      "scopeId": "palawan-production-scope",
+      "values": {
+        "2022": 530123,
+        "2023": 424730,
+        "2024": 421452,
+        "2025": 433724
+      }
+    },
+    {
+      "id": "coconut-harvested",
+      "label": "Coconut harvested area",
+      "unit": "hectares",
+      "sourceId": "quickstat",
+      "scopeId": "palawan-production-scope",
+      "values": {
+        "2022": 98642,
+        "2023": 108150,
+        "2024": 108290,
+        "2025": 108290
+      }
+    },
+    {
+      "id": "banana-production",
+      "label": "Banana production",
+      "unit": "metric tons",
+      "sourceId": "quickstat",
+      "scopeId": "palawan-production-scope",
+      "values": {
+        "2022": 23602,
+        "2023": 24923,
+        "2024": 23513,
+        "2025": 23309
+      }
+    },
+    {
+      "id": "banana-harvested",
+      "label": "Banana harvested area",
+      "unit": "hectares",
+      "sourceId": "quickstat",
+      "scopeId": "palawan-production-scope",
+      "values": {
+        "2022": 3121,
+        "2023": 4006,
+        "2024": 4152,
+        "2025": 4225
+      }
+    },
+    {
+      "id": "carabao",
+      "label": "Carabao production",
+      "unit": "metric tons liveweight",
+      "sourceId": "quickstat",
+      "scopeId": "palawan-production-scope",
+      "values": {
+        "2022": 2144,
+        "2023": 2216,
+        "2024": 1706,
+        "2025": 1466
+      }
+    },
+    {
+      "id": "cattle",
+      "label": "Cattle production",
+      "unit": "metric tons liveweight",
+      "sourceId": "quickstat",
+      "scopeId": "palawan-production-scope",
+      "values": {
+        "2022": 4349,
+        "2023": 4820,
+        "2024": 4965,
+        "2025": 5600
+      }
+    },
+    {
+      "id": "goat",
+      "label": "Goat production",
+      "unit": "metric tons liveweight",
+      "sourceId": "quickstat",
+      "scopeId": "palawan-production-scope",
+      "values": {
+        "2022": 1385,
+        "2023": 1413,
+        "2024": 1127,
+        "2025": 845
+      }
+    },
+    {
+      "id": "hog",
+      "label": "Hog production",
+      "unit": "metric tons liveweight",
+      "sourceId": "quickstat",
+      "scopeId": "palawan-production-scope",
+      "values": {
+        "2022": 45361,
+        "2023": 50507,
+        "2024": 53694,
+        "2025": 52998
+      }
+    },
+    {
+      "id": "chicken",
+      "label": "Chicken production",
+      "unit": "metric tons",
+      "sourceId": "quickstat",
+      "scopeId": "palawan-production-scope",
+      "values": {
+        "2022": 6500,
+        "2023": 5497,
+        "2024": 6693,
+        "2025": 7097
+      }
+    },
+    {
+      "id": "duck",
+      "label": "Duck production",
+      "unit": "metric tons",
+      "sourceId": "quickstat",
+      "scopeId": "palawan-production-scope",
+      "values": {
+        "2022": 194,
+        "2023": 224,
+        "2024": 237,
+        "2025": 242
+      }
+    },
+    {
+      "id": "chicken-eggs",
+      "label": "Chicken egg production",
+      "unit": "metric tons",
+      "sourceId": "quickstat",
+      "scopeId": "palawan-production-scope",
+      "values": {
+        "2022": 3976,
+        "2023": 3897,
+        "2024": 2954,
+        "2025": 3002
+      }
+    },
+    {
+      "id": "duck-eggs",
+      "label": "Duck egg production",
+      "unit": "metric tons",
+      "sourceId": "quickstat",
+      "scopeId": "palawan-production-scope",
+      "values": {
+        "2022": 301,
+        "2023": 299,
+        "2024": 299,
+        "2025": 280
+      }
+    },
+    {
+      "id": "fish-total",
+      "label": "Total fisheries production",
+      "unit": "metric tons",
+      "sourceId": "fish",
+      "scopeId": "palawan-plus-ppc",
+      "values": {
+        "2024": 409683.17,
+        "2025": 415116.28
+      }
+    },
+    {
+      "id": "aquaculture",
+      "label": "Aquaculture production",
+      "unit": "metric tons",
+      "sourceId": "fish",
+      "scopeId": "palawan-plus-ppc",
+      "values": {
+        "2024": 286388.9,
+        "2025": 282868.39
+      }
+    },
+    {
+      "id": "fish-commercial",
+      "label": "Commercial fisheries",
+      "unit": "metric tons",
+      "sourceId": "fish",
+      "scopeId": "palawan-plus-ppc",
+      "values": {
+        "2024": 16380.92,
+        "2025": 19659.59
+      }
+    },
+    {
+      "id": "inland-municipal",
+      "label": "Inland municipal fisheries",
+      "unit": "metric tons",
+      "sourceId": "fish",
+      "scopeId": "palawan-plus-ppc",
+      "values": {
+        "2024": 48.99,
+        "2025": 28.66
+      }
+    },
+    {
+      "id": "marine-municipal",
+      "label": "Marine municipal fisheries",
+      "unit": "metric tons",
+      "sourceId": "fish",
+      "scopeId": "palawan-plus-ppc",
+      "values": {
+        "2024": 106864.36,
+        "2025": 112559.64
+      }
+    },
+    {
+      "id": "seaweed",
+      "label": "Seaweed production",
+      "unit": "metric tons",
+      "sourceId": "fish",
+      "scopeId": "palawan-plus-ppc",
+      "values": {
+        "2025": 279989.34
+      }
+    },
+    {
+      "id": "palawan-province-income",
+      "label": "Annual average family income",
+      "unit": "PHP",
+      "scopeId": "palawan-province",
+      "sourceId": "social",
+      "values": {
+        "2021": 235610,
+        "2023": 244420,
+        "2025": 279410
+      },
+      "status": "2025 preliminary where marked by publication; do not infer individual incomes"
+    },
+    {
+      "id": "puerto-princesa-income",
+      "label": "Annual average family income",
+      "unit": "PHP",
+      "scopeId": "puerto-princesa",
+      "sourceId": "social",
+      "values": {
+        "2021": 313170,
+        "2023": 354520,
+        "2025": 396390
+      },
+      "status": "2025 preliminary where marked by publication; do not infer individual incomes"
+    },
+    {
+      "id": "palawan-province-expenditure",
+      "label": "Annual average family expenditure",
+      "unit": "PHP",
+      "scopeId": "palawan-province",
+      "sourceId": "social",
+      "values": {
+        "2021": 154120,
+        "2023": 157390,
+        "2025": 193530
+      },
+      "status": "2025 preliminary where marked by publication; do not infer individual incomes"
+    },
+    {
+      "id": "puerto-princesa-expenditure",
+      "label": "Annual average family expenditure",
+      "unit": "PHP",
+      "scopeId": "puerto-princesa",
+      "sourceId": "social",
+      "values": {
+        "2021": 192220,
+        "2023": 236610,
+        "2025": 272310
+      },
+      "status": "2025 preliminary where marked by publication; do not infer individual incomes"
+    },
+    {
+      "id": "palawan-province-family-poverty",
+      "label": "Poverty incidence among families",
+      "unit": "percent",
+      "scopeId": "palawan-province",
+      "sourceId": "social",
+      "values": {
+        "2021": 10.9,
+        "2023": 19.6,
+        "2025": 11.3
+      },
+      "status": "2025 preliminary where marked by publication; do not infer individual incomes"
+    },
+    {
+      "id": "puerto-princesa-family-poverty",
+      "label": "Poverty incidence among families",
+      "unit": "percent",
+      "scopeId": "puerto-princesa",
+      "sourceId": "social",
+      "values": {
+        "2021": 4.8,
+        "2023": 4.1,
+        "2025": 2.9
+      },
+      "status": "2025 preliminary where marked by publication; do not infer individual incomes"
+    },
+    {
+      "id": "palawan-province-population-poverty",
+      "label": "Poverty incidence among people",
+      "unit": "percent",
+      "scopeId": "palawan-province",
+      "sourceId": "social",
+      "values": {
+        "2021": 15.7,
+        "2023": 27.2,
+        "2025": 16.1
+      },
+      "status": "2025 preliminary where marked by publication; do not infer individual incomes"
+    },
+    {
+      "id": "puerto-princesa-population-poverty",
+      "label": "Poverty incidence among people",
+      "unit": "percent",
+      "scopeId": "puerto-princesa",
+      "sourceId": "social",
+      "values": {
+        "2021": 7.5,
+        "2023": 6.5,
+        "2025": 4.8
+      },
+      "status": "2025 preliminary where marked by publication; do not infer individual incomes"
+    }
+  ],
+  "notes": [
+    "Units and reference year are required at display. Values are published rounded estimates, not real-time output or property-level demand.",
+    "Agriculture production is annual quantity, harvested area is not unique land footprint. Livestock liveweight is not meat yield or herd count.",
+    "Fisheries category values from one release reconcile total apart from rounding; later QuickStat revisions may differ. Do not combine releases, and do not add seaweed to total (already included).",
+    "Family income is annual mean not household wages, profit or purchasing power. Poverty is estimate, not individual or neighborhood inference. The broader Palawan-plus-city comparison differs from province alone.",
+    "No inferred market forecasts or opportunities, no private business listings or land values."
+  ]
+}

@@ -1,0 +1,9 @@
+# PAGASA climate normals and precipitation volume
+
+The three sets of monthly and annual rainfall, rainy-day counts and mean temperatures are public numerical summary facts transcribed from the Philippine Atmospheric, Geophysical and Astronomical Services Administration (PAGASA), Climatology and Agrometeorology Division, station PDFs for the common 1991–2020 period. Source links are embedded in each record and displayed in the panel. The source documents themselves are not redistributed and no raw climatological data are requested. PAGASA's request procedures and terms for further data are linked from the official climate data page. Station names are shown without implying geographical or terrain-level interpolation.
+
+Puerto Princesa peaks in October (212.9 mm), while Coron (521.5 mm) and Cuyo (408.9 mm) peak in July. These differences illustrate why one province-wide rainfall normal is unsuitable. Published annual rainfall: 1,555.4, 2,502.3, and 2,118.3 mm, respectively. Counts of rainy days use the source definition of at least 1 mm over 24 hours beginning 8 AM. Retain the official reported annual values (independently rounding monthly summaries may differ).
+
+A simple precipitation volume illustrates the physical units: one millimetre of precipitation on one square metre of horizontal projected catchment = one litre before any losses. This is not harvestable yield, flow or hazard quantification. Monthly total normals cannot determine storm intensity, flooding, drought reliability, or design return periods. Those require local catchment and hydrology evidence. Display these historical norms separately from current modelled weather, with the period and station visible.
+
+Integration: call `mountClimatePanel(sidebar)`; no network or credentials are required for this panel.

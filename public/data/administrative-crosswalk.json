@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-25",
+  "source": {
+    "name": "Philippine Statistics Authority PSGC",
+    "license": "CC BY 4.0",
+    "release": "2026-09-30",
+    "urls": [
+      "https://psa.gov.ph/classification/psgc/citimuni/1705300000?vcode=7",
+      "https://psa.gov.ph/classification/psgc/cities",
+      "https://psa.gov.ph/classification/psgc/provinces/1700000000"
+    ]
+  },
+  "administrativeUnits": [
+    {
+      "id": "palawan-province",
+      "name": "Palawan Province (excluding Puerto Princesa)",
+      "level": "province",
+      "psgc10": "1705300000",
+      "correspondenceCode9": "175300000"
+    },
+    {
+      "id": "puerto-princesa",
+      "name": "City of Puerto Princesa",
+      "level": "highly-urbanized-city",
+      "psgc10": "1731500000",
+      "correspondenceCode9": "175316000"
+    },
+    {
+      "id": "aborlan",
+      "name": "Aborlan",
+      "level": "municipality",
+      "parentId": "palawan-province",
+      "psgc10": "1705301000",
+      "correspondenceCode9": "175301000"
+    },
+    {
+      "id": "agutaya",
+      "name": "Agutaya",
+      "level": "municipality",
+      "parentId": "palawan-province",
+      "psgc10": "1705302000",
+      "correspondenceCode9": "175302000"
+    },
+    {
+      "id": "araceli",
+      "name": "Araceli",
+      "level": "municipality",
+      "parentId": "palawan-province",
+      "psgc10": "1705303000",
+      "correspondenceCode9": "175303000"
+    },
+    {
+      "id": "balabac",
+      "name": "Balabac",
+      "level": "municipality",
+      "parentId": "palawan-province",
+      "psgc10": "1705304000",
+      "correspondenceCode9": "175304000"
+    },
+    {
+      "id": "bataraza",
+      "name": "Bataraza",
+      "level": "municipality",
+      "parentId": "palawan-province",
+      "psgc10": "1705305000",
+      "correspondenceCode9": "175305000"
+    },
+    {
+      "id": "brooke-s-point",
+      "name": "Brooke's Point",
+      "level": "municipality",
+      "parentId": "palawan-province",
+      "psgc10": "1705306000",
+      "correspondenceCode9": "175306000"
+    },
+    {
+      "id": "busuanga",
+      "name": "Busuanga",
+      "level": "municipality",
+      "parentId": "palawan-province",
+      "psgc10": "1705307000",
+      "correspondenceCode9": "175307000"
+    },
+    {
+      "id": "cagayancillo",
+      "name": "Cagayancillo",
+      "level": "municipality",
+      "parentId": "palawan-province",
+      "psgc10": "1705308000",
+      "correspondenceCode9": "175308000"
+    },
+    {
+      "id": "coron",
+      "name": "Coron",
+      "level": "municipality",
+      "parentId": "palawan-province",
+      "psgc10": "1705309000",
+      "correspondenceCode9": "175309000"
+    },
+    {
+      "id": "cuyo",
+      "name": "Cuyo",
+      "level": "municipality",
+      "parentId": "palawan-province",
+      "psgc10": "1705310000",
+      "correspondenceCode9": "175310000"
+    },
+    {
+      "id": "dumaran",
+      "name": "Dumaran",
+      "level": "municipality",
+      "parentId": "palawan-province",
+      "psgc10": "1705311000",
+      "correspondenceCode9": "175311000"
+    },
+    {
+      "id": "el-nido",
+      "name": "El Nido",
+      "level": "municipality",
+      "parentId": "palawan-province",
+      "psgc10": "1705312000",
+      "correspondenceCode9": "175312000"
+    },
+    {
+      "id": "linapacan",
+      "name": "Linapacan",
+      "level": "municipality",
+      "parentId": "palawan-province",
+      "psgc10": "1705313000",
+      "correspondenceCode9": "175313000"
+    },
+    {
+      "id": "magsaysay",
+      "name": "Magsaysay",
+      "level": "municipality",
+      "parentId": "palawan-province",
+      "psgc10": "1705314000",
+      "correspondenceCode9": "175314000"
+    },
+    {
+      "id": "narra",
+      "name": "Narra",
+      "level": "municipality",
+      "parentId": "palawan-province",
+      "psgc10": "1705315000",
+      "correspondenceCode9": "175315000"
+    },
+    {
+      "id": "quezon",
+      "name": "Quezon",
+      "level": "municipality",
+      "parentId": "palawan-province",
+      "psgc10": "1705317000",
+      "correspondenceCode9": "175317000"
+    },
+    {
+      "id": "roxas",
+      "name": "Roxas",
+      "level": "municipality",
+      "parentId": "palawan-province",
+      "psgc10": "1705318000",
+      "correspondenceCode9": "175318000"
+    },
+    {
+      "id": "san-vicente",
+      "name": "San Vicente",
+      "level": "municipality",
+      "parentId": "palawan-province",
+      "psgc10": "1705319000",
+      "correspondenceCode9": "175319000"
+    },
+    {
+      "id": "taytay",
+      "name": "Taytay",
+      "level": "municipality",
+      "parentId": "palawan-province",
+      "psgc10": "1705320000",
+      "correspondenceCode9": "175320000"
+    },
+    {
+      "id": "kalayaan",
+      "name": "Kalayaan",
+      "level": "municipality",
+      "parentId": "palawan-province",
+      "psgc10": "1705321000",
+      "correspondenceCode9": "175321000"
+    },
+    {
+      "id": "culion",
+      "name": "Culion",
+      "level": "municipality",
+      "parentId": "palawan-province",
+      "psgc10": "1705322000",
+      "correspondenceCode9": "175322000"
+    },
+    {
+      "id": "rizal",
+      "name": "Dr. Jose P. Rizal",
+      "level": "municipality",
+      "parentId": "palawan-province",
+      "psgc10": "1705323000",
+      "correspondenceCode9": "175323000"
+    },
+    {
+      "id": "sofronio-espanola",
+      "name": "Sofronio Española",
+      "level": "municipality",
+      "parentId": "palawan-province",
+      "psgc10": "1705324000",
+      "correspondenceCode9": "175324000"
+    }
+  ],
+  "notes": [
+    "Statistical province excludes Puerto Princesa HUC, despite legacy code prefix; joins must explicitly map the HUC rather than prefix filtering alone.",
+    "No legal cadastral or parcel claims. Boundary source vintage and PSGC release can differ."
+  ]
+}
