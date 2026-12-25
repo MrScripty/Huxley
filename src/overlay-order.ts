@@ -1,9 +1,19 @@
 import type {Map as GLMap,LayerSpecification} from 'maplibre-gl';
-// Low-to-high world overlays: photo, class preview, local shading, then readable semantics.
-export const overlayOrder=['huxley-nasa-satellite','huxley-sentinel-detail-2021','huxley-worldcover-2021','huxley-dem-hillshade'] as const;
+// Low-to-high: DEM shading, provider mapped water, optional photos/classes, roads/labels.
+// Leave provider water layer in its native position and only move our owned overlays.
+export const overlayOrder=['huxley-dem-hillshade','huxley-nasa-satellite','huxley-sentinel-detail-2021','huxley-worldcover-2021'] as const;
 type OrderedLayer=typeof overlayOrder[number];
 const rank=(id:string)=>overlayOrder.indexOf(id as OrderedLayer);
+export function isMappedWaterFill(layer:LayerSpecification): boolean{
+ return layer.type==='fill'&&'source-layer' in layer&&layer['source-layer']==='water';
+}
 export function overlayBefore(layers:readonly LayerSpecification[],id:OrderedLayer):string|undefined{
+ // Display-only masking: the original provider water polygon covers underlying
+ // bathymetric hillshade. No guessed coastline or change to elevation samples.
+ if(id===overlayOrder[0]){
+  const water=layers.find(isMappedWaterFill);
+  if(water)return water.id;
+ }
  const current=rank(id);
  const higher=layers.filter(l=>rank(l.id)>current).sort((a,b)=>rank(a.id)-rank(b.id))[0];
  if(higher)return higher.id;
