@@ -19,8 +19,11 @@ with sync_playwright() as p:
     expect(page.get_by_role('heading',name='Palawan, Philippines')).to_be_visible()
     dock=page.locator('.mobile-movement-dock')
     expect(dock).to_be_visible()
-    controls=dock.locator('button[data-key]')
+    controls=dock.locator('button[data-key]:visible')
+    expect(dock.locator('button[data-key]')).to_have_count(8)
     expect(controls).to_have_count(6)
+    expect(dock.get_by_role('button',name='Ascend',exact=True)).not_to_be_visible()
+    expect(dock.get_by_role('button',name='Descend',exact=True)).not_to_be_visible()
     for button in controls.all():
         bounds=button.bounding_box()
         assert bounds and min(bounds['width'],bounds['height'])>=44, bounds
@@ -34,12 +37,24 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Move forward',exact=True).focus()
     page.keyboard.press('w')
     expect(page.locator('#elevation')).to_have_text('Unavailable',timeout=30000)
+    attribution=page.locator('.maplibregl-ctrl-bottom-right').bounding_box()
+    scale=page.locator('.maplibregl-ctrl-bottom-left').bounding_box()
+    for control in [attribution,scale]:
+        if control and control['width']>0 and control['height']>0:
+            assert dock_bounds['y']+dock_bounds['height']<=control['y'] or dock_bounds['x']+dock_bounds['width']<=control['x'] or dock_bounds['x']>=control['x']+control['width'], (dock_bounds,control)
+    page.get_by_role('button',name='Fly',exact=True).click()
+    expect(controls).to_have_count(8)
+    for label in ['Ascend','Descend']:
+        control=dock.get_by_role('button',name=label,exact=True)
+        expect(control).to_be_visible()
+        bounds=control.bounding_box()
+        assert bounds and min(bounds['width'],bounds['height'])>=44, bounds
     page.screenshot(path='browser-mobile-fixture.png')
     page.set_viewport_size({'width':1280,'height':850})
     expect(dock).not_to_be_visible()
-    expect(page.locator('aside .pad button[data-key]')).to_have_count(6)
+    expect(page.locator('aside .pad button[data-key]')).to_have_count(8)
     page.set_viewport_size({'width':390,'height':844})
     expect(dock).to_be_visible()
-    expect(dock.locator('button[data-key]')).to_have_count(6)
+    expect(dock.locator('button[data-key]')).to_have_count(8)
     assert not errors, errors
     browser.close()

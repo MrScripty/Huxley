@@ -1,3 +1,5 @@
+// @ts-ignore Node strip-types tests require the explicit source extension; Vite resolves it.
+import {overlayBefore,repairOverlays} from './overlay-order.ts';
 import type {Map as GLMap,SkySpecification,LightSpecification} from 'maplibre-gl';
 export const SHADE_ID='huxley-dem-hillshade';
 export const atmosphereNotice='Illustrative daylight and distance haze, driven by the geometric solar position, with locally shaded real DEM terrain. No cast shadows, measured atmospheric conditions, volumetric clouds, underwater lighting or physically based material calibration.';
@@ -30,10 +32,11 @@ export function daylight(sun:Sun):{sky:SkySpecification;light:LightSpecification
 export function installAtmosphere(map:GLMap,demSource='atlas-dem'): (sun:Sun,terrainEffects?:boolean)=>void {
  if(!map.getSource(demSource))throw Error('Terrain source required');
  if(!map.getLayer(SHADE_ID)){
-  const before=map.getStyle().layers?.find(l=>'source-layer' in l&&l['source-layer']==='transportation')?.id??map.getStyle().layers?.find(l=>l.type==='symbol')?.id;
+  const before=overlayBefore(map.getStyle().layers??[],SHADE_ID);
   map.addLayer({id:SHADE_ID,type:'hillshade',source:demSource,paint:{
     'hillshade-method':'basic','hillshade-illumination-anchor':'map','hillshade-shadow-color':'#263c46','hillshade-highlight-color':'#fff5dc','hillshade-accent-color':'#354d4c','hillshade-exaggeration':0
   }},before);
+  repairOverlays(map);
  }
  let prior='';
  return (sun,terrainEffects=true)=>{

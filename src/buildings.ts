@@ -1,5 +1,7 @@
 import type {Map as GLMap,MapGeoJSONFeature,LayerSpecification} from 'maplibre-gl';
 export const BUILDING_LAYER_ID='atlas-buildings';
+export const BUILDING_3D_MIN_ZOOM=14;
+export const BUILDING_FULL_HEIGHT_ZOOM=15.5;
 type Props=Record<string,unknown>|null|undefined;
 export function eligibleBuilding(properties:Props):boolean{
  if(!properties)return false;
@@ -22,12 +24,15 @@ export function pickFeature(features:readonly MapGeoJSONFeature[]):MapGeoJSONFea
   ??features.find(f=>f.properties?.name||f.properties?.class||f.properties?.type);
 }
 export function buildingLayer(source:string):LayerSpecification{
- return {id:BUILDING_LAYER_ID,source,'source-layer':'building',type:'fill-extrusion',minzoom:13,
+ return {id:BUILDING_LAYER_ID,source,'source-layer':'building',type:'fill-extrusion',minzoom:BUILDING_3D_MIN_ZOOM,
   filter:['all',['!', ['in',['to-string',['get','hide_3d']],['literal',['1','true']]]],['>', ['to-number',['get','render_height'],0],0],
    ['>=',['to-number',['get','render_min_height'],0],0],
    ['<',['to-number',['get','render_min_height'],0],['to-number',['get','render_height'],0]]],
-  paint:{'fill-extrusion-color':'#d0c7b8','fill-extrusion-height':['to-number',['get','render_height'],0],
-   'fill-extrusion-base':['to-number',['get','render_min_height'],0],'fill-extrusion-opacity':.92}};
+  paint:{'fill-extrusion-color':['to-color',['get','colour'],'#d0c7b8'],
+   // Interpolate both base and top together: suspended mapped parts do not invert while transitioning.
+   'fill-extrusion-height':['interpolate',['linear'],['zoom'],BUILDING_3D_MIN_ZOOM,0,BUILDING_FULL_HEIGHT_ZOOM,['to-number',['get','render_height'],0]],
+   'fill-extrusion-base':['interpolate',['linear'],['zoom'],BUILDING_3D_MIN_ZOOM,0,BUILDING_FULL_HEIGHT_ZOOM,['to-number',['get','render_min_height'],0]],
+   'fill-extrusion-opacity':['interpolate',['linear'],['zoom'],BUILDING_3D_MIN_ZOOM,0,BUILDING_FULL_HEIGHT_ZOOM,.92]}};
 }
 export function installBuildings(map:GLMap,visible=true):boolean {
  const building=map.getStyle().layers?.find(l=>'source-layer' in l&&l['source-layer']==='building'&&l.type==='fill');

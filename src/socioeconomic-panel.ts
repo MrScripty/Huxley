@@ -1,6 +1,7 @@
+import {mountAreaComparison,type AreaDataset} from './area-comparison.ts';
 type Source={id:string;title:string;url:string;release:string;license:string;provider:string;locator?:string};
 type Population={id:string;name:string;level:string;value:number;sourceId:string};
-type Share={label:string;sharePercent:number;sourceId:string};
+type Share={id:string;label:string;sharePercent:number;sourceId:string};
 type Economy={id:string;realGdpPhp:number;growthPercent:number;gdpPerCapitaPhp:number;gdpSourceId:string;perCapitaSourceId:string;majorSectorShares:Share[];industryShares:Share[]};
 type Dataset={schemaVersion:number;geographicNote:string;population:{asOf:string;areas:Population[]};economy:{year?:number;priceBasis?:string;currency?:string;areas:Economy[]};sources:Source[]};
 export type AreaDisplay={lines:string[];industryLines:string[];sources:Source[]};
@@ -54,5 +55,6 @@ export async function mountSocioeconomic(container:HTMLElement) {
    for(const src of display.sources){const row=document.createElement('div');row.className='source';const a=document.createElement('a');a.textContent=src.title;if(/^https:\/\//.test(src.url)){a.href=src.url;a.target='_blank';a.rel='noopener noreferrer';}row.append(a);const p=document.createElement('p');p.textContent=[src.provider,src.release,src.locator,src.license].filter(Boolean).join(' · ');row.append(p);citations.append(row);}
   }
   selector.addEventListener('change',update);update();
+  if(typeof d.economy.year==='number'&&typeof d.economy.currency==='string'&&typeof d.economy.priceBasis==='string')mountAreaComparison(container,d as AreaDataset,selector);
  }catch(e){status.textContent='Official statistics unavailable: '+String(e);}
 }
