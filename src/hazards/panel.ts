@@ -1,6 +1,7 @@
 import {connectedFlood,slopeAspect,sunlightFactor,type Cell} from './terrain';
 import {loadDemTile,tileCellLngLat,type DemTile} from './dem';
 import {solarPosition,type Point} from '../geo';
+import {sameProbe} from './provenance';
 /** Mount a self-contained local analysis panel. Deliberately uses an explicit user-selected coast seed;
  * never derives distant coastline or flood reach solely from elevation. */
 export function mountHazardsPanel(container:HTMLElement,getPoint:()=>Point,getTime:()=>Date){
@@ -18,7 +19,10 @@ export function mountHazardsPanel(container:HTMLElement,getPoint:()=>Point,getTi
  const canvas=get<HTMLCanvasElement>('[data-terrain]'),ctx=canvas.getContext('2d')!;
  const info=get('[data-info]'),solar=get('[data-solar]'),level=get<HTMLInputElement>('[data-level]');
  const seedCol=get<HTMLInputElement>('[data-seed-col]'),seedRow=get<HTMLInputElement>('[data-seed-row]');
- let tile:DemTile|undefined, seed:Cell|undefined, status:Uint8Array|undefined,controller:AbortController|undefined;
+ let tile:DemTile|undefined, seed:Cell|undefined, status:Uint8Array|undefined,controller:AbortController|undefined, loadedProbe:Point|undefined;
+ const refresh=()=>{if(!loadedProbe||sameProbe(loadedProbe,getPoint()))return false;controller?.abort();controller=undefined;loadedProbe=undefined;tile=undefined;seed=undefined;status=undefined;seedCol.value=seedRow.value='';ctx?.clearRect(0,0,256,256);info.textContent='Selected map point changed; reload local terrain.';solar.textContent='';return true;};
+ // An explicit point change notification invalidates the selection; synchronous guards also protect analysis actions.
+ const timer=window.setInterval(refresh,200);
  function draw(){
   if(!tile||!ctx)return;const g=tile.grid,image=ctx.createImageData(g.width,g.height);
   for(let i=0;i<g.elevationM.length;i++){
@@ -31,6 +35,7 @@ export function mountHazardsPanel(container:HTMLElement,getPoint:()=>Point,getTi
   if(seed){ctx.strokeStyle='#ff4966';ctx.lineWidth=2;ctx.strokeRect(seed.col-3,seed.row-3,7,7);}
  }
  function updateSolar(){
+  if(refresh())return;
   if(!tile){solar.textContent='Load local terrain before analysis.';return;}
   const when=getTime();if(!Number.isFinite(when.getTime())){solar.textContent='Invalid date/time.';return;}
   const c=tile.centerCell,g=tile.grid,point=tileCellLngLat(tile.x,tile.y,tile.z,c.col,c.row),sun=solarPosition(when,point),slope=slopeAspect(g,c);
@@ -40,30 +45,31 @@ export function mountHazardsPanel(container:HTMLElement,getPoint:()=>Point,getTi
  }
  get('[data-analyze]').addEventListener('click',async()=>{
   controller?.abort();const c=controller=new AbortController();tile=undefined;seed=undefined;status=undefined;seedCol.value=seedRow.value='';ctx?.clearRect(0,0,256,256);info.textContent='Loading terrain…';solar.textContent='';
-  try{const p=getPoint(),t=await loadDemTile(p.lng,p.lat,12,AbortSignal.any([c.signal,AbortSignal.timeout(15000)]));if(c!==controller)return;
-   tile=t;draw();updateSolar();info.textContent=`DEM tile z${t.z}/${t.x}/${t.y}; sampling ~${t.grid.cellWidthM.toFixed(0)} m/cell, ${t.retrievedAt}. White: selected point. Choose verified water seed. Source: AWS Terrain Tiles.`;
+  try{const p=getPoint();loadedProbe={lng:p.lng,lat:p.lat};const t=await loadDemTile(p.lng,p.lat,12,AbortSignal.any([c.signal,AbortSignal.timeout(15000)]));if(c!==controller||refresh())return;
+   tile=t;draw();updateSolar();info.textContent=`DEM tile z${t.z}/${t.x}/${t.y}; nominal sampling ~${t.grid.cellWidthM.toFixed(0)} m/cell (not source accuracy), ${t.retrievedAt}. White: selected point. Choose verified water seed. Source: AWS Terrain Tiles.`;
   }catch(e){if(c===controller)info.textContent='DEM unavailable: '+String(e);}
  });
  canvas.addEventListener('click',e=>{
-  if(!tile)return;const box=canvas.getBoundingClientRect();
+  if(refresh()||!tile)return;const box=canvas.getBoundingClientRect();
   const col=Math.min(255,Math.max(0,Math.floor((e.clientX-box.left)/box.width*256))),row=Math.min(255,Math.max(0,Math.floor((e.clientY-box.top)/box.height*256)));
   setSeed(col,row);
  });
  function setSeed(col:number,row:number){
-  if(!tile)return;
+  if(refresh()||!tile)return;
   if(!Number.isInteger(col)||!Number.isInteger(row)||col<0||row<0||col>255||row>255){info.textContent='Seed row and column must be integers from 0 to 255.';return;}
   seedCol.value=String(col);seedRow.value=String(row);seed={col,row};status=undefined;draw();const p=tileCellLngLat(tile.x,tile.y,tile.z,col,row);
-  info.textContent=`Seed selected (${p.lat.toFixed(4)}°, ${p.lng.toFixed(4)}°), DEM elevation ${tile.grid.elevationM[row*256+col].toFixed(1)} m. Confirm from map it is an actual water source before screening.`;
+  info.textContent=`Seed selected (${p.lat.toFixed(4)}°, ${p.lng.toFixed(4)}°), DEM elevation ≈ ${Math.round(tile.grid.elevationM[row*256+col])} m. Confirm from map it is an actual water source before screening.`;
  }
  get('[data-seed-set]').addEventListener('click',()=>{if(seedCol.value===''||seedRow.value===''){info.textContent='Enter seed row and column first.';return;}setSeed(Number(seedCol.value),Number(seedRow.value));});
  level.addEventListener('input',()=>{if(status){status=undefined;draw();info.textContent='Water level changed; rerun connectivity screening.';}});
  get('[data-reset]').addEventListener('click',()=>{seed=undefined;status=undefined;seedCol.value=seedRow.value='';draw();info.textContent='Water seed cleared.';});
  get('[data-run]').addEventListener('click',()=>{
+   if(refresh())return;
    if(!tile||!seed){info.textContent='Load terrain and choose a verified water seed first.';return;}
    try{if(level.value===''||!level.checkValidity())throw new Error('Enter a valid water level in metres.');const r=connectedFlood(tile.grid,Number(level.value),[seed]);status=r.status;draw();
    info.textContent=`Connected area including existing water: ${(r.connectedAreaM2/1e6).toFixed(2)} km². Below-level not reached: ${r.unreachedCells} cells. Missing: ${r.unknownCells} cells. Entire estimates limited to this tile; no cross-boundary connectivity.`;
    }catch(e){status=undefined;draw();info.textContent=String(e);}
  });
  get('[data-sun]').addEventListener('click',updateSolar);
- return ()=>{controller?.abort();panel.remove();};
+ return ()=>{window.clearInterval(timer);controller?.abort();panel.remove();};
 }
