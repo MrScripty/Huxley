@@ -41,13 +41,16 @@ export function extractLocalEntries(file:'socioeconomic'|'resources-social'|'adm
   for(const a of members(pop.areas)){
    const id=string(a.id),name=string(a.name),level=string(a.level);
    const s=bySource.get(a.sourceId);
-   if(!id||!name||!level||!s||typeof a.value!=='number'||!Number.isFinite(a.value))continue;
+   if(!id||!name||!level||!s||typeof a.value!=='number'||!Number.isSafeInteger(a.value)||a.value<0||members(pop.areas).filter(p=>p.id===id).length!==1)continue;
    entries.push({id:'census:'+id,title:name+' population',category:'Population',status:'local-data',period:pop.asOf,scope:level+(a.parentId?' in Palawan statistical province':''),detail:'Published official census count available in local artifact; administrative area is not a mainland-island total.',url:string(s.url)??undefined,keywords:['census','people',name]});
   }
   for(const a of members(eco.areas)){
    const id=string(a.id);const s=bySource.get(a.gdpSourceId);
-   if(!id||!s||typeof a.realGdpPhp!=='number'||typeof eco.year!=='number')continue;
-   entries.push({id:'gdp:'+id,title:(id==='puerto-princesa'?'Puerto Princesa HUC':'Palawan province excluding PPC')+' GDP and sector shares',category:'Economy',status:'local-data',period:String(eco.year)+' (constant 2018 prices)',scope:'Separate province/HUC reporting unit; no municipal GDP',detail:'Official real GDP, growth, per-capita and sector values from local artifact; not business income or property value.',url:string(s.url)??undefined,keywords:['economy','gross domestic product','industry','market']});
+   const expected=id==='puerto-princesa'?'highly-urbanized-city':id==='palawan-province'?'province':null;
+   const matching=members(pop.areas).filter(p=>p.id===id);
+   const rows=members(eco.areas).filter(p=>p.id===id);
+   if(!id||!expected||matching.length!==1||matching[0].level!==expected||rows.length!==1||!s||typeof a.realGdpPhp!=='number'||!Number.isFinite(a.realGdpPhp)||a.realGdpPhp<0||typeof eco.year!=='number'||!Number.isInteger(eco.year)||!string(eco.priceBasis)||eco.currency!=='PHP')continue;
+   entries.push({id:'gdp:'+id,title:(id==='puerto-princesa'?'Puerto Princesa HUC':'Palawan province excluding PPC')+' GDP and sector shares',category:'Economy',status:'local-data',period:String(eco.year)+' ('+eco.priceBasis+')',scope:'Separate province/HUC reporting unit; no municipal GDP',detail:'Official real GDP, growth, per-capita and sector values from local artifact; not business income or property value.',url:string(s.url)??undefined,keywords:['economy','gross domestic product','industry','market']});
   }
  }else if(file==='resources-social'){
   if(!Array.isArray(root.series)||!Array.isArray(root.scopes))throw Error('Invalid resource series');
@@ -73,7 +76,7 @@ export function extractLocalEntries(file:'socioeconomic'|'resources-social'|'adm
    const p=obj(f.properties),g=obj(f.geometry);
    if(!p||!g||!['Polygon','MultiPolygon'].includes(String(g.type))||!Array.isArray(g.coordinates)||!g.coordinates.length)continue;
    const id=string(p.id),title=string(p.sourceName);if(!id||!title)continue;
-   entries.push({id:'boundary:'+id,title:title+' mapped boundary',category:'Administrative geography',status:'local-data',period:'Provider update '+(string(p.sourceUpdated)??'unknown'),scope:'Simplified historical administrative outline',detail:'Present in local geometry file; approximate boundary only, not legal or cadastral authority.',url:string(s.url)??undefined,keywords:[string(p.psgc10)??'','polygon','zoning']});
+   entries.push({id:'boundary:'+id,title:title+' mapped boundary',category:'Administrative geography',status:'local-data',period:'Provider record update '+(string(p.sourceUpdated)??'unknown')+'; record valid from '+(string(p.sourceValidFrom)??'unknown'),scope:'Simplified historical administrative outline',detail:'Present in local geometry file. Record metadata are not survey or geometry acquisition dates; approximate boundary only, not legal or cadastral authority.',url:string(s.url)??undefined,keywords:[string(p.psgc10)??'','polygon','zoning']});
   }
  }
  if(!entries.length)throw Error('No recognized local entries');
