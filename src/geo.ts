@@ -25,3 +25,24 @@ export function screening(elevation:number|null,level:number) {
   if(elevation===null || !Number.isFinite(elevation)) return 'Elevation unavailable';
   return elevation<=level?'Below selected elevation — potential low-lying terrain':'Above selected elevation';
 }
+
+/** Local metric projection (adequate for distances under a few km in Palawan). */
+export function nearestSegmentPoint(point:Point,a:Point,b:Point): {point:Point;distance:number}{
+  const sx=111195*Math.cos(point.lat*rad),sy=111195;
+  const ax=(a.lng-point.lng)*sx,ay=(a.lat-point.lat)*sy;
+  const bx=(b.lng-point.lng)*sx,by=(b.lat-point.lat)*sy;
+  const dx=bx-ax,dy=by-ay,dd=dx*dx+dy*dy;
+  const t=dd>0?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/dd)):0;
+  const x=ax+t*dx,y=ay+t*dy;
+  return {point:{lng:point.lng+x/sx,lat:point.lat+y/sy},distance:Math.hypot(x,y)};
+}
+export function constrainRoad(point:Point,lines:ReadonlyArray<ReadonlyArray<ReadonlyArray<number>>>,limitMeters:number):Point|null {
+  let closest:ReturnType<typeof nearestSegmentPoint>|undefined;
+  for(const line of lines)for(let i=1;i<line.length;i++){
+    const [ax,ay]=line[i-1], [bx,by]=line[i];
+    if(![ax,ay,bx,by].every(Number.isFinite))continue;
+    const candidate=nearestSegmentPoint(point,{lng:ax,lat:ay},{lng:bx,lat:by});
+    if(!closest||candidate.distance<closest.distance)closest=candidate;
+  }
+  return closest&&closest.distance<=limitMeters?closest.point:null;
+}
