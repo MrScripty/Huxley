@@ -62,6 +62,7 @@ with sync_playwright() as p:
     page.on('response',response)
     page.goto(os.getenv('HUXLEY_PREVIEW_URL','http://127.0.0.1:4173/'))
     expect(page.locator('#map-status')).to_contain_text('Map connected',timeout=90000)
+    page.locator('canvas.maplibregl-canvas').screenshot(path='live-geography-overview.png')
     page.locator('.places').get_by_role('button',name='Puerto Princesa',exact=True).click()
     expect(page.locator('#lat')).to_have_text('9.73920°',timeout=30000)
     expect(page.locator('#lng')).to_have_text('118.73840°',timeout=30000)

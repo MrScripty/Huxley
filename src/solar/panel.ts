@@ -1,4 +1,4 @@
-import {loadDemTile,tileCellLngLat} from '../hazards/dem';
+import {demProvenanceLabel,loadDemTile,tileCellLngLat} from '../hazards/dem';
 import {sunlightFactor,slopeAspect} from '../hazards/terrain';
 import {solarPosition,type Point} from '../geo';
 import {sameProbe} from '../hazards/provenance';

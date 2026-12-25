@@ -75,7 +75,7 @@ with sync_playwright() as p:
     climate.get_by_label('Horizontal catchment or roof area (m²)').fill('100')
     expect(climate.locator('[data-summary]')).to_contain_text('521.5 mm')
     assert re.search(r'52[,. ]?150 L',climate.locator('[data-water]').inner_text())
-    page.locator('.places').get_by_role('button',name='Puerto Princesa',exact=True).click()
+    page.locator('.places').get_by_role('button',name='El Nido',exact=True).click()
     expect(solar.locator('[role=status]')).to_contain_text('Map point changed',timeout=10000)
     expect(solar.locator('[data-intervals] span')).to_have_count(0)
     expect(terrain.locator('[data-info]')).to_contain_text('Selected map point changed',timeout=10000)

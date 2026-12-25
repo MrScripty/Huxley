@@ -1,5 +1,5 @@
 import {connectedFlood,slopeAspect,sunlightFactor,type Cell} from './terrain';
-import {loadDemTile,tileCellLngLat,type DemTile} from './dem';
+import {demProvenanceLabel,loadDemTile,tileCellLngLat,type DemTile} from './dem';
 import {solarPosition,type Point} from '../geo';
 import {sameProbe} from './provenance';
 import type {FloodOverlaySink} from './map-overlay';
@@ -61,7 +61,7 @@ export function mountHazardsPanel(container:HTMLElement,getPoint:()=>Point,getTi
  get('[data-analyze]').addEventListener('click',async()=>{
   controller?.abort();clearMap();const c=controller=new AbortController();tile=undefined;seed=undefined;resetAssumption();seedCol.value=seedRow.value='';ctx?.clearRect(0,0,256,256);info.textContent='Loading terrain…';solar.textContent='';
   try{const p=getPoint();loadedProbe={lng:p.lng,lat:p.lat};const t=await loadDemTile(p.lng,p.lat,12,AbortSignal.any([c.signal,AbortSignal.timeout(15000)]));if(c!==controller||refresh())return;
-   tile=t;draw();updateSolar();info.textContent=`DEM tile z${t.z}/${t.x}/${t.y}; nominal sampling ~${t.grid.cellWidthM.toFixed(0)} m/cell (not source accuracy), ${t.retrievedAt}. White: selected point. Choose scenario water seed. Source: AWS Terrain Tiles.`;
+   tile=t;draw();updateSolar();info.textContent=`DEM tile z${t.z}/${t.x}/${t.y}; nominal sampling ~${t.grid.cellWidthM.toFixed(0)} m/cell (not source accuracy), ${t.retrievedAt}. White: selected point. Choose scenario water seed. Source: AWS Terrain Tiles. ${demProvenanceLabel(t.provenance)}`;
   }catch(e){if(c===controller)info.textContent='DEM unavailable: '+String(e);}
  });
  canvas.addEventListener('click',e=>{
