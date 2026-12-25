@@ -82,14 +82,29 @@ export function extractLocalEntries(file:'socioeconomic'|'resources-social'|'adm
  if(!entries.length)throw Error('No recognized local entries');
  return entries;
 }
+// Only explicitly mounted and unambiguous destinations. References retain their source links.
+export type DiscoveryDestination={panelId:string;areaId?:string};
+export function discoveryDestination(entry:DiscoveryEntry):DiscoveryDestination|null{
+ if(entry.status==='unavailable'||entry.status==='unverified')return null;
+ if(entry.id.startsWith('census:')||entry.id.startsWith('gdp:'))return {panelId:'economy',areaId:entry.id.slice(entry.id.indexOf(':')+1)};
+ if(entry.id.startsWith('resource:'))return {panelId:'resources'};
+ const panels:Record<string,string>={'air-passengers':'air-passengers','port-statistics':'ports','electric-connections':'electric','household-utilities':'utilities','tourism-establishments':'business-tourism','zonal-tax':'zonal','biodiversity':'biodiversity'};
+ return panels[entry.id]?{panelId:panels[entry.id]}:null;
+}
+function goToDestination(container:HTMLElement,dest:DiscoveryDestination):boolean{
+ const panel=container.querySelector<HTMLElement>('#'+dest.panelId);if(!panel)return false;
+ if(dest.areaId){const selector=panel.querySelector<HTMLSelectElement>('select[aria-label="Official statistical area"]');if(!selector||![...selector.options].some(o=>o.value===dest.areaId))return false;selector.value=dest.areaId;selector.dispatchEvent(new Event('change',{bubbles:true}));}
+ const heading=panel.querySelector<HTMLElement>('h2,h3')??panel;heading.tabIndex=-1;heading.focus({preventScroll:true});panel.scrollIntoView({block:'start'});return true;
+}
 const files=[['socioeconomic','data/socioeconomic.json'],['resources-social','data/resources-social.json'],['administrative-crosswalk','data/administrative-crosswalk.json'],['administrative-boundaries','data/administrative-boundaries.geojson']] as const;
 export function mountDiscoveryIndex(container:HTMLElement,baseCatalog:readonly CatalogSource[],baseUrl=new URL('./',document.baseURI).href):()=>void {
- const section=document.createElement('section'),title=document.createElement('h2');title.textContent='Find data & sources';section.append(title);
+ const section=document.createElement('section'),details=document.createElement('details'),title=document.createElement('summary');title.textContent='Find data & sources';details.append(title);section.append(details);
+ const top=container.querySelector('.aside-head');if(top&&top.parentElement===container)top.after(section);else container.prepend(section);
  const desc=document.createElement('p');desc.className='muted';desc.textContent='Search datasets and areas; local-data means a readable bundled file, not necessarily a visible map layer. Legacy and reference entries do not promise current coverage or measurement.';
  const input=document.createElement('input');input.type='search';input.placeholder='Search fisheries, Coron, schools…';input.setAttribute('aria-label','Search atlas data');
  const filter=document.createElement('select');filter.setAttribute('aria-label','Data availability filter');for(const s of ['All availability','local-data','historical','mapped','live-request','reference','unavailable','unverified']){const o=document.createElement('option');o.value=s;o.textContent=s;filter.append(o);}
- const status=document.createElement('p');status.className='muted';status.setAttribute('role','status');const list=document.createElement('div');
- section.append(desc,input,filter,status,list);container.append(section);
+ const status=document.createElement('p');status.className='muted';status.setAttribute('role','status');const list=document.createElement('div');const actionStatus=document.createElement('p');actionStatus.className='muted';actionStatus.setAttribute('role','status');
+ details.append(desc,input,filter,status,actionStatus,list);
  const controller=new AbortController();let entries=[...catalogEntries(baseCatalog),...companionIndex], pending=files.length;
  function render(){
   const q=searchDiscovery(entries,input.value,filter.value==='All availability'?undefined:filter.value as Availability);
@@ -98,6 +113,7 @@ export function mountDiscoveryIndex(container:HTMLElement,baseCatalog:readonly C
   for(const e of q.slice(0,40)){
    const card=document.createElement('article');card.className='source';const t=document.createElement('strong');t.textContent=e.title;card.append(t);
    for(const val of [e.status+' · '+e.category,e.period+' · '+e.scope,e.detail]){const p=document.createElement('p');p.textContent=val;card.append(p);}
+   const destination=discoveryDestination(e);if(destination){const button=document.createElement('button');button.type='button';button.textContent='Open panel';button.setAttribute('aria-label','Open panel for '+e.title);button.addEventListener('click',()=>{actionStatus.textContent=goToDestination(container,destination)?'Opened '+e.title+'.':'Panel or exact area is not available. Source link remains available.'});card.append(button);}
    if(e.url&&/^https:\/\//.test(e.url)){const a=document.createElement('a');a.href=e.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Source';card.append(a);}
    list.append(card);
   }
