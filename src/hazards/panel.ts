@@ -10,13 +10,14 @@ export function mountHazardsPanel(container:HTMLElement,getPoint:()=>Point,getTi
  <button type="button" data-analyze>Load local terrain</button>
  <label>Water level above DEM datum (m) <input data-level type="number" value="5" min="-5" max="50" step="0.5"></label>
  <canvas data-terrain width="256" height="256" style="width:100%;max-width:320px;image-rendering:pixelated" tabindex="0" role="img" aria-label="North-up terrain analysis grid: select confirmed water seed"></canvas>
- <div><button type="button" data-reset>Clear water seed</button> <button type="button" data-run>Screen coastal connectivity</button><button type="button" data-sun>Update solar analysis</button></div>
+ <div><label>Seed column (west to east) <input data-seed-col type="number" min="0" max="255" step="1"></label><label>Seed row (north to south) <input data-seed-row type="number" min="0" max="255" step="1"></label><button type="button" data-seed-set>Set water seed from grid coordinates</button></div><div><button type="button" data-reset>Clear water seed</button> <button type="button" data-run>Screen coastal connectivity</button><button type="button" data-sun>Update solar analysis</button></div>
  <p data-info role="status">No tile loaded.</p><p data-solar role="status"></p>
  <p>Blue: seed-connected at threshold. Yellow: below threshold but not reached. Gray: missing. Elevation colors are illustrative. Screening excludes flow, rainfall, tides, levees, bathymetry and adjacent tiles; it includes seeded water already present. Not a flood forecast or a safety/property decision tool.</p>`;
  container.append(panel);
  function get<T extends HTMLElement>(s:string){return panel.querySelector<T>(s)!;}
  const canvas=get<HTMLCanvasElement>('[data-terrain]'),ctx=canvas.getContext('2d')!;
  const info=get('[data-info]'),solar=get('[data-solar]'),level=get<HTMLInputElement>('[data-level]');
+ const seedCol=get<HTMLInputElement>('[data-seed-col]'),seedRow=get<HTMLInputElement>('[data-seed-row]');
  let tile:DemTile|undefined, seed:Cell|undefined, status:Uint8Array|undefined,controller:AbortController|undefined;
  function draw(){
   if(!tile||!ctx)return;const g=tile.grid,image=ctx.createImageData(g.width,g.height);
@@ -38,7 +39,7 @@ export function mountHazardsPanel(container:HTMLElement,getPoint:()=>Point,getTi
    + ` Direct-beam geometry factor: ${metric.factor===null?'unavailable':metric.factor.toFixed(2)} (${metric.reason}; terrain ray ${horizon} m, ${metric.coverageComplete?'within available tile':'incomplete coverage'}). Not irradiance or daily yield; excludes atmospheric and canopy/building shadows.`;
  }
  get('[data-analyze]').addEventListener('click',async()=>{
-  controller?.abort();const c=controller=new AbortController();tile=undefined;seed=undefined;status=undefined;ctx?.clearRect(0,0,256,256);info.textContent='Loading terrain…';solar.textContent='';
+  controller?.abort();const c=controller=new AbortController();tile=undefined;seed=undefined;status=undefined;seedCol.value=seedRow.value='';ctx?.clearRect(0,0,256,256);info.textContent='Loading terrain…';solar.textContent='';
   try{const p=getPoint(),t=await loadDemTile(p.lng,p.lat,12,AbortSignal.any([c.signal,AbortSignal.timeout(15000)]));if(c!==controller)return;
    tile=t;draw();updateSolar();info.textContent=`DEM tile z${t.z}/${t.x}/${t.y}; sampling ~${t.grid.cellWidthM.toFixed(0)} m/cell, ${t.retrievedAt}. White: selected point. Choose verified water seed. Source: AWS Terrain Tiles.`;
   }catch(e){if(c===controller)info.textContent='DEM unavailable: '+String(e);}
@@ -46,13 +47,20 @@ export function mountHazardsPanel(container:HTMLElement,getPoint:()=>Point,getTi
  canvas.addEventListener('click',e=>{
   if(!tile)return;const box=canvas.getBoundingClientRect();
   const col=Math.min(255,Math.max(0,Math.floor((e.clientX-box.left)/box.width*256))),row=Math.min(255,Math.max(0,Math.floor((e.clientY-box.top)/box.height*256)));
-  seed={col,row};status=undefined;draw();const p=tileCellLngLat(tile.x,tile.y,tile.z,col,row);
-  info.textContent=`Seed selected (${p.lat.toFixed(4)}°, ${p.lng.toFixed(4)}°), DEM elevation ${tile.grid.elevationM[row*256+col].toFixed(1)} m. Confirm from map it is an actual water source before screening.`;
+  setSeed(col,row);
  });
- get('[data-reset]').addEventListener('click',()=>{seed=undefined;status=undefined;draw();info.textContent='Water seed cleared.';});
+ function setSeed(col:number,row:number){
+  if(!tile)return;
+  if(!Number.isInteger(col)||!Number.isInteger(row)||col<0||row<0||col>255||row>255){info.textContent='Seed row and column must be integers from 0 to 255.';return;}
+  seedCol.value=String(col);seedRow.value=String(row);seed={col,row};status=undefined;draw();const p=tileCellLngLat(tile.x,tile.y,tile.z,col,row);
+  info.textContent=`Seed selected (${p.lat.toFixed(4)}°, ${p.lng.toFixed(4)}°), DEM elevation ${tile.grid.elevationM[row*256+col].toFixed(1)} m. Confirm from map it is an actual water source before screening.`;
+ }
+ get('[data-seed-set]').addEventListener('click',()=>{if(seedCol.value===''||seedRow.value===''){info.textContent='Enter seed row and column first.';return;}setSeed(Number(seedCol.value),Number(seedRow.value));});
+ level.addEventListener('input',()=>{if(status){status=undefined;draw();info.textContent='Water level changed; rerun connectivity screening.';}});
+ get('[data-reset]').addEventListener('click',()=>{seed=undefined;status=undefined;seedCol.value=seedRow.value='';draw();info.textContent='Water seed cleared.';});
  get('[data-run]').addEventListener('click',()=>{
    if(!tile||!seed){info.textContent='Load terrain and choose a verified water seed first.';return;}
-   try{const r=connectedFlood(tile.grid,Number(level.value),[seed]);status=r.status;draw();
+   try{if(level.value===''||!level.checkValidity())throw new Error('Enter a valid water level in metres.');const r=connectedFlood(tile.grid,Number(level.value),[seed]);status=r.status;draw();
    info.textContent=`Connected area including existing water: ${(r.connectedAreaM2/1e6).toFixed(2)} km². Below-level not reached: ${r.unreachedCells} cells. Missing: ${r.unknownCells} cells. Entire estimates limited to this tile; no cross-boundary connectivity.`;
    }catch(e){status=undefined;draw();info.textContent=String(e);}
  });
