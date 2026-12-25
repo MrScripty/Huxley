@@ -69,6 +69,9 @@ with sync_playwright() as p:
     expect(solar.locator('[data-intervals] span')).to_have_count(0)
     solar.get_by_role('button',name='Evaluate selected point').click()
     expect(solar.locator('[data-intervals] span')).to_have_count(144,timeout=30000)
+    solar.get_by_role('button',name='Compare 12 representative dates').click()
+    expect(solar.locator('[data-seasonal] tbody tr')).to_have_count(12,timeout=30000)
+    expect(solar.locator('[data-seasonal]')).to_contain_text('not monthly averages or annual energy')
     climate=page.locator('section').filter(has=page.get_by_role('heading',name='Climate & rainfall seasonality',exact=True))
     climate.locator('select[data-station]').select_option(label='Coron')
     climate.locator('select[data-month]').select_option(label='Jul')
@@ -78,6 +81,7 @@ with sync_playwright() as p:
     page.locator('.places').get_by_role('button',name='El Nido',exact=True).click()
     expect(solar.locator('[role=status]')).to_contain_text('Map point changed',timeout=10000)
     expect(solar.locator('[data-intervals] span')).to_have_count(0)
+    expect(solar.locator('[data-seasonal] tbody tr')).to_have_count(0)
     expect(terrain.locator('[data-info]')).to_contain_text('Selected map point changed',timeout=10000)
     page.screenshot(path='browser-environmental-fixture.png')
     assert not errors, errors

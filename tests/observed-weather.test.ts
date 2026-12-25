@@ -1,0 +1,7 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {readFileSync} from 'node:fs';
+import {parseStationSnapshot,stationAgeLabel} from '../src/observed-weather.ts';
+const fixture=JSON.parse(readFileSync(new URL('../public/data/pagasa-station-observation.json',import.meta.url),'utf8'));
+test('real dated snapshot retains measurement, report and retrieval separately',()=>{const s=parseStationSnapshot(fixture);assert.equal(s.observedAt,fixture.observedAtUtc);assert.equal(s.retrievedAt,fixture.retrievedAtUtc);assert.ok(s.readings.length>0);const time=Date.parse(s.observedAt);assert.match(stationAgeLabel(s,time+3600000),/Dated station snapshot/);assert.match(stationAgeLabel(s,time+6*3600000),/Historical \/ stale/);assert.equal(stationAgeLabel(s,time-1000),'Time uncertain')});
+test('snapshot refuses invalid origin, wrong station, impossible observation and bad units',()=>{assert.throws(()=>parseStationSnapshot({...fixture,sourceUrl:'https://example.com/'}));assert.throws(()=>parseStationSnapshot({...fixture,stationId:'unknown'}));assert.throws(()=>parseStationSnapshot({...fixture,observedAtUtc:'2026-02-31T21:00:00Z'}));assert.throws(()=>parseStationSnapshot({...fixture,readings:{air_temperature:{...fixture.readings.air_temperature,unit:'K'}}}));assert.throws(()=>parseStationSnapshot({...fixture,readings:{relative_humidity:{...fixture.readings.relative_humidity,value:101}}}));});

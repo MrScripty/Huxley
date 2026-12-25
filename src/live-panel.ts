@@ -1,5 +1,5 @@
 import type {Point} from './geo'
-import {requestFeed,snapshotStatus,nextStatusChange,feedReferences,type FeedKind,type Snapshot} from './live-feeds'
+import {requestFeed,snapshotStatus,nextStatusChange,feedFailureLabel,feedReferences,type FeedKind,type Snapshot} from './live-feeds'
 export function attachLivePanel(container:HTMLElement,getPoint:()=>Point) {
  const heading=document.createElement('h2');heading.textContent='Weather & marine conditions';container.append(heading)
  const note=document.createElement('p');note.className='muted';note.textContent='Open-Meteo modeled intervals, not station observations or navigation advice. Noncommercial hosted service only; see terms. Select a point and refresh manually. The weather API prefers a land grid and the marine API prefers a sea grid; neither proves surface type or local representation.';container.append(note)
@@ -23,7 +23,7 @@ export function attachLivePanel(container:HTMLElement,getPoint:()=>Point) {
  clearTimer(c);c.ctrl?.abort();const ctrl=new AbortController();c.ctrl=ctrl;const point={...getPoint()};c.data=undefined;out.textContent='Requesting model data for '+pointLabel(point)+'…'
  try {const s=await requestFeed(kind,point,ctrl.signal);if(c.ctrl!==ctrl||ctrl.signal.aborted)return;c.data=s;const current=getPoint();if(current.lat!==point.lat||current.lng!==point.lng){c.data=undefined;out.textContent='Selected point changed. Refresh for this point.';return}
   render(c)
- }catch(err){if(c.ctrl!==ctrl||ctrl.signal.aborted)return;out.textContent='Model unavailable: '+(err instanceof Error?err.message:'request failed')+'. Retry for the selected point; provider limits or network failure may prevent retrieval.'}
+ }catch(err){if(c.ctrl!==ctrl||ctrl.signal.aborted)return;out.textContent=feedFailureLabel(err)}
  })
  }
  const list=document.createElement('div'), h=document.createElement('h3');h.textContent='Public advisories & coverage';container.append(h,list)

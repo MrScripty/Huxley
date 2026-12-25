@@ -1,6 +1,6 @@
 import type {Map as GLMap,LayerSpecification} from 'maplibre-gl';
 // Low-to-high world overlays: photo, class preview, local shading, then readable semantics.
-export const overlayOrder=['huxley-nasa-satellite','huxley-worldcover-2021','huxley-dem-hillshade'] as const;
+export const overlayOrder=['huxley-nasa-satellite','huxley-sentinel-detail-2021','huxley-worldcover-2021','huxley-dem-hillshade'] as const;
 type OrderedLayer=typeof overlayOrder[number];
 const rank=(id:string)=>overlayOrder.indexOf(id as OrderedLayer);
 export function overlayBefore(layers:readonly LayerSpecification[],id:OrderedLayer):string|undefined{
