@@ -24,7 +24,7 @@ export class Navigation {
   private position:Point|null=null;
   private bearing=0;
   private driveAnchored=false;
-  constructor(private map:GLMap,private status:(s:string)=>void){}
+  constructor(private map:GLMap,private status:(s:string)=>void,private sample:(p:Point)=>number|null){}
   reset(mode:TravelMode):void {
     this.mode=mode;this.position=null;this.driveAnchored=false;
     if(mode==='overview')this.map.easeTo({zoom:8,pitch:40,duration:450});
@@ -60,11 +60,11 @@ export class Navigation {
         p=road;
       }
     }
-    const ground=map.queryTerrainElevation([p.lng,p.lat]);
-    if(ground===null||!Number.isFinite(ground)||!map.areTilesLoaded()){this.status('Waiting for loaded terrain and vector tiles. Unknown elevation is not treated as zero.');return;}
+    const ground=this.sample(p);
+    if(ground===null||!Number.isFinite(ground)){this.status('Waiting for loaded terrain and vector tiles. Unknown elevation is not treated as zero.');return;}
     const agl=heights[this.mode],pitch=this.mode==='fly'?58:72;
     const ahead=destination(p,this.bearing,agl*Math.tan(pitch*Math.PI/180));
-    const targetElevation=map.queryTerrainElevation([ahead.lng,ahead.lat]);
+    const targetElevation=this.sample(ahead);
     if(targetElevation===null||!Number.isFinite(targetElevation)){this.status('Terrain ahead unavailable.');return;}
     const cameraAlt=Math.max(ground+agl,targetElevation+agl/2);
     const opts=map.calculateCameraOptionsFromTo(new LngLat(p.lng,p.lat),cameraAlt,new LngLat(ahead.lng,ahead.lat),targetElevation);
