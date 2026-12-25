@@ -23,3 +23,13 @@ test('crosswalk and polygon coverage are separate, missing data cannot be invent
  assert.equal(searchDiscovery(poly,'kalayaan').length,0);
  assert.throws(()=>extractLocalEntries('administrative-boundaries',{type:'FeatureCollection',features:[]}));
 });
+
+test('GDP discovery refuses false geography, duplicate claims and stale unit basis',()=>{
+ const data={population:{asOf:'2024-07-01',areas:[{id:'palawan-province',name:'Palawan',level:'province',sourceId:'s',value:968795},{id:'puerto-princesa',name:'PPC',level:'highly-urbanized-city',sourceId:'s',value:316384},{id:'coron',name:'Coron',level:'municipality',sourceId:'s',value:69439}]},economy:{year:2027,priceBasis:'constant 2025 prices',currency:'PHP',areas:[{id:'palawan-province',gdpSourceId:'s',realGdpPhp:100},{id:'puerto-princesa',gdpSourceId:'s',realGdpPhp:100},{id:'coron',gdpSourceId:'s',realGdpPhp:100},{id:'unknown',gdpSourceId:'s',realGdpPhp:100}]},sources:[{id:'s',url:'https://example.com/official'}]};
+ const result=extractLocalEntries('socioeconomic',data).filter(e=>e.id.startsWith('gdp:'));assert.deepEqual(result.map(e=>e.id),['gdp:palawan-province','gdp:puerto-princesa']);assert.ok(result.every(r=>r.period==='2027 (constant 2025 prices)'));
+ data.economy.areas.push({...data.economy.areas[0]});assert.deepEqual(extractLocalEntries('socioeconomic',data).filter(e=>e.id.startsWith('gdp:')).map(e=>e.id),['gdp:puerto-princesa']);
+});
+test('provider record update is explicitly not geometry observation date',()=>{
+ const result=extractLocalEntries('administrative-boundaries',{source:{url:'https://data.example.com'},type:'FeatureCollection',features:[{properties:{id:'coron',sourceName:'Coron',sourceUpdated:'2026-12-18',sourceValidFrom:'2025-02-13'},geometry:{type:'MultiPolygon',coordinates:[[[[118,10],[119,10],[119,11],[118,10]]]]}}]});
+ assert.match(result[0].period,/record update 2026-12-18; record valid from 2025-02-13/);assert.match(result[0].detail,/not survey or geometry acquisition dates/);
+});
