@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {extractLocalEntries,searchDiscovery,companionIndex,type DiscoveryEntry} from '../src/discovery-index.ts';
+import {extractLocalEntries,searchDiscovery,companionIndex,discoveryDestination,type DiscoveryEntry} from '../src/discovery-index.ts';
 test('search is normalized, multi-term and separately availability filtered',()=>{
  const entries:DiscoveryEntry[]=[{id:'a',title:'Sofronio Española census',category:'Population',status:'local-data',period:'2024',scope:'municipality',detail:'official census'},{id:'b',title:'Sofronio Española zoning',category:'Environment',status:'reference',period:'unknown',scope:'municipality',detail:'legal review'}];
  assert.equal(searchDiscovery(entries,'espanola CENSUS')[0].id,'a');
@@ -32,4 +32,15 @@ test('GDP discovery refuses false geography, duplicate claims and stale unit bas
 test('provider record update is explicitly not geometry observation date',()=>{
  const result=extractLocalEntries('administrative-boundaries',{source:{url:'https://data.example.com'},type:'FeatureCollection',features:[{properties:{id:'coron',sourceName:'Coron',sourceUpdated:'2026-12-18',sourceValidFrom:'2025-02-13'},geometry:{type:'MultiPolygon',coordinates:[[[[118,10],[119,10],[119,11],[118,10]]]]}}]});
  assert.match(result[0].period,/record update 2026-12-18; record valid from 2025-02-13/);assert.match(result[0].detail,/not survey or geometry acquisition dates/);
+});
+
+test('search navigation only uses mounted known destinations and exact area IDs',()=>{
+ const mk=(id:string,status:DiscoveryEntry['status']='local-data'):DiscoveryEntry=>({id,title:'test',status,category:'test',period:'test',scope:'test',detail:'test'});
+ assert.deepEqual(discoveryDestination(mk('census:kalayaan')),{panelId:'economy',areaId:'kalayaan'});
+ assert.deepEqual(discoveryDestination(mk('gdp:puerto-princesa')),{panelId:'economy',areaId:'puerto-princesa'});
+ assert.deepEqual(discoveryDestination(mk('household-utilities','historical')),{panelId:'utilities'});
+ assert.deepEqual(discoveryDestination(mk('resource:fish-total')),{panelId:'resources'});
+ assert.equal(discoveryDestination(mk('boundary:kalayaan')),null);
+ assert.equal(discoveryDestination(mk('port-statistics','unavailable')),null);
+ assert.equal(discoveryDestination(mk('unknown-reference','reference')),null);
 });
