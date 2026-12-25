@@ -1,4 +1,6 @@
-import type {Map as GLMap,RasterTileSource} from 'maplibre-gl';
+// @ts-ignore Node strip-types tests require the explicit source extension; Vite resolves it.
+import {overlayBefore,repairOverlays} from './overlay-order.ts';
+import type {Map as GLMap} from 'maplibre-gl';
 export const SATELLITE_ID='huxley-nasa-satellite';
 export const defaultSatelliteDate='2024-12-17'; // exact date verified on GIBS over Palawan
 export const satelliteDetails={
@@ -15,19 +17,33 @@ export function satelliteTiles(date:string):string[]{
  return ['https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_CorrectedReflectance_TrueColor/default/'+date+'/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg'];
 }
 /** Lazily load visible NASA tiles only, preserving existing road, label and map layers. */
-export function installSatellite(map:GLMap): (enabled:boolean,date?:string)=>void {
- let currentDate=defaultSatelliteDate;
+export const satelliteRequestNote=(date:string)=>'Requested observation '+date+' (UTC). Visible tile retrieval is not guaranteed; clouds and incomplete coverage are possible.';
+export function installSatellite(map:GLMap,writeStatus:(text:string)=>void=()=>{}): (enabled:boolean,date?:string)=>void {
+ let currentDate=defaultSatelliteDate,active=false;
+ const hide=()=>{active=false;if(map.getLayer(SATELLITE_ID))map.setLayoutProperty(SATELLITE_ID,'visibility','none');};
+ map.on('error',e=>{
+   // A tile/provider failure is possible even after earlier tiles loaded. Do not claim complete imagery.
+   if(active&&'sourceId' in e&&e.sourceId===SATELLITE_ID)writeStatus('Satellite tile request failed. Requested observation '+currentDate+'; coverage may be incomplete. Turn the layer off or try again.');
+ });
  return (enabled,date=currentDate)=>{
-  if(!enabled){if(map.getLayer(SATELLITE_ID))map.setLayoutProperty(SATELLITE_ID,'visibility','none');return;}
-  const tiles=satelliteTiles(date);
+  if(!enabled){hide();writeStatus('Satellite layer off.');return;}
+  let tiles:string[];
+  try{tiles=satelliteTiles(date);}catch(error){hide();writeStatus('Satellite not displayed: invalid or unsupported observation date.');throw error;}
+  active=true;
+  try {
+  if(date!==currentDate){if(map.getLayer(SATELLITE_ID))map.removeLayer(SATELLITE_ID);if(map.getSource(SATELLITE_ID))map.removeSource(SATELLITE_ID);}
   if(!map.getSource(SATELLITE_ID)){
     map.addSource(SATELLITE_ID,{type:'raster',tiles,tileSize:256,minzoom:0,maxzoom:9,
      bounds:[115,7,122,13],attribution:satelliteDetails.attribution});
-    const before=map.getStyle().layers?.find(l=>'source-layer' in l&&l['source-layer']==='transportation')?.id
-      ?? map.getStyle().layers?.find(l=>l.type==='symbol')?.id;
-    map.addLayer({id:SATELLITE_ID,source:SATELLITE_ID,type:'raster',paint:{'raster-opacity':.95,'raster-fade-duration':200}},before);
-  } else if(date!==currentDate) (map.getSource(SATELLITE_ID) as RasterTileSource).setTiles(tiles);
+  }
+  if(!map.getLayer(SATELLITE_ID)){
+    const before=overlayBefore(map.getStyle().layers??[],SATELLITE_ID);
+    map.addLayer({id:SATELLITE_ID,source:SATELLITE_ID,type:'raster',paint:{'raster-opacity':['interpolate',['linear'],['zoom'],8,.95,11,.75,15,.18],'raster-fade-duration':200}},before);
+    repairOverlays(map);
+  }
   currentDate=date;
   if(map.getLayer(SATELLITE_ID))map.setLayoutProperty(SATELLITE_ID,'visibility','visible');
+  writeStatus(satelliteRequestNote(date));
+  }catch(error){hide();writeStatus('Satellite unavailable for requested observation '+date+'.');throw error;}
  };
 }
