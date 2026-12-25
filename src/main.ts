@@ -15,7 +15,7 @@ import {attachMaritimeStatistics} from './maritime-statistics';
 import {attachUtilityStatistics} from './utility-statistics';
 import {attachZonalSamples} from './zonal-samples';
 import {loadGeologyOverlay,GEOLOGY_CREDIT,mountGeologyPanel} from './geology/usgs';
-import {installWorldCover,worldCoverInfo} from './worldcover';
+import {installWorldCover,worldCoverInfo,appendWorldCoverCredit} from './worldcover';
 import {WORLDCOVER_IMAGE} from './worldcover-image';
 import {renderBiodiversity} from './biodiversity';
 import {attachFisheriesStatistics} from './fisheries-statistics';
@@ -152,7 +152,7 @@ map.on('load',()=>{
  satBox.addEventListener('change',changeSatellite);satDate.addEventListener('change',changeSatellite);if(satBox.checked)changeSatellite();
  mountConservationPanel(document.querySelector('aside')!,map);mountPoiExplorer(map,document.querySelector('aside')!);
  const wc=installWorldCover(map,WORLDCOVER_IMAGE);
- const legend=el('worldcover-legend');const legendNote=document.createElement('p');legendNote.className='muted';legendNote.textContent=worldCoverInfo.detail+' '+worldCoverInfo.attribution+' · '+worldCoverInfo.license;legend.append(legendNote);
+ const legend=el('worldcover-legend');appendWorldCoverCredit(legend);
  for(const [color,label] of worldCoverInfo.legend){const row=document.createElement('div');row.className='legend-row';const dot=document.createElement('span');dot.style.backgroundColor=color;row.append(dot,document.createTextNode(label));legend.append(row);}
  const wcBox=el<HTMLInputElement>('worldcover');wcBox.addEventListener('change',()=>{wc(wcBox.checked);legend.hidden=!wcBox.checked;});if(wcBox.checked){wc(true);legend.hidden=false;}
  let geologyRequest:AbortController|undefined;
