@@ -1,3 +1,5 @@
+// @ts-ignore Node strip-types tests require the explicit source extension; Vite resolves it.
+import {overlayBefore,repairOverlays} from './overlay-order.ts';
 import type {Map as GLMap} from 'maplibre-gl';
 export const WORLDCOVER_ID='huxley-worldcover-2021';
 export const worldCoverInfo={
@@ -15,9 +17,9 @@ export function installWorldCover(map:GLMap, assetUrl:string,enabled=false): (en
  function setVisible(visible:boolean){
   if(visible&&!map.getSource(WORLDCOVER_ID)){
    map.addSource(WORLDCOVER_ID,{type:'image',url:assetUrl,coordinates:worldCoverInfo.coordinates});
-   const before=map.getStyle().layers?.find(l=>'source-layer' in l&&l['source-layer']==='transportation')?.id
-     ??map.getStyle().layers?.find(l=>l.type==='symbol')?.id;
-   map.addLayer({id:WORLDCOVER_ID,source:WORLDCOVER_ID,type:'raster',paint:{'raster-opacity':0.72,'raster-resampling':'nearest','raster-fade-duration':0}},before);
+   const before=overlayBefore(map.getStyle().layers??[],WORLDCOVER_ID);
+   map.addLayer({id:WORLDCOVER_ID,source:WORLDCOVER_ID,type:'raster',paint:{'raster-opacity':['interpolate',['linear'],['zoom'],8,.72,12,.55,16,.20],'raster-resampling':'nearest','raster-fade-duration':0}},before);
+   repairOverlays(map);
   }
   if(map.getLayer(WORLDCOVER_ID))map.setLayoutProperty(WORLDCOVER_ID,'visibility',visible?'visible':'none');
  }

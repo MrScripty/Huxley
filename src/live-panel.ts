@@ -2,7 +2,7 @@ import type {Point} from './geo'
 import {requestFeed,snapshotStatus,nextStatusChange,feedReferences,type FeedKind,type Snapshot} from './live-feeds'
 export function attachLivePanel(container:HTMLElement,getPoint:()=>Point) {
  const heading=document.createElement('h2');heading.textContent='Weather & marine conditions';container.append(heading)
- const note=document.createElement('p');note.className='muted';note.textContent='Open-Meteo modeled intervals, not station observations or navigation advice. Noncommercial hosted service only; see terms. Select a point and refresh manually.';container.append(note)
+ const note=document.createElement('p');note.className='muted';note.textContent='Open-Meteo modeled intervals, not station observations or navigation advice. Noncommercial hosted service only; see terms. Select a point and refresh manually. The weather API prefers a land grid and the marine API prefers a sea grid; neither proves surface type or local representation.';container.append(note)
  const attribution=document.createElement('a');attribution.href='https://open-meteo.com/en/terms';attribution.textContent='Open-Meteo • data & service terms';attribution.target='_blank';attribution.rel='noopener noreferrer';container.append(attribution)
  const controls=new Map<FeedKind,{button:HTMLButtonElement;out:HTMLElement;ctrl?:AbortController;data?:Snapshot;timer?:ReturnType<typeof setTimeout>}>()
  const pointLabel=(p:Point)=>p.lat.toFixed(3)+', '+p.lng.toFixed(3)
@@ -11,7 +11,7 @@ export function attachLivePanel(container:HTMLElement,getPoint:()=>Point) {
  function render(c:Control){
  clearTimer(c);const s=c.data;if(!s)return
  const now=Date.now();const status=snapshotStatus(s,now)
- c.out.textContent=[status+' • '+s.validAt,'Retrieved '+s.fetchedAt,'Requested: '+pointLabel(s.requested),'Model grid: '+pointLabel(s.grid),...s.readings.map(r=>r.label+': '+(r.value===null?'unavailable':r.value.toLocaleString(undefined,{maximumFractionDigits:2})+' '+r.unit)),...(status==='stale interval'?['Refresh to request a newer interval.']:[])].join('\n')
+ c.out.textContent=[status+' • '+s.validAt,'Retrieved '+s.fetchedAt,'Requested: '+pointLabel(s.requested),'Model grid: '+pointLabel(s.grid)+' (about '+s.gridDistanceKm.toFixed(1)+' km from requested point)','Model interval: '+(s.intervalSeconds===null?'unknown':(s.intervalSeconds/60).toFixed(1)+' min'),...s.readings.map(r=>r.label+(r.label==='Precipitation'?' (interval accumulation)':'')+': '+(r.value===null?'unavailable':r.value.toLocaleString(undefined,{maximumFractionDigits:2})+' '+r.unit)),...(status==='stale interval'?['Refresh to request a newer interval.']:[])].join('\n')
  const next=nextStatusChange(s,now);if(next!==null)c.timer=setTimeout(()=>render(c),Math.max(1,Math.min(60000,next-now)))
  }
  const updateVisible=()=>{if(document.visibilityState==='visible')for(const c of controls.values())render(c)}
@@ -23,7 +23,7 @@ export function attachLivePanel(container:HTMLElement,getPoint:()=>Point) {
  clearTimer(c);c.ctrl?.abort();const ctrl=new AbortController();c.ctrl=ctrl;const point={...getPoint()};c.data=undefined;out.textContent='Requesting model data for '+pointLabel(point)+'…'
  try {const s=await requestFeed(kind,point,ctrl.signal);if(c.ctrl!==ctrl||ctrl.signal.aborted)return;c.data=s;const current=getPoint();if(current.lat!==point.lat||current.lng!==point.lng){c.data=undefined;out.textContent='Selected point changed. Refresh for this point.';return}
   render(c)
- }catch(err){if(c.ctrl!==ctrl||ctrl.signal.aborted)return;out.textContent='Model unavailable: '+(err instanceof Error?err.message:'request failed')}
+ }catch(err){if(c.ctrl!==ctrl||ctrl.signal.aborted)return;out.textContent='Model unavailable: '+(err instanceof Error?err.message:'request failed')+'. Retry for the selected point; provider limits or network failure may prevent retrieval.'}
  })
  }
  const list=document.createElement('div'), h=document.createElement('h3');h.textContent='Public advisories & coverage';container.append(h,list)

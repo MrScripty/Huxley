@@ -34,6 +34,11 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Move forward',exact=True).focus()
     page.keyboard.press('w')
     expect(page.locator('#elevation')).to_have_text('Unavailable',timeout=30000)
+    attribution=page.locator('.maplibregl-ctrl-bottom-right').bounding_box()
+    scale=page.locator('.maplibregl-ctrl-bottom-left').bounding_box()
+    for control in [attribution,scale]:
+        if control and control['width']>0 and control['height']>0:
+            assert dock_bounds['y']+dock_bounds['height']<=control['y'] or dock_bounds['x']+dock_bounds['width']<=control['x'] or dock_bounds['x']>=control['x']+control['width'], (dock_bounds,control)
     page.screenshot(path='browser-mobile-fixture.png')
     page.set_viewport_size({'width':1280,'height':850})
     expect(dock).not_to_be_visible()

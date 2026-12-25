@@ -11,7 +11,7 @@ with sync_playwright() as p:
     requests = []
     def weather(route):
         requests.append(route.request.url)
-        route.fulfill(json={'latitude':9.75,'longitude':118.75,'utc_offset_seconds':0,'current':{'time':'2026-12-25T22:15','temperature_2m':26},'current_units':{'temperature_2m':'°C'}},headers={'access-control-allow-origin':'*'})
+        route.fulfill(json={'latitude':9.75,'longitude':118.75,'utc_offset_seconds':0,'current':{'time':'2026-12-25T22:15','interval':900,'temperature_2m':26},'current_units':{'temperature_2m':'°C'}},headers={'access-control-allow-origin':'*'})
     page.route('https://tiles.openfreemap.org/styles/liberty',lambda route:route.fulfill(json={'version':8,'sources':{},'layers':[{'id':'background','type':'background','paint':{'background-color':'#495b53'}}]},headers={'access-control-allow-origin':'*'}))
     page.route('https://s3.amazonaws.com/elevation-tiles-prod/**',lambda route:route.fulfill(status=503,headers={'access-control-allow-origin':'*'}))
     page.route('https://api.open-meteo.com/**',weather)

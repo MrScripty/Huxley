@@ -1,0 +1,84 @@
+"""Synthetic DEM provider fixture to exercise real browser decode/calculation/state wiring.
+Does not establish measured elevation or provider availability."""
+import re
+import struct
+import zlib
+from playwright.sync_api import sync_playwright, expect
+
+def flat_png():
+    # Terrarium opaque RGBA 128,0,0,255 maps to 0 metres. Python stdlib only.
+    def chunk(name, payload):
+        return struct.pack('>I',len(payload))+name+payload+struct.pack('>I',zlib.crc32(name+payload)&0xffffffff)
+    raw=(b'\x00'+bytes((128,0,0,255))*256)*256
+    return b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',256,256,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(raw))+chunk(b'IEND',b'')
+
+def extract(pattern, text):
+    value=re.search(pattern,text)
+    assert value, (pattern,text)
+    return tuple(float(v) for v in value.groups())
+
+with sync_playwright() as p:
+    browser=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+    page=browser.new_page(viewport={'width':1280,'height':850})
+    errors=[]
+    page.on('pageerror',lambda err:errors.append(str(err)))
+    page.route('https://tiles.openfreemap.org/styles/liberty',lambda route:route.fulfill(json={'version':8,'sources':{},'layers':[{'id':'background','type':'background','paint':{'background-color':'#495b53'}}]},headers={'access-control-allow-origin':'*'}))
+    png=flat_png()
+    page.route('https://s3.amazonaws.com/elevation-tiles-prod/**',lambda route:route.fulfill(body=png,content_type='image/png',headers={'access-control-allow-origin':'*'}))
+    page.goto('http://127.0.0.1:4173/')
+    expect(page.locator('#map-status')).to_contain_text('Map connected',timeout=30000)
+    expect(page.locator('#elevation')).to_have_text('≈ 0 m',timeout=30000)
+    expect(page.locator('#flood-result')).to_contain_text('Below',timeout=15000)
+    terrain=page.locator('section').filter(has=page.get_by_role('heading',name='Terrain analysis',exact=True))
+    terrain.get_by_role('button',name='Load local terrain').click()
+    expect(terrain.locator('[data-info]')).to_contain_text('DEM tile z12',timeout=30000)
+    terrain.get_by_label('Seed column (west to east)').fill('128')
+    terrain.get_by_label('Seed row (north to south)').fill('128')
+    terrain.get_by_role('button',name='Set water seed from grid coordinates').click()
+    terrain.get_by_label('Water level above DEM datum (m)').fill('0')
+    terrain.get_by_role('button',name='Screen coastal connectivity').click()
+    expect(terrain.locator('[data-info]')).to_contain_text('Confirm this seed interpretation')
+    terrain.get_by_label('I interpret this selected cell as a water source for this hypothetical screening scenario.').check()
+    terrain.get_by_role('button',name='Screen coastal connectivity').click()
+    expect(terrain.locator('[data-info]')).to_contain_text('Connected area including existing water:',timeout=30000)
+    expect(terrain.locator('[data-info]')).to_contain_text('Missing: 0 cells.')
+    area=extract(r'Connected area including existing water:\s*([\d.]+) km²',terrain.locator('[data-info]').inner_text())[0]
+    # Whole tile with approximately 37–38 m samples, area ~90–96 km².
+    assert 85 < area < 100, area
+    terrain.get_by_label('Water level above DEM datum (m)').fill('-1')
+    expect(terrain.locator('[data-info]')).to_contain_text('Water level changed')
+    expect(terrain.get_by_label('I interpret this selected cell as a water source for this hypothetical screening scenario.')).not_to_be_checked()
+    terrain.get_by_label('I interpret this selected cell as a water source for this hypothetical screening scenario.').check()
+    terrain.get_by_role('button',name='Screen coastal connectivity').click()
+    expect(terrain.locator('[data-info]')).to_contain_text('missing or above',timeout=15000)
+    solar=page.locator('section').filter(has=page.get_by_role('heading',name='Daily terrain sunlight screening',exact=True))
+    solar.get_by_label('Philippine local date').fill('2026-03-20')
+    solar.get_by_role('button',name='Evaluate selected point').click()
+    expect(solar.locator('[data-intervals] span')).to_have_count(144,timeout=30000)
+    text=solar.locator('[role=status]').inner_text()
+    daylight=extract(r'geometric daylight ([\d.]+) h',text)[0]
+    clear_low,clear_high=extract(r'locally clear ([\d.]+)–([\d.]+) h',text)
+    blocked=extract(r'known terrain-shadowed ([\d.]+) h',text)[0]
+    unresolved=extract(r'unresolved daylight ([\d.]+) h',text)[0]
+    assert 11.5 < daylight < 12.5 and blocked==0,text
+    assert abs(clear_low+blocked+unresolved-daylight)<=.2 and abs(clear_low+unresolved-clear_high)<=.2,text
+    lo,hi=extract(r'Direct incidence equivalent ([\d.]+)–([\d.]+) h',text)
+    assert 0<lo<=hi<=daylight,text
+    assert 'Slope 0.0°' in text,text
+    solar.get_by_label('Philippine local date').fill('2026-06-20')
+    expect(solar.locator('[data-intervals] span')).to_have_count(0)
+    solar.get_by_role('button',name='Evaluate selected point').click()
+    expect(solar.locator('[data-intervals] span')).to_have_count(144,timeout=30000)
+    climate=page.locator('section').filter(has=page.get_by_role('heading',name='Climate & rainfall seasonality',exact=True))
+    climate.get_by_label('Station',exact=True).select_option(label='Coron')
+    climate.get_by_label('Month',exact=True).select_option(label='Jul')
+    climate.get_by_label('Horizontal catchment or roof area (m²)').fill('100')
+    expect(climate.locator('[data-summary]')).to_contain_text('521.5 mm')
+    assert re.search(r'52[,. ]?150 L',climate.locator('[data-water]').inner_text())
+    page.locator('.places').get_by_role('button',name='Puerto Princesa',exact=True).click()
+    expect(solar.locator('[role=status]')).to_contain_text('Map point changed',timeout=10000)
+    expect(solar.locator('[data-intervals] span')).to_have_count(0)
+    expect(terrain.locator('[data-info]')).to_contain_text('Selected map point changed',timeout=10000)
+    page.screenshot(path='browser-environmental-fixture.png')
+    assert not errors, errors
+    browser.close()

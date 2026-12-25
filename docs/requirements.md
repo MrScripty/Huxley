@@ -28,3 +28,7 @@ Additional contextual layers: 23 simplified OCHA administrative polygons (Kalaya
 Additional exploration: connected local mapped-road segments, walking refusal across loaded building/water footprints (not safety/access guarantee), bounded multi-tile drainage catchment and runoff sensitivity, viewport POI categories and public source context comparisons, dated commercial air passenger aggregates and authorized public imagery links.
 
 Quality additions: daily direct-beam geometric exposure analysis over date, approximate elevation profiles with unknown gaps, source-backed historical planning-zone snapshots, searchable dataset provenance index, footprint selection and source-height caveats, nominal DEM sample-spacing labels.
+
+Refinements: flood class raster projected to DEM tile edges; stale selected satellite date cleared; one normalized movement intent per frame and held-key clearing on background; official establishment size/employment distributions.
+
+Latest quality refinements: virtual variable altitude with sparse terrain corridor, multi-tile coastal threshold screen with explicit seed consent, actual camera map flood class overlay, dated land value proposals distinguished from effective schedule, municipality comparison with exact denominators, and weather/marine model grid offset distinct from query point.
