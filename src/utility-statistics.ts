@@ -1,0 +1,30 @@
+// Historical, household-level summary estimates. Public PSA data, CC BY 4.0.
+export const utilitySources={
+ internet:{ref:'2024-SR-39',released:'2024-05-13',url:'https://rssomimaropa.psa.gov.ph/statistics/cph/node/1684057501'},
+ province:{ref:'2024-SR-91',released:'2024-10-25',url:'https://rssomimaropa.psa.gov.ph/content/characteristics-households-province-palawan-2020-census-population-and-housing'},
+ city:{ref:'2024-SR-86',released:'2024-10-17',url:'https://rssomimaropa.psa.gov.ph/content/characteristics-households-city-puerto-princesa-2020-census-population-and-housing'}
+} as const
+export const utilityReferenceDate='2020-05-01'
+export type UtilityMetric='internet'|'electricLighting'|'solarLighting'|'ownDrinkingFaucet'|'sharedDrinkingFaucet'|'waterRefill'|'ownCookingFaucet'|'sharedCookingFaucet'|'improvedSanitation'|'pipedSewer'|'garbageCollection'
+export const utilityLabels:Record<UtilityMetric,string>={internet:'Reported internet access',electricLighting:'Electricity for household lighting',solarLighting:'Solar panel/lamp for lighting',ownDrinkingFaucet:'Own community-system faucet, main drinking source',sharedDrinkingFaucet:'Shared community-system faucet, main drinking source',waterRefill:'Water refilling station, main drinking source',ownCookingFaucet:'Own community-system faucet, main cooking-water source',sharedCookingFaucet:'Shared community-system faucet, main cooking-water source',improvedSanitation:'Improved toilet facility',pipedSewer:'Flush to piped sewer',garbageCollection:'Kitchen waste collected by truck'}
+export const householdServices=[
+ {id:'palawan-province',name:'Palawan Province (excludes Puerto Princesa)',households:230809,source:'province',pct:{internet:37.7,electricLighting:55.4,solarLighting:37.1,ownDrinkingFaucet:16.8,sharedDrinkingFaucet:13.3,waterRefill:16.4,ownCookingFaucet:24.5,sharedCookingFaucet:15.1,improvedSanitation:81.5,pipedSewer:4.4,garbageCollection:27.1}},
+ {id:'puerto-princesa',name:'Puerto Princesa City',households:82100,source:'city',pct:{internet:59.7,electricLighting:89.6,solarLighting:6.5,ownDrinkingFaucet:24.1,sharedDrinkingFaucet:8,waterRefill:55.9,ownCookingFaucet:69.6,sharedCookingFaucet:12.1,improvedSanitation:93.9,pipedSewer:11.6,garbageCollection:70.7}}
+] as const
+// These are selected area rates from the same release (not all municipality estimates).
+export const selectedInternetRates=[{name:'Coron',percent:56.6},{name:'Narra',percent:52.6},{name:'Agutaya',percent:51.1},{name:'San Vicente',percent:50.1},{name:'Busuanga',percent:47.9},{name:'Balabac',percent:15.7}] as const
+export function utilityComparison(metric:UtilityMetric){return householdServices.map(row=>({area:row.name,percent:row.pct[metric],source:metric==='internet'?utilitySources.internet:utilitySources[row.source]}))}
+export function attachUtilityStatistics(container:HTMLElement){
+ const h=document.createElement('h2');h.textContent='Household services • historical';container.append(h)
+ const note=document.createElement('p');note.className='muted';note.textContent='2020 Census of Population and Housing; PSA published in 2024. Estimated from 20% sample of eligible households; excludes temporary relocation, homeless and other special dwelling categories. Provincial estimate excludes Puerto Princesa. These describe household choices/access, not infrastructure coverage, uptime, water safety, quality or present-day service.';container.append(note)
+ const picker=document.createElement('select');picker.setAttribute('aria-label','Household service measure');for(const [value,label] of Object.entries(utilityLabels)){const opt=document.createElement('option');opt.value=value;opt.textContent=label;picker.append(opt)}container.append(picker)
+ const panel=document.createElement('div');container.append(panel)
+ function appendRate(area:string,percent:number,source?:{url:string;ref:string;released:string}){
+ const row=document.createElement('article');row.className='source';const title=document.createElement('strong');title.textContent=area;const detail=document.createElement('p');detail.textContent=percent.toFixed(1)+'% of households';const progress=document.createElement('progress');progress.max=100;progress.value=percent;progress.setAttribute('aria-label',area+' percent');row.append(title,detail,progress)
+ if(source){const link=document.createElement('a');link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='PSA '+source.ref+' • '+source.released;row.append(link)}
+ panel.append(row)
+ }
+ function render(){panel.replaceChildren();const metric=picker.value as UtilityMetric;for(const row of utilityComparison(metric))appendRate(row.area,row.percent,row.source);if(metric==='internet'){const sub=document.createElement('h3');sub.textContent='Selected municipality estimates';panel.append(sub);for(const row of selectedInternetRates)appendRate(row.name,row.percent)}}
+ picker.addEventListener('change',render);render()
+ const footer=document.createElement('p');footer.className='muted';footer.textContent='Source: Philippine Statistics Authority (CC BY 4.0). No current cell/fiber service maps, grid or water-system uptime, or live availability measurements are integrated.';container.append(footer)
+}

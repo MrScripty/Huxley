@@ -4,21 +4,21 @@
 |---|---|---|
 | Detailed whole-island terrain & elevation | I | Actual SRTM-derived AWS tiles, source date/resolution variable; separate decoded tile sample rejects missing data. Live browser traversal pending. |
 | Roads, settlements, buildings, rivers | I | OSM-derived tiles, mapped footprint extrusions and qualified heights, incomplete coverage. |
-| Trees and vegetation | I | Mapped cover classes + opt-in deterministic illustrative canopies; individual tree locations/heights not measured. ESA WorldCover not yet ingested. |
+| Trees and vegetation | I | Mapped cover classes + opt-in deterministic illustrative canopies; individual tree locations/heights not measured. ESA 2021 actual bounded regional 500 m preview added; not full-island 10 m. |
 | Game-like real-time god view, walk, drive, fly | I | Overview and nominal DEM-relative movement, nearby road constrained driving; no car collision/vehicle simulation. Real traversal and performance unverified. |
 | Realistic lighting and exposure | I | Geographic sun angle, approximate building light, slope and terrain-based direct-beam geometry; no full shadows/cloud or calibrated irradiation. |
 | Flood analysis | I | Explicit water-seeded local tile connectivity, disconnected low cells and missing cells. No hydrodynamics, tide, rainfall, drainage or actual flood forecast. |
 | Population, GDP, sectors | I/V | Dated official PSA 2024 population and 2025 province/HUC economy; exact source references and tests, no municipality GDP allocation. |
-| Economic/business opportunities | I/P | OSM POI context and aggregate economic structure; no comprehensive licensed business revenue, market analysis or recommendation model. |
+| Economic/business opportunities | I/P | OSM POI context, official aggregate GDP/sector structure and fisheries production; no comprehensive licensed business revenue or recommendation model. |
 | Live weather and marine model | I | On-request Open-Meteo mode with valid time and grid coordinates, noncommercial service. Browser live validation pending. |
 | Port activity | I/V | PPA H1 2025 port-office cargo, passenger movements, ship calls; not individual real-time AIS. |
-| Geological info | P | Source identified; licensed layer and date not acquired. |
-| Wildlife | P | Source references; generalized authorized data pending. Sensitive sites excluded. |
-| Utility service and reliability | P | Aggregate household historical utility PR #7 separately pending. No live uptime or vulnerable infrastructure topology. |
+| Geological info | I | Regional USGS 1999 point and polygon queries, no subsurface/local engineering claim. |
+| Wildlife | I/P | Dated regional biodiversity aggregate figures and habitat guide; individual observations and sensitive localities excluded. |
+| Utility service and reliability | I/P | Dated 2020 PSA household services, no live uptime, fiber network or distribution topology. |
 | Zoning (land, water, air) | P | Source references, legally current boundaries not acquired. |
-| Property values | P | No verified licensed dataset; zonal tax rates not equivalent to transaction price. |
+| Property values | I/P | Selected BIR 2017 tax zonal samples, not market transaction prices, legal boundaries or assessment. |
 | Authorized public cameras | P | No authorized feed located; private/security surveillance excluded. |
 | Live ship tracking | P | No integrated public licensed authorized source; historical aggregate displayed instead. |
 | Browser Pages | I | Relative path production bundle + deployment workflow. Deployment and live provider acceptance must be separately verified. |
 
-Local TypeScript and 22 unit tests pass. Source provider shell HTTP was checked, actual WebGL/CDP runtime unavailable locally. A browser workflow deliberately verifies UI with mocked failure and a separate manually triggered live-provider job. The first is not live-source qualification. No blanket geographic, scientific or physical accuracy claim.
+Local TypeScript and 35 unit tests pass. Source provider shell HTTP was checked, actual WebGL/CDP runtime unavailable locally. A browser workflow deliberately verifies UI with mocked failure and a separate manually triggered live-provider job. The first is not live-source qualification. No blanket geographic, scientific or physical accuracy claim.
