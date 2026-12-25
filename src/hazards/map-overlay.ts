@@ -24,7 +24,7 @@ export function createFloodMapOverlay(getMap:()=>GLMap|undefined):FloodOverlaySi
    const before=map.getStyle().layers?.find(l=>l.type==='symbol')?.id;
    map.addSource(SOURCE,{type:'image',url:canvas.toDataURL('image/png'),coordinates:corners});
    map.addLayer({id:LAYER,type:'raster',source:SOURCE,paint:{'raster-resampling':'nearest','raster-opacity':.85}},before);
-   map.addSource(SEED,{type:'geojson',data:{type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'Point',coordinates:at},properties:{label:'User-confirmed water seed',waterLevelM:levelM}}]}});
+   map.addSource(SEED,{type:'geojson',data:{type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'Point',coordinates:at},properties:{label:'User-assumed scenario water seed',waterLevelM:levelM}}]}});
    map.addLayer({id:SEED_LAYER,type:'circle',source:SEED,paint:{'circle-color':'#ff4966','circle-radius':6,'circle-stroke-color':'#fff','circle-stroke-width':2}});
   }catch(error){clear();throw error;}
  }};
