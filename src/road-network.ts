@@ -58,14 +58,36 @@ export function advanceRoad(graph:Graph,state:RoadState,bearing:number,meters:nu
  return null;
 }
 const roadClasses=new Set(['motorway','trunk','primary','secondary','tertiary','minor','service','track']);
-export function loadedRoadGraph(map:GLMap):Graph|null{
- if(!map.getSource('openmaptiles')||!map.isSourceLoaded('openmaptiles'))return null;
- const lines:RoadLine[]=[];
- for(const f of map.querySourceFeatures('openmaptiles',{sourceLayer:'transportation'})){
-  const props=f.properties??{};if(!roadClasses.has(String(props.class))||props.access==='private'||props.access==='no')continue;
-  const grade=String(props.brunnel??'surface');
-  if(f.geometry.type==='LineString')lines.push({coordinates:f.geometry.coordinates,grade});
-  else if(f.geometry.type==='MultiLineString')for(const coordinates of f.geometry.coordinates)lines.push({coordinates,grade});
+type GraphCache={graph:Graph|null;stamp:number;dirty:boolean;zoom:number;source:unknown;center:RoadPoint};
+const graphCache=new WeakMap<GLMap,GraphCache>();
+const REFRESH_MS=1500, MOVEMENT_LIMIT_M=80;
+/** Cache loaded road graph between nearby frames. Source tile arrivals/removals invalidate; a bounded
+ * refresh interval and geographic move limit also cover providers which omit individual events. */
+export function loadedRoadGraph(map:GLMap,now=Date.now()):Graph|null{
+ const source=map.getSource('openmaptiles');
+ if(!source||!map.isSourceLoaded('openmaptiles')){
+  const previous=graphCache.get(map);if(previous)previous.dirty=true;
+  return null;
  }
- return buildRoadGraph(lines);
+ const center=map.getCenter(),zoom=map.getZoom();
+ let cache=graphCache.get(map);
+ if(!cache){
+  cache={graph:null,stamp:-Infinity,dirty:true,zoom,source,center:{lng:center.lng,lat:center.lat}};
+  graphCache.set(map,cache);
+  const invalidate=()=>{const c=graphCache.get(map);if(c)c.dirty=true;};
+  map.on('sourcedata',e=>{if(e.sourceId==='openmaptiles'&&e.sourceDataType!=='visibility')invalidate();});
+  map.on('error',invalidate);map.on('remove',()=>graphCache.delete(map));
+ }
+ if(!cache.dirty&&cache.source===source&&Math.floor(zoom)===Math.floor(cache.zoom)&&distance(center,cache.center)<=MOVEMENT_LIMIT_M&&now-cache.stamp>=0&&now-cache.stamp<REFRESH_MS)return cache.graph;
+ const lines:RoadLine[]=[];
+ try {
+  for(const f of map.querySourceFeatures('openmaptiles',{sourceLayer:'transportation'})){
+   const props=f.properties??{};if(!roadClasses.has(String(props.class))||props.access==='private'||props.access==='no')continue;
+   const grade=String(props.brunnel??'surface');
+   if(f.geometry.type==='LineString')lines.push({coordinates:f.geometry.coordinates,grade});
+   else if(f.geometry.type==='MultiLineString')for(const coordinates of f.geometry.coordinates)lines.push({coordinates,grade});
+  }
+ }catch{cache.dirty=true;return null;}
+ cache.graph=buildRoadGraph(lines);cache.dirty=false;cache.source=source;cache.stamp=now;cache.zoom=zoom;cache.center={lng:center.lng,lat:center.lat};
+ return cache.graph;
 }

@@ -2,3 +2,7 @@ node_modules/
 dist/
 test-results/
 *.log
+__pycache__/
+browser-*.png
+live-geography-*.png
+live-geography-evidence.json

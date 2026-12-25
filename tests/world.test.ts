@@ -29,3 +29,12 @@ test('height provenance never calls approximate render heights measured',()=>{
  assert.equal(buildingHeight({render_height:10}).height,10);
  assert.match(buildingHeight({render_height:10}).source,/not independently measured/);
 });
+test('broad phase skips remote polygon ring tests while preserving local output',()=>{
+ const remote=Array.from({length:500},(_,i)=>({geometry:{type:'Polygon' as const,coordinates:[[[120+i*.0001,10],[120+i*.0001,10.001],[120.01+i*.0001,10.001],[120+i*.0001,10]]]},properties:{class:'wood'}}));
+ const baseline=buildCanopy(bounds,[woods],[],16);
+ const stats={polygonTests:0,gridCandidates:0};
+ const indexed=buildCanopy(bounds,[...remote,woods],[],16,stats);
+ assert.deepEqual(indexed,baseline);
+ assert.ok(stats.polygonTests<=stats.gridCandidates,'remote rings should never be evaluated');
+ assert.ok(stats.gridCandidates>0);
+});

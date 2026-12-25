@@ -1,0 +1,5 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {planningSnapshots,planningSnapshot,zoneNames} from '../src/planning-zones.ts'
+test('historical planning facts and arithmetic preserve scope',()=>{assert.equal(planningSnapshots.length,5);for(const item of planningSnapshots){assert.ok(item.source.startsWith('https://'));assert.ok(Math.abs(item.rows.reduce((n,x)=>n+x.hectares,0)-item.total)<.011);for(const row of item.rows){assert.ok(zoneNames[row.zone]);assert.ok(row.percent>=0&&row.percent<=100)}}assert.equal(planningSnapshot('puerto')?.rows[0]?.hectares,87048.7);assert.equal(planningSnapshot('coron')?.total,64735);assert.equal(planningSnapshot('elnido')?.total,55103)})
+test('coastal scope is explicit and unknown geography remains missing',()=>{assert.equal(planningSnapshot('elnido-coastal')?.total,90.89);assert.match(planningSnapshot('elnido-coastal')?.notes??'',/Not the entire coastline/);assert.equal(planningSnapshot('roxas')?.rows.find(x=>x.zone==='coastal-buffer')?.hectares,66);assert.equal(planningSnapshot('unknown'),undefined)})

@@ -28,7 +28,7 @@ export class Navigation {
   private driveAnchored=false;
  private roadState:RoadState|null=null;
  private graph:ReturnType<typeof loadedRoadGraph>=null;
- private graphT=0;
+
   constructor(private map:GLMap,private status:(s:string)=>void,private sample:(p:Point)=>number|null){}
   reset(mode:TravelMode):void {
     this.mode=mode;this.position=null;this.driveAnchored=false;this.roadState=null;
@@ -50,7 +50,7 @@ export class Navigation {
     if(!this.position){const center=map.getCenter();this.position={lng:center.lng,lat:center.lat};this.bearing=map.getBearing();}
     let p=this.position;let roadState=this.roadState;const previous=p;
     if(this.mode==='drive'){
-      if(Date.now()-this.graphT>100){this.graph=loadedRoadGraph(map);this.graphT=Date.now();}
+      this.graph=loadedRoadGraph(map);
       if(!this.graph){this.status('Mapped road topology not loaded.');return;}
       if(!this.driveAnchored){
         roadState=anchorRoad(this.graph,p,60);

@@ -2,6 +2,7 @@ import type {TerrainGrid} from './terrain';
 const TILE_SIZE=256, R=6378137, MAX_LAT=85.05112878;
 export const DEM_SOURCE='https://registry.opendata.aws/terrain-tiles/';
 export const decodeTerrarium=(r:number,g:number,b:number)=>r*256+g+b/256-32768;
+export const decodeTerrainPixel=(r:number,g:number,b:number,a:number)=>a===255?decodeTerrarium(r,g,b):NaN;
 export function mercatorTile(lng:number,lat:number,z:number){
   if(!Number.isFinite(lng)||!Number.isFinite(lat)||Math.abs(lat)>MAX_LAT||lng< -180||lng>=180||!Number.isInteger(z)||z<0||z>15)throw new Error('Invalid DEM tile coordinate');
   const n=2**z,phi=lat*Math.PI/180;
@@ -25,7 +26,7 @@ export async function loadDemTile(lng:number,lat:number,z=12,signal?:AbortSignal
     const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)throw new Error('Canvas unavailable');
     ctx.drawImage(bitmap,0,0);
     const data=ctx.getImageData(0,0,TILE_SIZE,TILE_SIZE).data, elevationM=new Float64Array(TILE_SIZE*TILE_SIZE);
-    for(let i=0;i<elevationM.length;i++)elevationM[i]=data[i*4+3]===255?decodeTerrarium(data[i*4],data[i*4+1],data[i*4+2]):NaN;
+    for(let i=0;i<elevationM.length;i++)elevationM[i]=decodeTerrainPixel(data[i*4],data[i*4+1],data[i*4+2],data[i*4+3]);
     const center=tileCellLngLat(address.x,address.y,z,127.5,127.5);
     const scale=2*Math.PI*R*Math.cos(center.lat*Math.PI/180)/(2**z*TILE_SIZE);
     return {grid:{width:TILE_SIZE,height:TILE_SIZE,cellWidthM:scale,cellHeightM:scale,elevationM},x:address.x,y:address.y,z,

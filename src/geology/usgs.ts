@@ -23,18 +23,41 @@ export async function loadGeology(point:{lng:number;lat:number},signal:AbortSign
  const response=await fetch(geologyQueryUrl(point),{signal});if(!response.ok)throw new Error('USGS service HTTP '+response.status);
  return {units:parseGeologyPoint(await response.json()),point,retrievedAt:new Date().toISOString()};
 }
-export function mountGeologyPanel(container:HTMLElement,getPoint:()=>{lng:number;lat:number}){
+type GeoPoint={lng:number;lat:number};
+type GeologyResult=Awaited<ReturnType<typeof loadGeology>>;
+/** Cancellable point-bound request ownership; outdated completion cannot change the panel. */
+export function geologyProbe(getPoint:()=>GeoPoint,write:(text:string)=>void,loader=loadGeology){
+ let pending:AbortController|undefined;
+ let selected:GeoPoint|undefined;
+ const matches=(a:GeoPoint,b:GeoPoint)=>a.lng===b.lng&&a.lat===b.lat;
+ function pointChanged(){
+  if(selected&&matches(selected,getPoint()))return;
+  if(!selected)return;
+  pending?.abort();pending=undefined;selected=undefined;
+  write('Selected map point changed. Inspect regional geology for this point.');
+ }
+ async function inspect(){
+  pending?.abort();
+  const request=pending=new AbortController(), point=selected={...getPoint()};
+  write(`Requesting regional geology at ${point.lat.toFixed(4)}, ${point.lng.toFixed(4)}…`);
+  const owns=()=>pending===request&&!request.signal.aborted&&matches(point,getPoint());
+  try{
+   const result:GeologyResult=await loader(point,AbortSignal.any([request.signal,AbortSignal.timeout(15000)]));
+   if(!owns()){if(pending===request)pointChanged();return;}
+   if(!matches(result.point,point))throw Error('Provider result belongs to another point');
+   write(`${result.point.lat.toFixed(4)}, ${result.point.lng.toFixed(4)} • ${result.units.length?result.units.map(u=>u.description+' ('+u.generalAgeCode+'; map code '+(u.originalMapCode||'not specified')+')').join('; '):'No source unit returned; unknown coverage'} • Retrieved ${result.retrievedAt}`);
+  }catch(e){if(owns())write('Geology unavailable: '+String(e));else if(pending===request)pointChanged();}
+ }
+ return {inspect,pointChanged,dispose(){pending?.abort();pending=undefined;selected=undefined;}};
+}
+export function mountGeologyPanel(container:HTMLElement,getPoint:()=>GeoPoint){
  const el=document.createElement('section');el.innerHTML='<h2>Regional surface geology</h2><button type="button">Inspect selected point</button><p role="status">Regional geologic ages from USGS, 1999. Click to request at the selected point.</p><p>Coarse regional surface map, not local bedrock depth, subsurface reserves, geotechnical investigation or hazard certification.</p>';
  const source=document.createElement('a');source.href=GEOLOGY_TERMS;source.target='_blank';source.rel='noopener noreferrer';source.textContent='USGS data terms and citation';el.append(source);
  const credit=document.createElement('p');credit.textContent=GEOLOGY_CREDIT;el.append(credit);container.append(el);
- let pending:AbortController|undefined;const output=el.querySelector('[role=status]')!;
- el.querySelector('button')!.addEventListener('click',async()=>{pending?.abort();const request=pending=new AbortController();output.textContent='Requesting regional geology…';
- try{
- const result=await loadGeology(getPoint(),AbortSignal.any([request.signal,AbortSignal.timeout(15000)]));if(request!==pending)return;
- output.textContent=`${result.point.lat.toFixed(4)}, ${result.point.lng.toFixed(4)} • ${result.units.length?result.units.map(u=>u.description+' ('+u.generalAgeCode+'; map code '+(u.originalMapCode||'not specified')+')').join('; '):'No source unit returned; unknown coverage'} • Retrieved ${result.retrievedAt}`;
- }catch(e){if(request===pending)output.textContent='Geology unavailable: '+String(e);}
- });
- return ()=>{pending?.abort();el.remove();};
+ const output=el.querySelector('[role=status]')!;
+ const probe=geologyProbe(getPoint,text=>output.textContent=text);
+ el.querySelector('button')!.addEventListener('click',()=>void probe.inspect());
+ return {pointChanged:probe.pointChanged,dispose(){probe.dispose();el.remove();}};
 }
 export function geologyOverlayUrl(){
  const url=new URL(GEOLOGY_LAYER+'/query');
