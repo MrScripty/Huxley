@@ -18,7 +18,7 @@ test('only source-backed finite census values become local results',()=>{
 test('crosswalk and polygon coverage are separate, missing data cannot be invented',()=>{
  const cross=extractLocalEntries('administrative-crosswalk',{source:{release:'2026-09-30'},administrativeUnits:[{id:'kalayaan',name:'Kalayaan',psgc10:'1705321000',level:'municipality'}]});
  assert.ok(cross[0].detail.includes('not independent proof of polygon coverage'));
- const poly=extractLocalEntries('administrative-boundaries',{source:{url:'https://data.example.com'},type:'FeatureCollection',features:[{properties:{id:'coron',sourceName:'Coron',sourceUpdated:'2026-12-18'},geometry:{type:'MultiPolygon',coordinates:[]}}]});
+ const poly=extractLocalEntries('administrative-boundaries',{source:{url:'https://data.example.com'},type:'FeatureCollection',features:[{properties:{id:'coron',sourceName:'Coron',sourceUpdated:'2026-12-18'},geometry:{type:'MultiPolygon',coordinates:[[[[118,10],[119,10],[119,11],[118,10]]]]}}]});
  assert.equal(poly[0].id,'boundary:coron');
  assert.equal(searchDiscovery(poly,'kalayaan').length,0);
  assert.throws(()=>extractLocalEntries('administrative-boundaries',{type:'FeatureCollection',features:[]}));
