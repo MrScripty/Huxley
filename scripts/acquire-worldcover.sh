@@ -16,3 +16,6 @@ gdalbuildvrt source.vrt N06E117.tif N09E117.tif
 gdalwarp -q -overwrite -t_srs EPSG:3857 -te_srs EPSG:4326 -te 117 8 120 11.5 -tr 500 500 -r mode -ot Byte -dstnodata 0 -of GTiff source.vrt map.tif
 mkdir -p "$root/public/data"
 gdal_translate -q -of PNG map.tif "$root/public/data/worldcover-2021-mainland-preview.png"
+
+# Rebuild the bundled data URI used by the app.
+{ printf '%s\n' '// Generated ESA WorldCover 2021 raster preview; see docs/worldcover.md for attribution and provenance.'; printf "export const WORLDCOVER_IMAGE='data:image/png;base64,"; base64 -w0 "$root/public/data/worldcover-2021-mainland-preview.png"; printf "';\n"; } > "$root/src/worldcover-image.ts"
