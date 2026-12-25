@@ -5,16 +5,14 @@ const SELECTOR='select[aria-label="Official statistical area"]';
 export function exactAdministrativeOption(ids:readonly string[],id:string):string|null{
  return id&&ids.filter(value=>value===id).length===1?id:null;
 }
-export function connectAdministrativeSelection(container:HTMLElement,id:string):'selected'|'pending'|'unavailable'{
- if(!id)return 'unavailable';
+export function connectAdministrativeSelection(container:HTMLElement,id:string|null):'selected'|'pending'|'unavailable'{
  const selector=container.querySelector<HTMLSelectElement>(SELECTOR);
- if(!selector){container.dataset.pendingAdministrativeArea=id;return 'pending';}
+ if(!selector){container.dataset.pendingAdministrativeArea=id??'';return 'pending';}
  delete container.dataset.pendingAdministrativeArea;
- const matched=exactAdministrativeOption([...selector.options].map(o=>o.value),id);
- if(!matched)return 'unavailable';
- selector.value=matched;selector.dispatchEvent(new Event('change',{bubbles:true}));return 'selected';
+ const matched=id?exactAdministrativeOption([...selector.options].map(o=>o.value),id):null;
+ selector.value=matched??'';selector.dispatchEvent(new Event('change',{bubbles:true}));return matched?'selected':'unavailable';
 }
 export function applyPendingAdministrativeSelection(container:HTMLElement):void{
  const id=container.dataset.pendingAdministrativeArea;
- if(id)connectAdministrativeSelection(container,id);
+ if(id!==undefined)connectAdministrativeSelection(container,id||null);
 }
