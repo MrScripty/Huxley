@@ -57,8 +57,14 @@ export function nextStatusChange(s:Snapshot,now=Date.now()):number|null {
  if(age <= 2*3600000)return valid+2*3600000+1
  return null
 }
+// Keep requests manual and bounded; real provider paths may take longer than 12 seconds.
+export const FEED_TIMEOUT_MS=25000;
+export function feedFailureLabel(err:unknown):string {
+ const message=err instanceof Error&&err.name==='TimeoutError'?'Provider request timed out; no model reading was returned':err instanceof Error?err.message:'request failed';
+ return 'Model unavailable: '+message+'. Retry for the selected point; provider limits or network failure may prevent retrieval.';
+}
 export async function requestFeed(kind:FeedKind,p:Point,signal:AbortSignal,fetcher:Fetcher=fetch):Promise<Snapshot>{
- const response=await fetcher(feedUrl(kind,p),{signal:AbortSignal.any([signal,AbortSignal.timeout(12000)])})
+ const response=await fetcher(feedUrl(kind,p),{signal:AbortSignal.any([signal,AbortSignal.timeout(FEED_TIMEOUT_MS)])})
  if(!response.ok)throw Error('Provider HTTP '+response.status)
  return decode(kind,p,await response.json())
 }
