@@ -57,7 +57,7 @@ try:
         page.on('request',lambda request:provider_requests.append(request.url) if urlparse(request.url).hostname in HOSTS.values() else None)
         page.goto(URL,wait_until='domcontentloaded')
         expect(page.locator('#map-status')).to_contain_text('Map connected',timeout=90000)
-        page.get_by_role('button',name='Puerto Princesa',exact=True).click()
+        page.locator('.places').get_by_role('button',name='Puerto Princesa',exact=True).click()
         expect(page.locator('#lat')).to_contain_text('9.73920',timeout=20000)
         expect(page.locator('#lng')).to_contain_text('118.73840',timeout=20000)
         for idx,(kind,button) in enumerate([('weather','Refresh land weather'),('marine','Refresh marine model')]):
@@ -72,7 +72,7 @@ try:
                 report['failures'].append({'kind':kind,'error':str(error),'rendered':out.inner_text()})
         assert len(provider_requests)==2,provider_requests
         page.locator('#live-feeds').screenshot(path='live-weather-panel.png')
-        page.get_by_role('button',name='El Nido',exact=True).click()
+        page.locator('.places').get_by_role('button',name='El Nido',exact=True).click()
         for idx in range(2):
             expect(page.locator('#live-feeds .callout').nth(idx)).to_contain_text('Selected point changed',timeout=20000)
         assert len(provider_requests)==2,provider_requests
