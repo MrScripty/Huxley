@@ -72,6 +72,12 @@ def main():
     if retrieved.tzinfo is None or retrieved.utcoffset()!=dt.timedelta(0):raise ValueError('Retrieval time must be UTC')
     snapshot=build(body,args.date,retrieved)
     if not args.response and (retrieved-parse_time(snapshot['observedAtUtc']))>dt.timedelta(hours=6):raise ValueError('Newest station reading is too old for refresh; prior dated snapshot preserved')
+    if args.output.exists():
+        prior=json.loads(args.output.read_text())
+        if prior.get('schema')!=1 or prior.get('stationId')!=STATION:
+            raise ValueError('Existing output is not the expected station snapshot; choose another output')
+        if parse_time(prior['observedAtUtc'])>parse_time(snapshot['observedAtUtc']):
+            raise ValueError('Archive would replace a newer dated station observation; choose another output')
     args.output.parent.mkdir(parents=True,exist_ok=True)
     temporary=args.output.with_suffix('.tmp')
     temporary.write_text(json.dumps(snapshot,indent=2)+'\n')
