@@ -57,9 +57,43 @@ with sync_playwright() as playwright:
         expect(status).to_contain_text("2024-07-01")
         expect(status).to_contain_text(scope)
         expect(status).to_contain_text("simplified area")
-    # Census summary remains separate; no geometry for the unavailable Kalayaan.
+    # Search from near the top of the sidebar, keyboard-open the collapsed
+    # index, and navigate actual source-backed results using the real selector.
+    # Missing Kalayaan polygon does not make its census unavailable.
+    search_summary = page.locator("aside summary").filter(has_text="Find data & sources")
+    expect(search_summary).to_have_count(1)
+    assert search_summary.evaluate(
+        "(el) => el.closest('section').previousElementSibling.classList.contains('aside-head')"
+    ), "Discovery must remain immediately below the sidebar heading"
+    search_summary.focus()
+    search_summary.press("Enter")
+    search = page.get_by_role("searchbox", name="Search atlas data")
+    expect(search).to_be_visible()
+    search.fill("Kalayaan")
+    result = page.get_by_role("button", name="Open panel for Kalayaan population")
+    expect(result).to_be_visible(timeout=15000)
+    expect(page.get_by_text("Kalayaan mapped boundary", exact=True)).to_have_count(0)
     selector = page.get_by_role("combobox", name="Official statistical area")
-    selector.select_option("kalayaan")
+    # Activate via keyboard; no direct change of the statistical area in test.
+    result.focus()
+    result.press("Enter")
+    expect(selector).to_have_value("kalayaan")
+    expect(page.locator("#economy h2")).to_be_focused()
+    expect(page.locator("aside").get_by_text("Opened Kalayaan population.", exact=True)).to_have_count(1)
+    # Search a sourced HUC GDP result and verify it navigates the same selector.
+    search.fill("Puerto Princesa HUC GDP")
+    city_result = page.get_by_role("button", name="Open panel for Puerto Princesa HUC GDP and sector shares")
+    expect(city_result).to_be_visible()
+    city_result.focus()
+    city_result.press("Enter")
+    expect(selector).to_have_value("puerto-princesa")
+    expect(page.locator("#economy")).to_contain_text("316,384")
+    expect(page.locator("#economy")).to_contain_text("2025 real GDP")
+    # Return to absent-geometry Kalayaan through discovery before final assertion.
+    search.fill("Kalayaan population")
+    result.focus()
+    result.press("Enter")
+    expect(selector).to_have_value("kalayaan")
     expect(page.locator("#economy")).to_contain_text("406")
     expect(page.locator("#economy")).to_contain_text("Municipal GDP not available")
     assert not errors, errors
