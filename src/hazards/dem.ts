@@ -1,6 +1,22 @@
 import type {TerrainGrid} from './terrain';
 const TILE_SIZE=256, R=6378137, MAX_LAT=85.05112878;
 export const DEM_SOURCE='https://registry.opendata.aws/terrain-tiles/';
+export const DEM_CREDIT='Mapzen Terrain Tiles · AWS Open Data Registry · SRTM/GMTED2010 courtesy of the U.S. Geological Survey';
+export const DEM_SOURCE_TERMS='https://github.com/tilezen/joerd/blob/master/docs/attribution.md';
+export const DEM_DATUM_LIMIT='Composite provider elevation; per-pixel source/vertical datum and local tidal datum are not independently established.';
+/** Source header lists contributors to a whole tile, not a per-pixel source assignment.
+ * Missing CORS-exposed headers remain unknown, never inferred from coordinates. */
+export function readDemProvenance(headers:Pick<Headers,'get'>) {
+ const raw=headers.get('x-amz-meta-x-imagery-sources')??headers.get('x-imagery-sources');
+ const sources=raw?.split(',').map(v=>v.trim()).filter(Boolean).slice(0,100)??[];
+ return {contributingSources:sources.length?sources:null,headerStatus:sources.length?'provided' as const:'unknown' as const,verticalDatum:DEM_DATUM_LIMIT};
+}
+export type DemProvenance=ReturnType<typeof readDemProvenance>;
+export function demProvenanceLabel(provenance?:DemProvenance):string {
+ return provenance?.contributingSources?.length
+  ? `Tile contributor header: ${provenance.contributingSources.join(', ')}. ${DEM_DATUM_LIMIT}`
+  : `Contributor header unavailable. ${DEM_DATUM_LIMIT}`;
+}
 export const decodeTerrarium=(r:number,g:number,b:number)=>r*256+g+b/256-32768;
 export const decodeTerrainPixel=(r:number,g:number,b:number,a:number)=>a===255?decodeTerrarium(r,g,b):NaN;
 export function mercatorTile(lng:number,lat:number,z:number){
@@ -15,7 +31,7 @@ export function tileCellLngLat(x:number,y:number,z:number,col:number,row:number)
   const lat=Math.atan(Math.sinh(Math.PI*(1-2*(y*TILE_SIZE+row+0.5)/n)))*180/Math.PI;
   return {lng,lat};
 }
-export interface DemTile { grid:TerrainGrid; x:number;y:number;z:number; centerCell:{col:number;row:number};source:string;retrievedAt:string; }
+export interface DemTile { grid:TerrainGrid; x:number;y:number;z:number; centerCell:{col:number;row:number};source:string;retrievedAt:string;provenance?:DemProvenance; }
 export async function loadDemTile(lng:number,lat:number,z=12,signal?:AbortSignal):Promise<DemTile>{
   const address=mercatorTile(lng,lat,z);
   const source=`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${address.z}/${address.x}/${address.y}.png`;
@@ -30,6 +46,6 @@ export async function loadDemTile(lng:number,lat:number,z=12,signal?:AbortSignal
     const center=tileCellLngLat(address.x,address.y,z,127.5,127.5);
     const scale=2*Math.PI*R*Math.cos(center.lat*Math.PI/180)/(2**z*TILE_SIZE);
     return {grid:{width:TILE_SIZE,height:TILE_SIZE,cellWidthM:scale,cellHeightM:scale,elevationM},x:address.x,y:address.y,z,
-      centerCell:{col:address.col,row:address.row},source,retrievedAt:new Date().toISOString()};
+      centerCell:{col:address.col,row:address.row},source,retrievedAt:new Date().toISOString(),provenance:readDemProvenance(response.headers)};
   }finally{bitmap.close();}
 }
