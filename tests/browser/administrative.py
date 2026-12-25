@@ -45,7 +45,7 @@ with sync_playwright() as playwright:
     ]
     canvas = page.locator("canvas.maplibregl-canvas")
     for city, count, scope in cases:
-        page.get_by_role("button", name=city, exact=True).click()
+        page.locator(".places").get_by_role("button", name=city, exact=True).click()
         # Wait actual map animation; click lies close to verified interior town
         # center, not on a synthetic fixture geometry or an injected event.
         page.wait_for_timeout(1800)
