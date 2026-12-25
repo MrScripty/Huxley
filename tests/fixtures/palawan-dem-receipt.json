@@ -1,0 +1,140 @@
+{
+  "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/3400/1933.png",
+  "retrievedAt": "2026-12-25T23:29:44.445426+00:00",
+  "responseHeaders": {
+    "etag": "\"2da58015dc787757960134a670ad2da5\"",
+    "last-modified": "Mon, 20 Nov 2017 06:01:48 GMT",
+    "access-control-allow-origin": "*",
+    "x-amz-meta-x-imagery-sources": "srtm/N10E118.tif, srtm/N09E118.tif, gmted/10N090E_20101117_gmted_mea075.tif, gmted/10S090E_20101117_gmted_mea075.tif",
+    "x-amz-version-id": "IpGf9kwR7n71sBJEOUiVhdlm1FTAwWaJ"
+  },
+  "sha256": "974496cf6014590b22f4837be17cb390f0d0a0bf2742c58b79b5cec726255a6e",
+  "contentBytes": 47135,
+  "dims": [
+    256,
+    256
+  ],
+  "samples": [
+    {
+      "col": 62,
+      "row": 14,
+      "rgba": [
+        128,
+        122,
+        0,
+        255
+      ],
+      "elevationM": 122.0
+    },
+    {
+      "col": 63,
+      "row": 14,
+      "rgba": [
+        128,
+        123,
+        0,
+        255
+      ],
+      "elevationM": 123.0
+    },
+    {
+      "col": 64,
+      "row": 14,
+      "rgba": [
+        128,
+        124,
+        0,
+        255
+      ],
+      "elevationM": 124.0
+    },
+    {
+      "col": 62,
+      "row": 15,
+      "rgba": [
+        128,
+        133,
+        0,
+        255
+      ],
+      "elevationM": 133.0
+    },
+    {
+      "col": 63,
+      "row": 15,
+      "rgba": [
+        128,
+        129,
+        0,
+        255
+      ],
+      "elevationM": 129.0
+    },
+    {
+      "col": 64,
+      "row": 15,
+      "rgba": [
+        128,
+        124,
+        0,
+        255
+      ],
+      "elevationM": 124.0
+    },
+    {
+      "col": 62,
+      "row": 16,
+      "rgba": [
+        128,
+        137,
+        0,
+        255
+      ],
+      "elevationM": 137.0
+    },
+    {
+      "col": 63,
+      "row": 16,
+      "rgba": [
+        128,
+        130,
+        0,
+        255
+      ],
+      "elevationM": 130.0
+    },
+    {
+      "col": 64,
+      "row": 16,
+      "rgba": [
+        128,
+        122,
+        0,
+        255
+      ],
+      "elevationM": 122.0
+    }
+  ],
+  "tile": {
+    "z": 12,
+    "x": 3400,
+    "y": 1933
+  },
+  "requestCoordinate": {
+    "lat": 10.05,
+    "lng": 118.85
+  },
+  "expected": {
+    "sampleCol": 63,
+    "sampleRow": 15,
+    "sampleCenterLat": 10.05016293297169,
+    "sampleCenterLng": 118.84992599487305,
+    "nominalCenterSpacingM": 37.63648322503382,
+    "slopeDeg": 8.613236817296459,
+    "downhillAspectDeg": 52.125016348901795
+  },
+  "horizontalDatum": "WGS84 geographic input; Web Mercator EPSG:3857 slippy tile",
+  "verticalDatum": "SRTM and SRTM-derived GMTED normally EGM96 geoid, composite tile per-pixel source and datum not independently guaranteed. Not ellipsoid or local tidal datum.",
+  "reuse": "Numeric 3x3 pixel observations only. Mapzen/AWS Terrain Tiles; SRTM and GMTED2010 courtesy U.S. Geological Survey. Provider attribution linked in docs.",
+  "noDataPolicy": "Any sampled pixel alpha other than 255 is unknown (NaN). All nine captured pixels had alpha=255; no actual missing-data case observed. Synthetic no-data test explicitly separate."
+}
