@@ -63,9 +63,9 @@ try:
         for idx,(kind,button) in enumerate([('weather','Refresh land weather'),('marine','Refresh marine model')]):
             out=page.locator('#live-feeds .callout').nth(idx)
             try:
-                with page.expect_response(lambda response:urlparse(response.url).hostname==HOSTS[kind],timeout=20000) as received:
+                with page.expect_response(lambda response:urlparse(response.url).hostname==HOSTS[kind],timeout=35000) as received:
                     page.get_by_role('button',name=button,exact=True).click()
-                expect(out).not_to_contain_text('Requesting',timeout=20000)
+                expect(out).not_to_contain_text('Requesting',timeout=35000)
                 text=out.inner_text()
                 report['observations'][kind]=verify(kind,received.value,text)
             except Exception as error:
