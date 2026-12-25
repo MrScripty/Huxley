@@ -1,0 +1,9 @@
+# Unified data discovery
+
+Mount `mountDiscoveryIndex(container, activeCatalog, baseUrl?)` with the same source catalogue as the running atlas. It performs case- and accent-insensitive multi-term searches over dataset labels, dates, scopes, statuses, place names, source detail and verified PSGC identifiers. The status selector limits results; the result list is capped at 40, with a total count.
+
+Four same-origin data files are checked independently: socioeconomic, resource-social, administrative crosswalk and geometry. A local-data result indicates the structured artifact contains a matching record and enough source metadata to index it; **not** that a map widget is enabled, geometry is legally authoritative, a data claim was remeasured, or a provider is online. Separate crosswalk and polygon entries preserve missing coverage (for example Kalayaan). Malformed/absent files appear unavailable instead of fabricating their contents. Historical companion-source entries record known reference periods but do not assert browser integration. Base mapped/live-request status comes from the active atlas catalogue; live-request does not indicate a successful request. Reference/unavailable records are not data measurements. 
+
+Use source URLs to inspect original context. No external data acquisition occurs; external links open only after the user clicks. No local named business query is made; viewport-only POI explorer handles that elsewhere. No credentials, private feeds, precise sensitive-species records or detailed utility infrastructure are indexed.
+
+The browser mount should be tested with loaded and unavailable data files, search in source names/keywords such as `Palawan 2025`, area names including `Sofronio Española`, and availability filters. The expected browser request path is relative to the provided deployment base.

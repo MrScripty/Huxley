@@ -17,3 +17,21 @@ test('duplicates are deduplicated and missing continuity is not resnapped',()=>{
  const s=anchorRoad(graph,{lng:.0005,lat:0},10)!;
  assert.equal(advanceRoad(buildRoadGraph([{coordinates:[[0,.00001],[.001,.00001]]}]),s,90,2),null);
 });
+import type {Map as GLMap} from 'maplibre-gl';
+import {loadedRoadGraph} from '../src/road-network.ts';
+test('continuous motion reuses road graph until road tiles, travel distance, zoom or timeout invalidate',()=>{
+ let queries=0,loaded=true,zoom=18,center={lng:118,lat:10};
+ const events=new Map<string,(e:any)=>void>();const source={};
+ const map={getSource:()=>source,isSourceLoaded:()=>loaded,getCenter:()=>center,getZoom:()=>zoom,
+  querySourceFeatures:()=>{queries++;return [{properties:{class:'minor'},geometry:{type:'LineString',coordinates:[[118,10],[118.1,10]]}}]},
+  on:(name:string,f:(e:any)=>void)=>events.set(name,f)} as unknown as GLMap;
+ const original=loadedRoadGraph(map,0);
+ for(let i=1;i<=100;i++){center={lng:118+i*.000001,lat:10};assert.equal(loadedRoadGraph(map,i*10),original)}
+ assert.equal(queries,1);
+ events.get('sourcedata')!({sourceId:'atlas-dem',sourceDataType:'content'});assert.equal(loadedRoadGraph(map,1010),original);assert.equal(queries,1);
+ events.get('sourcedata')!({sourceId:'openmaptiles',sourceDataType:'content'});assert.notEqual(loadedRoadGraph(map,1020),original);assert.equal(queries,2);
+ loaded=false;assert.equal(loadedRoadGraph(map,1030),null);loaded=true;loadedRoadGraph(map,1040);assert.equal(queries,3);
+ zoom=19;loadedRoadGraph(map,1050);assert.equal(queries,4);
+ center={lng:118.001,lat:10};loadedRoadGraph(map,1060);assert.equal(queries,5);
+ loadedRoadGraph(map,3000);assert.equal(queries,6);
+});
