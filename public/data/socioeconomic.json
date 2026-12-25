@@ -1,0 +1,533 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-25",
+  "status": "source-verified-static",
+  "geographicNote": "Palawan province excludes Puerto Princesa HUC and includes multiple islands. Neither provincial nor city count is a mainland-island total; individual municipality areas may cross islands. No boundary or parcel allocation supplied.",
+  "sources": [
+    {
+      "id": "population-palawan",
+      "url": "https://rssomimaropa.psa.gov.ph/content/2024-declared-population-counts-palawan-except-puerto-princesa-city",
+      "title": "2024 declared population counts of Palawan excluding Puerto Princesa City",
+      "release": "2025-08-19",
+      "locator": "2025-SR-055, Table 1",
+      "provider": "Philippine Statistics Authority",
+      "license": "CC BY 4.0 unless otherwise stated",
+      "attribution": "Philippine Statistics Authority, MIMAROPA"
+    },
+    {
+      "id": "municipal-population",
+      "url": "https://rssomimaropa.psa.gov.ph/system/files/attachment-dir/2025-SR-055_%20Special%20Release_2024%20Declared%20Population%20Counts_Palawan.pdf#page=3",
+      "title": "Municipality population map",
+      "release": "2025-08-19",
+      "locator": "2025-SR-055, Figure 2, p.3",
+      "provider": "Philippine Statistics Authority",
+      "license": "CC BY 4.0 unless otherwise stated",
+      "attribution": "Philippine Statistics Authority, MIMAROPA"
+    },
+    {
+      "id": "population-ppc",
+      "url": "https://rssomimaropa.psa.gov.ph/content/official-population-count-city-puerto-princesa-2024-census-population",
+      "title": "Official population count of City of Puerto Princesa",
+      "release": "2025-12-26",
+      "locator": "2025-SR-107",
+      "provider": "Philippine Statistics Authority",
+      "license": "CC BY 4.0 unless otherwise stated",
+      "attribution": "Philippine Statistics Authority, MIMAROPA"
+    },
+    {
+      "id": "gdp-palawan",
+      "url": "https://rssomimaropa.psa.gov.ph/content/palawans-economy-slows-down-05-percent-2025",
+      "title": "Palawan economy 2025",
+      "release": "2026-10-13",
+      "locator": "2026-PR-038",
+      "provider": "Philippine Statistics Authority",
+      "license": "CC BY 4.0 unless otherwise stated",
+      "attribution": "Philippine Statistics Authority, MIMAROPA"
+    },
+    {
+      "id": "gdp-ppc",
+      "url": "https://rssomimaropa.psa.gov.ph/statistics/ppa/node/1684062182",
+      "title": "Puerto Princesa economy 2025",
+      "release": "2026-10-13",
+      "locator": "2026-PR-039",
+      "provider": "Philippine Statistics Authority",
+      "license": "CC BY 4.0 unless otherwise stated",
+      "attribution": "Philippine Statistics Authority, MIMAROPA"
+    },
+    {
+      "id": "regional-ppa",
+      "url": "https://rssomimaropa.psa.gov.ph/system/files/attachment-dir/2026-SR-095-Highlights_of_2025_PPA_of_MIMAROPA_signed.pdf",
+      "title": "2025 MIMAROPA Provincial Product Accounts",
+      "release": "2026-11-19",
+      "locator": "2026-SR-095, Tables 10, 12, 13",
+      "provider": "Philippine Statistics Authority",
+      "license": "CC BY 4.0 unless otherwise stated",
+      "attribution": "Philippine Statistics Authority, MIMAROPA"
+    }
+  ],
+  "population": {
+    "asOf": "2024-07-01",
+    "unit": "persons",
+    "method": "official census",
+    "areas": [
+      {
+        "id": "palawan-province",
+        "name": "Palawan Province (excluding Puerto Princesa)",
+        "level": "province",
+        "value": 968795,
+        "sourceId": "population-palawan"
+      },
+      {
+        "id": "puerto-princesa",
+        "name": "City of Puerto Princesa",
+        "level": "highly-urbanized-city",
+        "value": 316384,
+        "sourceId": "population-ppc"
+      },
+      {
+        "id": "aborlan",
+        "name": "Aborlan",
+        "level": "municipality",
+        "parentId": "palawan-province",
+        "value": 39972,
+        "sourceId": "municipal-population"
+      },
+      {
+        "id": "agutaya",
+        "name": "Agutaya",
+        "level": "municipality",
+        "parentId": "palawan-province",
+        "value": 13351,
+        "sourceId": "municipal-population"
+      },
+      {
+        "id": "araceli",
+        "name": "Araceli",
+        "level": "municipality",
+        "parentId": "palawan-province",
+        "value": 14554,
+        "sourceId": "municipal-population"
+      },
+      {
+        "id": "balabac",
+        "name": "Balabac",
+        "level": "municipality",
+        "parentId": "palawan-province",
+        "value": 42662,
+        "sourceId": "municipal-population"
+      },
+      {
+        "id": "bataraza",
+        "name": "Bataraza",
+        "level": "municipality",
+        "parentId": "palawan-province",
+        "value": 87384,
+        "sourceId": "municipal-population"
+      },
+      {
+        "id": "brooke-s-point",
+        "name": "Brooke's Point",
+        "level": "municipality",
+        "parentId": "palawan-province",
+        "value": 76715,
+        "sourceId": "municipal-population"
+      },
+      {
+        "id": "busuanga",
+        "name": "Busuanga",
+        "level": "municipality",
+        "parentId": "palawan-province",
+        "value": 26974,
+        "sourceId": "municipal-population"
+      },
+      {
+        "id": "cagayancillo",
+        "name": "Cagayancillo",
+        "level": "municipality",
+        "parentId": "palawan-province",
+        "value": 7164,
+        "sourceId": "municipal-population"
+      },
+      {
+        "id": "coron",
+        "name": "Coron",
+        "level": "municipality",
+        "parentId": "palawan-province",
+        "value": 69439,
+        "sourceId": "municipal-population"
+      },
+      {
+        "id": "culion",
+        "name": "Culion",
+        "level": "municipality",
+        "parentId": "palawan-province",
+        "value": 23985,
+        "sourceId": "municipal-population"
+      },
+      {
+        "id": "cuyo",
+        "name": "Cuyo",
+        "level": "municipality",
+        "parentId": "palawan-province",
+        "value": 24702,
+        "sourceId": "municipal-population"
+      },
+      {
+        "id": "dumaran",
+        "name": "Dumaran",
+        "level": "municipality",
+        "parentId": "palawan-province",
+        "value": 23795,
+        "sourceId": "municipal-population"
+      },
+      {
+        "id": "el-nido",
+        "name": "El Nido",
+        "level": "municipality",
+        "parentId": "palawan-province",
+        "value": 51367,
+        "sourceId": "municipal-population"
+      },
+      {
+        "id": "kalayaan",
+        "name": "Kalayaan",
+        "level": "municipality",
+        "parentId": "palawan-province",
+        "value": 406,
+        "sourceId": "municipal-population"
+      },
+      {
+        "id": "linapacan",
+        "name": "Linapacan",
+        "level": "municipality",
+        "parentId": "palawan-province",
+        "value": 16782,
+        "sourceId": "municipal-population"
+      },
+      {
+        "id": "magsaysay",
+        "name": "Magsaysay",
+        "level": "municipality",
+        "parentId": "palawan-province",
+        "value": 13273,
+        "sourceId": "municipal-population"
+      },
+      {
+        "id": "narra",
+        "name": "Narra",
+        "level": "municipality",
+        "parentId": "palawan-province",
+        "value": 80572,
+        "sourceId": "municipal-population"
+      },
+      {
+        "id": "quezon",
+        "name": "Quezon",
+        "level": "municipality",
+        "parentId": "palawan-province",
+        "value": 68532,
+        "sourceId": "municipal-population"
+      },
+      {
+        "id": "rizal",
+        "name": "Rizal",
+        "level": "municipality",
+        "parentId": "palawan-province",
+        "value": 59040,
+        "sourceId": "municipal-population"
+      },
+      {
+        "id": "roxas",
+        "name": "Roxas",
+        "level": "municipality",
+        "parentId": "palawan-province",
+        "value": 69729,
+        "sourceId": "municipal-population"
+      },
+      {
+        "id": "san-vicente",
+        "name": "San Vicente",
+        "level": "municipality",
+        "parentId": "palawan-province",
+        "value": 33768,
+        "sourceId": "municipal-population"
+      },
+      {
+        "id": "sofronio-espanola",
+        "name": "Sofronio Española",
+        "level": "municipality",
+        "parentId": "palawan-province",
+        "value": 39371,
+        "sourceId": "municipal-population"
+      },
+      {
+        "id": "taytay",
+        "name": "Taytay",
+        "level": "municipality",
+        "parentId": "palawan-province",
+        "value": 85258,
+        "sourceId": "municipal-population"
+      }
+    ]
+  },
+  "economy": {
+    "year": 2025,
+    "currency": "PHP",
+    "priceBasis": "constant 2018 prices",
+    "method": "official estimated real GDP (production approach), rounded headline billions; sector shares independently rounded",
+    "areas": [
+      {
+        "id": "palawan-province",
+        "realGdpPhp": 130960000000,
+        "growthPercent": 0.5,
+        "gdpPerCapitaPhp": 132087,
+        "gdpSourceId": "gdp-palawan",
+        "perCapitaSourceId": "regional-ppa",
+        "majorSectorShares": [
+          {
+            "id": "agriculture_forestry_fishing",
+            "label": "Agriculture, forestry and fishing",
+            "sharePercent": 25.2,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "industry",
+            "label": "Industry",
+            "sharePercent": 36.9,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "services",
+            "label": "Services",
+            "sharePercent": 37.8,
+            "sourceId": "regional-ppa"
+          }
+        ],
+        "industryShares": [
+          {
+            "id": "mining",
+            "label": "Mining and quarrying",
+            "sharePercent": 14.6,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "manufacturing",
+            "label": "Manufacturing",
+            "sharePercent": 16.5,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "utilities",
+            "label": "Electricity, steam, water and waste management",
+            "sharePercent": 1.8,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "construction",
+            "label": "Construction",
+            "sharePercent": 4.1,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "retail",
+            "label": "Wholesale and retail; motor vehicle repair",
+            "sharePercent": 10.5,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "transport",
+            "label": "Transportation and storage",
+            "sharePercent": 4.2,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "accommodation_food",
+            "label": "Accommodation and food service",
+            "sharePercent": 2.4,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "information_communication",
+            "label": "Information and communication",
+            "sharePercent": 2.2,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "finance",
+            "label": "Financial and insurance activities",
+            "sharePercent": 2,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "real_estate",
+            "label": "Real estate and ownership of dwellings",
+            "sharePercent": 1.8,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "professional",
+            "label": "Professional and business services",
+            "sharePercent": 1,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "government",
+            "label": "Public administration and defense; compulsory social security",
+            "sharePercent": 5,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "education",
+            "label": "Education",
+            "sharePercent": 4.9,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "health",
+            "label": "Human health and social work",
+            "sharePercent": 0.8,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "other_services",
+            "label": "Other services",
+            "sharePercent": 3.1,
+            "sourceId": "regional-ppa"
+          }
+        ]
+      },
+      {
+        "id": "puerto-princesa",
+        "realGdpPhp": 68000000000,
+        "growthPercent": 5.4,
+        "gdpPerCapitaPhp": 196934,
+        "gdpSourceId": "gdp-ppc",
+        "perCapitaSourceId": "regional-ppa",
+        "majorSectorShares": [
+          {
+            "id": "agriculture_forestry_fishing",
+            "label": "Agriculture, forestry and fishing",
+            "sharePercent": 2.9,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "industry",
+            "label": "Industry",
+            "sharePercent": 20.9,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "services",
+            "label": "Services",
+            "sharePercent": 76.2,
+            "sourceId": "regional-ppa"
+          }
+        ],
+        "industryShares": [
+          {
+            "id": "mining",
+            "label": "Mining and quarrying",
+            "sharePercent": 0.04,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "manufacturing",
+            "label": "Manufacturing",
+            "sharePercent": 4.3,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "utilities",
+            "label": "Electricity, steam, water and waste management",
+            "sharePercent": 9.5,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "construction",
+            "label": "Construction",
+            "sharePercent": 7.1,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "retail",
+            "label": "Wholesale and retail; motor vehicle repair",
+            "sharePercent": 13.5,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "transport",
+            "label": "Transportation and storage",
+            "sharePercent": 14.7,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "accommodation_food",
+            "label": "Accommodation and food service",
+            "sharePercent": 7.9,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "information_communication",
+            "label": "Information and communication",
+            "sharePercent": 9.6,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "finance",
+            "label": "Financial and insurance activities",
+            "sharePercent": 9.5,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "real_estate",
+            "label": "Real estate and ownership of dwellings",
+            "sharePercent": 5.6,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "professional",
+            "label": "Professional and business services",
+            "sharePercent": 1.8,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "government",
+            "label": "Public administration and defense; compulsory social security",
+            "sharePercent": 1.2,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "education",
+            "label": "Education",
+            "sharePercent": 3.4,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "health",
+            "label": "Human health and social work",
+            "sharePercent": 2.8,
+            "sourceId": "regional-ppa"
+          },
+          {
+            "id": "other_services",
+            "label": "Other services",
+            "sharePercent": 6.3,
+            "sourceId": "regional-ppa"
+          }
+        ]
+      }
+    ]
+  },
+  "unavailable": [
+    "municipal GDP",
+    "parcel/market values",
+    "business revenue, growth and inventory completeness",
+    "current tenancy, jobs and income at individual location"
+  ],
+  "notes": [
+    "Use source published per-capita estimates. They use regional 2020-based population projections, not the 2024 counts above.",
+    "No GDP value for a municipality: show unavailable; never derive municipal GDP from population share.",
+    "Sector shares rounded independently; do not force totals to 100. Industry shares exclude agriculture (reported separately in major groups); do not add parent sectors and children.",
+    "IDs are stable app identifiers and are not official PSGC codes; join to authoritative administrative boundaries only after verifying geography/version."
+  ]
+}
