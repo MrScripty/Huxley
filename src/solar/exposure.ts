@@ -24,3 +24,13 @@ export function philippinesDayIntervals(date:string,minutes=10):{time:Date;durat
  const result=[];for(let i=0;i<1440;i+=minutes){const dt=Math.min(minutes,1440-i);result.push({time:new Date(start+(i+dt/2)*60000),durationHours:dt/60});}
  return result;
 }
+
+/** Twelve representative dates (not monthly averages, totals, or weather climatology). */
+export function representativeMonthDates(year:number):string[]{
+ if(!Number.isSafeInteger(year)||year<1000||year>9999)throw Error('Invalid comparison year');
+ return Array.from({length:12},(_,i)=>`${year}-${String(i+1).padStart(2,'0')}-15`);
+}
+/** Reuse one physical location/terrain and identical sampling protocol for every date. */
+export function compareSeasonalExposure(year:number, sample:(time:Date,durationHours:number)=>ExposureSample){
+ return representativeMonthDates(year).map(date=>({date,...integrateDirectExposure(philippinesDayIntervals(date).map(({time,durationHours})=>sample(time,durationHours)))}));
+}
