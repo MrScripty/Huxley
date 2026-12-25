@@ -1,6 +1,7 @@
 import {sources as baseCatalog} from './catalog';
 export type Availability='mapped'|'historical'|'live-request'|'reference'|'unavailable'|'local-data'|'unverified';
 export type DiscoveryEntry={id:string;title:string;category:string;status:Availability;period:string;scope:string;detail:string;url?:string;keywords?:string[]};
+// Historical is a reference-date classification, not a deployment claim.
 const historical:'historical'='historical';
 /** Reference index only. These sources/periods are documented in companion
  * modules; presence here is not evidence that the associated UI is installed. */
@@ -20,7 +21,7 @@ export const companionIndex:DiscoveryEntry[]=[
  ...['Retail & shops','Food & drink','Accommodation','Business & services','Education','Health'].map(title=>({id:'poi-'+title.toLowerCase().replace(/[^a-z0-9]+/g,'-'),title,category:'Commercial/social maps',status:'reference' as const,period:'Loaded tiles at sampling time; source revision may vary',scope:'Partial local viewport',detail:'Source: OpenStreetMap volunteer mapping. Not complete listings or business census; no unobserved local opportunity inferred.',url:'https://www.openstreetmap.org/copyright',keywords:['poi','amenities','local places']}))
 ];
 export function catalogEntries():DiscoveryEntry[]{
-  return baseCatalog.map((s,i)=>({id:'base-'+i,title:s.name,category:'Base atlas sources',status:s.status==='live'?'live-request':s.status,period:'Provider-dependent; see source',scope:'Varies by source and map coverage',detail:s.detail,url:s.url}));
+  return baseCatalog.map((s,i)=>({id:'base-'+i,title:s.name,category:'Base atlas sources',status:s.status==='live'?'live-request':s.status,period:'Provider-dependent; see source',scope:'Varies by source and map coverage',detail:s.detail+' Availability of this reference can differ from independently checked bundled datasets.',url:s.url}));
 }
 const normalized=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 export function searchDiscovery(entries:readonly DiscoveryEntry[],query:string,status?:Availability):DiscoveryEntry[]{
@@ -70,7 +71,7 @@ export function extractLocalEntries(file:'socioeconomic'|'resources-social'|'adm
   const s=obj(root.source);if(root.type!=='FeatureCollection'||!s||!Array.isArray(root.features))throw Error('Invalid geometry');
   for(const f of members(root.features)){
    const p=obj(f.properties),g=obj(f.geometry);
-   if(!p||!g||!['Polygon','MultiPolygon'].includes(String(g.type)))continue;
+   if(!p||!g||!['Polygon','MultiPolygon'].includes(String(g.type))||!Array.isArray(g.coordinates)||!g.coordinates.length)continue;
    const id=string(p.id),title=string(p.sourceName);if(!id||!title)continue;
    entries.push({id:'boundary:'+id,title:title+' mapped boundary',category:'Administrative geography',status:'local-data',period:'Provider update '+(string(p.sourceUpdated)??'unknown'),scope:'Simplified historical administrative outline',detail:'Present in local geometry file; approximate boundary only, not legal or cadastral authority.',url:string(s.url)??undefined,keywords:[string(p.psgc10)??'','polygon','zoning']});
   }
