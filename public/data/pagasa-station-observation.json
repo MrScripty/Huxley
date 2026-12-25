@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "stationId": "0-20000-0-98618",
+  "stationName": "Puerto Princesa",
+  "latitude": 9.74013,
+  "longitude": 118.75861,
+  "sourceUrl": "https://wis.pagasa.dost.gov.ph/oapi/collections/urn:wmo:md:ph-pagasa:core.surface-based-observations.synop/items?f=json&limit=200&wigos_station_identifier=0-20000-0-98618&datetime=2026-12-25T00%3A00%3A00Z%2F2026-12-26T00%3A00%3A00Z",
+  "queryDateUtc": "2026-12-25",
+  "retrievedAtUtc": "2026-12-25T23:47:07Z",
+  "observedAtUtc": "2026-12-25T21:00:00Z",
+  "reportId": "0-20000-0-98618-202612252100",
+  "numberMatched": 168,
+  "responseSha256": "a17591e37936653c7fa875be95e860146f33cb3a9150e20ad797ab6bc8a32f02",
+  "dataPolicy": "WMO core, free and unrestricted",
+  "publisher": "PAGASA WIS2",
+  "readings": {
+    "pressure_reduced_to_mean_sea_level": {
+      "value": 1012.4,
+      "unit": "hPa",
+      "recordId": "0-20000-0-98618-202612252100-0"
+    },
+    "air_temperature": {
+      "value": 25.0,
+      "unit": "Celsius",
+      "recordId": "0-20000-0-98618-202612252100-3"
+    },
+    "dewpoint_temperature": {
+      "value": 22.3,
+      "unit": "Celsius",
+      "recordId": "0-20000-0-98618-202612252100-4"
+    },
+    "relative_humidity": {
+      "value": 85.0,
+      "unit": "%",
+      "recordId": "0-20000-0-98618-202612252100-5"
+    },
+    "horizontal_visibility": {
+      "value": 20000.0,
+      "unit": "m",
+      "recordId": "0-20000-0-98618-202612252100-6"
+    }
+  }
+}
