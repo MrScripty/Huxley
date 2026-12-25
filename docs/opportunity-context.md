@@ -1,0 +1,7 @@
+# Resources and market context
+
+Mount `mountOpportunityContext(container, baseUrl?)` once to load the same-origin resource/social dataset from PR #22. Pass the deployed base URL (trailing slash) when necessary; no API credentials, external requests or separate backend. This module displays annual public production volumes, agricultural yields, fisheries and aquaculture, and separated province/HUC family income/expenditure and poverty, with source links and dates per value.
+
+Only production-to-harvested-area ratios are calculated. Numerator and denominator must share a year, reporting scope and source, have correct units (metric tons and hectares), and positive denominator. No imputation, normalization across incompatible geographies, municipal GDP or local business predictions. Harvested area is not parcel footprint; fishery totals include aquaculture and seaweed and must not be added to their own subclasses. Census counts and POI sample counts cannot establish market density because denominators and coverage differ. Display unavailable on year gaps and malformed/missing data. The module explicitly refuses rankings and provides no recommendation to invest.
+
+The year picker permits 2022–2025. Family data may be absent in some years; no nearest-year interpolation. Browser integration should verify dataset delivery on the GitHub Pages base path, this year's displayed metrics, changed year and unavailable state, source links, and no unsafe HTML rendering.

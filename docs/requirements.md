@@ -21,4 +21,8 @@
 | Live ship tracking | P | No integrated public licensed authorized source; historical aggregate displayed instead. |
 | Browser Pages | I | Relative path production bundle + deployment workflow. Deployment and live provider acceptance must be separately verified. |
 
-Local TypeScript and 35 unit tests pass. Source provider shell HTTP was checked, actual WebGL/CDP runtime unavailable locally. A browser workflow deliberately verifies UI with mocked failure and a separate manually triggered live-provider job. The first is not live-source qualification. No blanket geographic, scientific or physical accuracy claim.
+Local TypeScript and 74 unit tests pass. Source provider shell HTTP was checked, actual WebGL/CDP runtime unavailable locally. A browser workflow deliberately verifies UI with mocked failure and a separate manually triggered live-provider job. The first is not live-source qualification. No blanket geographic, scientific or physical accuracy claim.
+
+Additional contextual layers: 23 simplified OCHA administrative polygons (Kalayaan absent), official resource and social series, 2023 historical establishments/tourism, 2024 NEA aggregate electricity connections, 1991–2020 PAGASA climate normals, community mapped conservation areas, NASA regional historical satellite and illustrative sky/hillshade. No exact legal cadastral boundaries, measured building atmosphere, or live infrastructure inference.
+
+Additional exploration: connected local mapped-road segments, walking refusal across loaded building/water footprints (not safety/access guarantee), bounded multi-tile drainage catchment and runoff sensitivity, viewport POI categories and public source context comparisons, dated commercial air passenger aggregates and authorized public imagery links.

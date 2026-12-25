@@ -1,0 +1,11 @@
+# Mapped local-place explorer
+
+Mount `mountPoiExplorer(map, container)` after MapLibre is loaded. It discovers sources exposing the OpenMapTiles `poi` layer, reads already loaded source features, keeps public business/social categories only and checks viewport bounding extent and screen-projected point position. It uses no new network service and does not bulk download tile data.
+
+- Categories: retail and shops, food and drink, accommodation, business and services, education, health. Unclassified features, restricted and sensitive facility tags, non-point geometries and outside-view features are not counted.
+- Dedup key: normalized category/name/kind and approximately 1m coordinate quantization. This removes matching buffered tile copies even with different tile IDs; separately located matching brands remain distinct. True duplicates differing by coordinates or tags may remain. Co-located same-kind anonymous features may be indistinguishable. Counts are mapped points, not distinct legal establishments.
+- Counts are always partial. Below zoom 12, when no source is available or when tiles are loading, user sees unavailable rather than an invented zero. Rendering caps named list to 20, but reports matching point count. Category filter changes displayed list; counts retain context across all categories.
+- Level-of-detail, incomplete OpenStreetMap coverage, active loaded tiles, projection, style, and network errors all affect results. The extent is a viewport envelope, not a municipal total; terrain and pitch can further restrict actual visible coverage. Empty source data does not establish absence of real-world businesses. Never infer economic productivity, property value, unmet demand or confidence from these counts.
+- Data remain attributed to [OpenStreetMap contributors (ODbL)](https://www.openstreetmap.org/copyright); [OpenMapTiles schema](https://openmaptiles.org/docs/schema/) explains POI class/subclass and [MapLibre querySourceFeatures](https://maplibre.org/maplibre-gl-js/docs/API/classes/Map/) explains loaded-tile limitations.
+
+Standalone pure-function tests cover categories, duplicate cases, coverage envelope, screen-filter callback, unsupported geometries and anonymous/empty data. Browser integration should exercise real loaded map features, zooming, moving, filtering and unavailable states.
