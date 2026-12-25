@@ -1,4 +1,4 @@
-import {sources as baseCatalog} from './catalog';
+type CatalogSource = {name:string;status:'mapped'|'live'|'reference'|'unavailable';detail:string;url?:string};
 export type Availability='mapped'|'historical'|'live-request'|'reference'|'unavailable'|'local-data'|'unverified';
 export type DiscoveryEntry={id:string;title:string;category:string;status:Availability;period:string;scope:string;detail:string;url?:string;keywords?:string[]};
 // Historical is a reference-date classification, not a deployment claim.
@@ -20,7 +20,7 @@ export const companionIndex:DiscoveryEntry[]=[
  {id:'worldcover',title:'ESA WorldCover classified land cover',category:'Environment',status:historical,period:'2021 v200',scope:'10 m source classification; derived coverage may be coarser',detail:'Historical land-cover source, not current individual trees or surveyed canopy positions.',url:'https://esa-worldcover.org/en/data-access',keywords:['land cover','vegetation','tree','forest','canopy']},
  ...['Retail & shops','Food & drink','Accommodation','Business & services','Education','Health'].map(title=>({id:'poi-'+title.toLowerCase().replace(/[^a-z0-9]+/g,'-'),title,category:'Commercial/social maps',status:'reference' as const,period:'Loaded tiles at sampling time; source revision may vary',scope:'Partial local viewport',detail:'Source: OpenStreetMap volunteer mapping. Not complete listings or business census; no unobserved local opportunity inferred.',url:'https://www.openstreetmap.org/copyright',keywords:['poi','amenities','local places']}))
 ];
-export function catalogEntries():DiscoveryEntry[]{
+export function catalogEntries(baseCatalog:readonly CatalogSource[]):DiscoveryEntry[]{
   return baseCatalog.map((s,i)=>({id:'base-'+i,title:s.name,category:'Base atlas sources',status:s.status==='live'?'live-request':s.status,period:'Provider-dependent; see source',scope:'Varies by source and map coverage',detail:s.detail+' Availability of this reference can differ from independently checked bundled datasets.',url:s.url}));
 }
 const normalized=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -80,14 +80,14 @@ export function extractLocalEntries(file:'socioeconomic'|'resources-social'|'adm
  return entries;
 }
 const files=[['socioeconomic','data/socioeconomic.json'],['resources-social','data/resources-social.json'],['administrative-crosswalk','data/administrative-crosswalk.json'],['administrative-boundaries','data/administrative-boundaries.geojson']] as const;
-export function mountDiscoveryIndex(container:HTMLElement,baseUrl=new URL('./',document.baseURI).href):()=>void {
+export function mountDiscoveryIndex(container:HTMLElement,baseCatalog:readonly CatalogSource[],baseUrl=new URL('./',document.baseURI).href):()=>void {
  const section=document.createElement('section'),title=document.createElement('h2');title.textContent='Find data & sources';section.append(title);
  const desc=document.createElement('p');desc.className='muted';desc.textContent='Search datasets and areas; local-data means a readable bundled file, not necessarily a visible map layer. Legacy and reference entries do not promise current coverage or measurement.';
  const input=document.createElement('input');input.type='search';input.placeholder='Search fisheries, Coron, schools…';input.setAttribute('aria-label','Search atlas data');
  const filter=document.createElement('select');filter.setAttribute('aria-label','Data availability filter');for(const s of ['All availability','local-data','historical','mapped','live-request','reference','unavailable','unverified']){const o=document.createElement('option');o.value=s;o.textContent=s;filter.append(o);}
  const status=document.createElement('p');status.className='muted';status.setAttribute('role','status');const list=document.createElement('div');
  section.append(desc,input,filter,status,list);container.append(section);
- const controller=new AbortController();let entries=[...catalogEntries(),...companionIndex], pending=files.length;
+ const controller=new AbortController();let entries=[...catalogEntries(baseCatalog),...companionIndex], pending=files.length;
  function render(){
   const q=searchDiscovery(entries,input.value,filter.value==='All availability'?undefined:filter.value as Availability);
   status.textContent=q.length+' matching entries'+(pending?' · '+pending+' bundled files being checked':' · bundled files checked')+'.';
