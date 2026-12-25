@@ -28,6 +28,6 @@ Choose a destination or pan continuously; wheel to zoom and rotate by right drag
 See [data roadmap](docs/data-roadmap.md) for acquisition and scientific qualification steps.
 
 ## Verification
-TypeScript compile, 140 unit tests and static production build passed in the development environment. Browser qualification has two distinct jobs: WebGL/UI smoke with intentionally unavailable remote data, and optional manually dispatched real provider smoke. The former is not evidence of live provider availability. Live map-provider and DEM HTTP requests were separately checked; full browser/WebGL acceptance still required. No geographic surveying, native device performance or scientific validity is claimed.
+TypeScript compile, 150 unit tests and static production build passed in the development environment. Browser qualification has two distinct jobs: WebGL/UI smoke with intentionally unavailable remote data, and optional manually dispatched real provider smoke. The former is not evidence of live provider availability. Live map-provider and DEM HTTP requests were separately checked; full browser/WebGL acceptance still required. No geographic surveying, native device performance or scientific validity is claimed.
 
 App code: Apache-2.0; map and data providers retain their own licenses.

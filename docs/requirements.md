@@ -5,9 +5,9 @@
 | Detailed whole-island terrain & elevation | I | Actual SRTM-derived AWS tiles, source date/resolution variable; separate decoded tile sample rejects missing data. Live browser traversal pending. |
 | Roads, settlements, buildings, rivers | I | OSM-derived tiles, mapped footprint extrusions and qualified heights, incomplete coverage. |
 | Trees and vegetation | I | Mapped cover classes + opt-in deterministic illustrative canopies; individual tree locations/heights not measured. ESA 2021 actual bounded regional 500 m preview added; not full-island 10 m. |
-| Game-like real-time god view, walk, drive, fly | I | Overview and nominal DEM-relative movement, nearby road constrained driving; no car collision/vehicle simulation. Real traversal and performance unverified. |
+| Game-like real-time god view, walk, drive, fly | I | Overview and nominal DEM-relative movement, connected mapped road geometries, mapped building/water crossing refusal for walking, and virtual altitude corridor; no physical collision/vehicle dynamics. Real traversal and performance unverified. |
 | Realistic lighting and exposure | I | Geographic sun angle, approximate building light, slope and terrain-based direct-beam geometry; no full shadows/cloud or calibrated irradiation. |
-| Flood analysis | I | Explicit water-seeded local tile connectivity, disconnected low cells and missing cells. No hydrodynamics, tide, rainfall, drainage or actual flood forecast. |
+| Flood analysis | I | Explicit hypothetical water-source seed, local georeferenced flood-class screen, nine-tile drainage and static coastal connectivity, unknown barriers and rainfall/runoff volume sensitivity. No hydrodynamics, tide or event forecast. |
 | Population, GDP, sectors | I/V | Dated official PSA 2024 population and 2025 province/HUC economy; exact source references and tests, no municipality GDP allocation. |
 | Economic/business opportunities | I/P | OSM POI context, official aggregate GDP/sector structure and fisheries production; no comprehensive licensed business revenue or recommendation model. |
 | Live weather and marine model | I | On-request Open-Meteo mode with valid time and grid coordinates, noncommercial service. Browser live validation pending. |
@@ -15,13 +15,13 @@
 | Geological info | I | Regional USGS 1999 point and polygon queries, no subsurface/local engineering claim. |
 | Wildlife | I/P | Dated regional biodiversity aggregate figures and habitat guide; individual observations and sensitive localities excluded. |
 | Utility service and reliability | I/P | Dated 2020 PSA household services, no live uptime, fiber network or distribution topology. |
-| Zoning (land, water, air) | P | Source references, legally current boundaries not acquired. |
+| Zoning (land, water, air) | I/P | Historical official ECAN area snapshots and mapped conservation overlays. Current legal land/water/airspace boundaries not acquired. |
 | Property values | I/P | Selected BIR 2017 tax zonal samples, not market transaction prices, legal boundaries or assessment. |
-| Authorized public cameras | P | No authorized feed located; private/security surveillance excluded. |
+| Authorized public cameras | P | Authorized public tourism imagery and official weather imagery links are external references only, no licensed embedded feed. Private/security surveillance excluded. |
 | Live ship tracking | P | No integrated public licensed authorized source; historical aggregate displayed instead. |
 | Browser Pages | I | Relative path production bundle + deployment workflow. Deployment and live provider acceptance must be separately verified. |
 
-Local TypeScript and 74 unit tests pass. Source provider shell HTTP was checked, actual WebGL/CDP runtime unavailable locally. A browser workflow deliberately verifies UI with mocked failure and a separate manually triggered live-provider job. The first is not live-source qualification. No blanket geographic, scientific or physical accuracy claim.
+Local TypeScript and 150 unit tests pass on the sixth-wave candidate. The merged fourth wave has passed hosted WebGL fixture tests for desktop, mobile, weather timeline and real bundled administrative data; actual provider smoke loaded a numeric DEM and map canvas but the detailed live script aborted on an ambiguous town button before completion. Source provider shell HTTP was checked, actual WebGL/CDP runtime unavailable locally. A browser workflow deliberately verifies UI with mocked failure and a separate manually triggered live-provider job. The first is not live-source qualification. No blanket geographic, scientific or physical accuracy claim.
 
 Additional contextual layers: 23 simplified OCHA administrative polygons (Kalayaan absent), official resource and social series, 2023 historical establishments/tourism, 2024 NEA aggregate electricity connections, 1991–2020 PAGASA climate normals, community mapped conservation areas, NASA regional historical satellite and illustrative sky/hillshade. No exact legal cadastral boundaries, measured building atmosphere, or live infrastructure inference.
 
@@ -32,3 +32,5 @@ Quality additions: daily direct-beam geometric exposure analysis over date, appr
 Refinements: flood class raster projected to DEM tile edges; stale selected satellite date cleared; one normalized movement intent per frame and held-key clearing on background; official establishment size/employment distributions.
 
 Latest quality refinements: virtual variable altitude with sparse terrain corridor, multi-tile coastal threshold screen with explicit seed consent, actual camera map flood class overlay, dated land value proposals distinguished from effective schedule, municipality comparison with exact denominators, and weather/marine model grid offset distinct from query point.
+
+Sixth quality wave: mainland framing from bundled source polygons, exact official area→economy and workforce selection, no fallback for unmatched geography, runtime DEM contributor metadata, explicit startup/recovery and separate optional layer warnings. Browser fixture tests verify published data interfaces separately from live sources.

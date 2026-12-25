@@ -96,5 +96,42 @@ with sync_playwright() as playwright:
     expect(selector).to_have_value("kalayaan")
     expect(page.locator("#economy")).to_contain_text("406")
     expect(page.locator("#economy")).to_contain_text("Municipal GDP not available")
+    # All research views share the exact selected area. Use map click first,
+    # then the discovery index (which must dispatch the same selection change).
+    workforce = page.locator("#economy details").filter(has=page.locator("summary").get_by_text("Resident workforce • 2020", exact=True))
+    comparison = page.locator("#economy details").filter(has=page.locator("summary").get_by_text("Compare two administrative areas", exact=True))
+    workforce.locator("summary").click()
+    comparison.locator("summary").click()
+    # Kalayaan has census/workforce evidence, no boundary or GDP. This state
+    # came from keyboard search, not an injected selector event.
+    expect(workforce).to_contain_text("56 of 63")
+    expect(workforce).to_contain_text("Source dash")
+    expect(comparison.locator("thead")).to_contain_text("Kalayaan")
+    expect(comparison.locator("tbody tr").filter(has_text="Real GDP").first).to_contain_text("Unavailable for area")
+    # Compare province against HUC, never use city GDP to fill province or town.
+    search.fill("Puerto Princesa HUC GDP")
+    city_result.focus()
+    city_result.press("Enter")
+    expect(selector).to_have_value("puerto-princesa")
+    expect(workforce).to_contain_text("115,712 of 216,515")
+    secondary = page.get_by_role("combobox", name="Compare against statistical area")
+    secondary.select_option("palawan-province")
+    expect(comparison.locator("thead")).to_contain_text("City of Puerto Princesa")
+    expect(comparison.locator("thead")).to_contain_text("Palawan Province (excluding Puerto Princesa)")
+    gdp = comparison.locator("tbody tr").filter(has=page.get_by_role("rowheader", name="Real GDP", exact=True))
+    expect(gdp.locator("td").nth(0)).to_contain_text("68,000,000,000")
+    expect(gdp.locator("td").nth(1)).to_contain_text("130,960,000,000")
+    # Click a verified ordinary municipality on the real stored polygons.
+    page.locator(".places").get_by_role("button", name="Aborlan", exact=True).click()
+    page.wait_for_timeout(1800)
+    bounds = canvas.bounding_box()
+    assert bounds
+    page.mouse.click(bounds["x"]+bounds["width"]/2-28, bounds["y"]+bounds["height"]/2-10)
+    expect(selector).to_have_value("aborlan")
+    # Do not leave city or provincial output in the municipal primary view.
+    expect(page.locator("#economy .callout").first).to_contain_text("Municipal GDP not available")
+    expect(workforce).to_contain_text("12,317 of 25,927")
+    expect(comparison.locator("thead")).to_contain_text("Aborlan")
+    expect(gdp.locator("td").nth(0)).to_contain_text("Unavailable for area")
     assert not errors, errors
     browser.close()
