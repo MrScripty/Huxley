@@ -37,6 +37,9 @@ with sync_playwright() as p:
     terrain.get_by_role('button',name='Set water seed from grid coordinates').click()
     terrain.get_by_label('Water level above DEM datum (m)').fill('0')
     terrain.get_by_role('button',name='Screen coastal connectivity').click()
+    expect(terrain.locator('[data-info]')).to_contain_text('Confirm this seed interpretation')
+    terrain.get_by_label('I interpret this selected cell as a water source for this hypothetical screening scenario.').check()
+    terrain.get_by_role('button',name='Screen coastal connectivity').click()
     expect(terrain.locator('[data-info]')).to_contain_text('Connected area including existing water:',timeout=30000)
     expect(terrain.locator('[data-info]')).to_contain_text('Missing: 0 cells.')
     area=extract(r'Connected area including existing water:\s*([\d.]+) km²',terrain.locator('[data-info]').inner_text())[0]
@@ -44,6 +47,8 @@ with sync_playwright() as p:
     assert 85 < area < 100, area
     terrain.get_by_label('Water level above DEM datum (m)').fill('-1')
     expect(terrain.locator('[data-info]')).to_contain_text('Water level changed')
+    expect(terrain.get_by_label('I interpret this selected cell as a water source for this hypothetical screening scenario.')).not_to_be_checked()
+    terrain.get_by_label('I interpret this selected cell as a water source for this hypothetical screening scenario.').check()
     terrain.get_by_role('button',name='Screen coastal connectivity').click()
     expect(terrain.locator('[data-info]')).to_contain_text('missing or above',timeout=15000)
     solar=page.locator('section').filter(has=page.get_by_role('heading',name='Daily terrain sunlight screening',exact=True))
