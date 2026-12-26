@@ -1,4 +1,4 @@
-import gzip,json,os,hashlib
+import gzip,json,os,hashlib,struct,zlib
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 source=Path(__file__).with_name('building-material.py').read_text()
