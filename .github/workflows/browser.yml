@@ -33,6 +33,7 @@ jobs:
           python tests/browser/worldcover-100m.py
           python tests/browser/terrain-texture.py
           python tests/browser/building-material.py
+          python tests/browser/historical-building-height.py
           python tests/browser/vegetation-mesh.py
           HUXLEY_REAL_FOREST_SOURCE=1 python tests/browser/vegetation-mesh.py
       - uses: actions/upload-artifact@v4
@@ -55,6 +56,7 @@ jobs:
             browser-building-material-fixture.png
             browser-building-material-off.png
             browser-building-material-evidence.json
+            browser-historical-building-height.png
             vegetation-enabled-fixture.png
             vegetation-disabled-fixture.png
             vegetation-enabled-source.png
