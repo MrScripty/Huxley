@@ -234,10 +234,16 @@ async def capture(args):
             # merely a checked checkbox or a historic panel sample.
             if args.variant=='candidate' and args.scene=='forest':
                 stage('actual providers confirmed; waiting for positive vegetation geometry')
-                await page.wait_for_function("""()=>{
-                  const n=document.querySelector('#tree-note');
-                  return Number(n?.dataset.treeCount)>0 && Number(n?.dataset.treeVertices)>0;
-                }""",timeout=20000)
+                try:
+                    await page.wait_for_function("""()=>{
+                      const n=document.querySelector('#tree-note');
+                      return Number(n?.dataset.treeCount)>0 && Number(n?.dataset.treeVertices)>0;
+                    }""",timeout=18000)
+                    result['positive_vegetation_geometry']=True
+                except Exception as error:
+                    result['positive_vegetation_geometry']=False
+                    result['vegetation_geometry_failure']=str(error)
+                    stage('vegetation geometry not proven; retaining actual screenshot if possible')
             result['scene_controls']=await page.evaluate("""()=>{
                const controls=['terrain','buildings','canopy','landcover','sentinel-regional','sentinel-detail'];
                const notes=['sun-note','tree-note','sentinel-regional-note','sentinel-detail-note'];
@@ -266,6 +272,8 @@ async def capture(args):
             result.update(screenshot={'sha256':hashlib.sha256(blob).hexdigest(),'width':dimensions[0],'height':dimensions[1],
                                       'central_distinct_colors':distinct},status='captured')
             stage('actual screenshot written')
+            if result.get('positive_vegetation_geometry') is False:
+                raise RuntimeError('Positive vegetation geometry did not qualify in this actual view')
             if result['errors']:
                 result['status']='page-errors'
                 raise RuntimeError('Page errors during capture')
