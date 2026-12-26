@@ -27,6 +27,7 @@ export function attachUtilityStatistics(container:HTMLElement){
  function render(){panel.replaceChildren();const metric=picker.value as UtilityMetric;for(const row of utilityComparison(metric))appendRate(row.area,row.percent,row.source);if(metric==='internet'){const sub=document.createElement('h3');sub.textContent='Selected municipality estimates';panel.append(sub);for(const row of selectedInternetRates)appendRate(row.name,row.percent)}}
  picker.addEventListener('change',render);render()
  const footer=document.createElement('p');footer.className='muted';footer.textContent='Source: Philippine Statistics Authority (CC BY 4.0). No current cell/fiber service maps, grid or water-system uptime, or live availability measurements are integrated.';container.append(footer)
+ appendBarangaySignals(container)
  appendConnectivityReports(container)
 }
 
@@ -54,4 +55,20 @@ function appendConnectivityReports(container:HTMLElement){
  }
  const power=document.createElement('p');power.className='muted';power.textContent='For published historical PALECO cooperative system-reliability indices, see the provider’s 2025 report (published May 2026). It is not a Palawan-wide measured uptime feed.'
  const link=document.createElement('a');link.href=paleCoReliabilityReference;link.rel='noopener noreferrer';link.target='_blank';link.textContent='PALECO 44th annual meeting report • system reliability';container.append(power,link)
+}
+
+// PSA 2020 CPH Report No. 6, Table O, printed page 72 (published June 2022).
+export const barangaySignalSource={referenceDate:'2020-05-01',publication:'2022-06',table:'Table O, printed p. 72',url:'https://psa.gov.ph/system/files/main-publication/2_Report%2520No.6_Brgy%2520Characteristics_26April2023_RRDH_CRD-signed.pdf?vcode=-3#page=90',license:'Philippine Statistics Authority, CC BY 4.0 unless otherwise stated'} as const;
+export const barangaySignalPresence=[
+ {id:'palawan-province',area:'Palawan Province (excludes Puerto Princesa)',barangays:367,cellular:364,cellularPercent:99.18,landline:1,landlinePercent:0.27},
+ {id:'puerto-princesa',area:'Puerto Princesa HUC',barangays:66,cellular:66,cellularPercent:100,landline:28,landlinePercent:42.42}
+] as const;
+export const signalScopeNote='Barangay officials reported whether a signal or facility was present; PSA did not field-validate every response. The percentages count barangays, not people or land area, and cannot establish signal strength, mobile data, 4G/5G, provider coverage, uptime or current service.';
+function appendBarangaySignals(container:HTMLElement){
+ const section=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Reported barangay telephone availability · 2020';section.append(summary);
+ const note=document.createElement('p');note.className='muted';note.textContent='Census reference 1 May 2020. '+signalScopeNote;section.append(note);
+ const table=document.createElement('table');const caption=document.createElement('caption');caption.textContent='Number and share of barangays reporting presence';table.append(caption);const header=table.insertRow();for(const v of ['Reporting area','Cellular phone signal','Landline or calling station']){const cell=document.createElement('th');cell.scope='col';cell.textContent=v;header.append(cell)}
+ for(const row of barangaySignalPresence){const tr=table.insertRow();const name=document.createElement('th');name.scope='row';name.textContent=row.area;tr.append(name);for(const key of ['cellular','landline'] as const)tr.insertCell().textContent=row[key]+' / '+row.barangays+' ('+row[key==='cellular'?'cellularPercent':'landlinePercent'].toFixed(2)+'%)'}
+ const scroll=document.createElement('div');scroll.style.overflowX='auto';scroll.append(table);section.append(scroll);
+ const source=document.createElement('a');source.href=barangaySignalSource.url;source.target='_blank';source.rel='noopener noreferrer';source.textContent='PSA 2020 CPH Report No. 6 · '+barangaySignalSource.table+' · June 2022';section.append(source);container.append(section);
 }
