@@ -15,7 +15,7 @@ test('normalizes azimuth and refuses invalid geometry',()=>{
  assert.throws(()=>daylight({elevation:NaN,azimuth:0}));
 });
 import {installAtmosphere,SHADE_ID} from '../src/atmosphere.ts';
-import {waterNormal,waterTexture,waterTextureLayer,isSourceWater,WATER_PATTERN} from '../src/scene-water.ts';
+import {waterNormal,waterTexture,waterTextureLayer,isSourceWater,WATER_PATTERN,CALM_WATER_PATTERN} from '../src/scene-water.ts';
 import type {Map as GLMap,FillLayerSpecification,LayerSpecification} from 'maplibre-gl';
 import {validateStyleMin} from '@maplibre/maplibre-gl-style-spec';
 test('decorative microfacet normals wrap, have unit length and respond to geometric solar direction',()=>{
@@ -35,7 +35,7 @@ test('texture uses exact source/filter and bounded scale; other fill geometry is
  const water:FillLayerSpecification={id:'water',source:'openmaptiles','source-layer':'water',type:'fill',filter:['==',['get','class'],'lake'],maxzoom:21};
  assert.ok(isSourceWater(water));assert.ok(!isSourceWater({...water,'source-layer':'landcover'}));assert.ok(!isSourceWater({...water,source:'other'}));
  const layer=waterTextureLayer(water);assert.deepEqual(layer.filter,water.filter);assert.equal(layer.source,water.source);assert.equal(layer['source-layer'],'water');assert.equal(layer.minzoom,12);assert.equal(layer.maxzoom,21);
- assert.equal(layer.paint?.['fill-pattern'],WATER_PATTERN);assert.ok(!isSourceWater(layer));
+ assert.deepEqual(layer.paint?.['fill-pattern'],['match',['get','class'],['lake','river','reservoir'],CALM_WATER_PATTERN,WATER_PATTERN]);assert.ok(!isSourceWater(layer));
  const style={version:8,sources:{openmaptiles:{type:'vector',tiles:['https://example.test/{z}/{x}/{y}.pbf']}},layers:[water,layer]};
  assert.deepEqual(validateStyleMin(style as Parameters<typeof validateStyleMin>[0]),[]);
 });
@@ -45,8 +45,8 @@ test('night and disabled terrain make basic hillshade genuinely transparent, wat
  const properties=new Map<string,unknown>();let added=0,updates=0;const imageIds=new Set<string>();
  const map={getSource:()=>({}),getPaintProperty:()=> '#abc',getLayer:(id:string)=>layers.find(l=>l.id===id),getStyle:()=>({layers:[...layers]}),addLayer:(l:LayerSpecification)=>layers.push(l),moveLayer:()=>{},setSky:()=>{},setLight:()=>{},setPaintProperty:(id:string,key:string,value:unknown)=>properties.set(id+':'+key,value),hasImage:(id:string)=>imageIds.has(id),addImage:(id:string)=>{imageIds.add(id);added++;},updateImage:()=>{updates++;}} as unknown as GLMap;
  const set=installAtmosphere(map);
- set({elevation:-12,azimuth:40});assert.equal(added,1);assert.equal(properties.get(SHADE_ID+':hillshade-shadow-color'),'rgba(31,49,54,0.000)');
- set({elevation:30,azimuth:90});assert.equal(updates,1);assert.equal(properties.get(SHADE_ID+':hillshade-illumination-direction'),90);assert.ok(Number(properties.get(SHADE_ID+':hillshade-exaggeration'))>.5);
- set({elevation:30,azimuth:90});assert.equal(updates,1);assert.equal(layers.filter(l=>l.id.startsWith('huxley-water-texture-')).length,1);
+ set({elevation:-12,azimuth:40});assert.equal(added,2);assert.equal(properties.get(SHADE_ID+':hillshade-shadow-color'),'rgba(31,49,54,0.000)');
+ set({elevation:30,azimuth:90});assert.equal(updates,2);assert.equal(properties.get(SHADE_ID+':hillshade-illumination-direction'),90);assert.ok(Number(properties.get(SHADE_ID+':hillshade-exaggeration'))>.5);
+ set({elevation:30,azimuth:90});assert.equal(updates,2);assert.equal(layers.filter(l=>l.id.startsWith('huxley-water-texture-')).length,1);
  set({elevation:30,azimuth:90},false);assert.equal(properties.get(SHADE_ID+':hillshade-shadow-color'),'rgba(0,0,0,0)');assert.equal(properties.get(SHADE_ID+':hillshade-highlight-color'),'rgba(0,0,0,0)');assert.equal(properties.get(SHADE_ID+':hillshade-exaggeration'),0);assert.equal(properties.get('background:background-color'),'#abc');
 });
