@@ -61,6 +61,9 @@ jobs:
             browser-building-material-off.png
             browser-building-material-evidence.json
             browser-historical-building-height.png
+            browser-supplemental-provider.png
+            browser-supplemental-restored.png
+            supplemental-footprints-evidence.json
             browser-supplemental-outline.png
             browser-supplemental-volume.png
             vegetation-enabled-fixture.png
