@@ -3,7 +3,7 @@
  * asymmetrical and layered, rather than uniform polygon columns. */
 export type Vec=[number,number,number];
 export type TreeShape='broadleaf'|'mangrove';
-export type TreeInstance={x:number;y:number;z:number;height:number;radius:number;scale:number;seed:number;shape:TreeShape};
+export type TreeInstance={x:number;y:number;z:number;height:number;radius:number;scale:number;seed:number;shape:TreeShape;modeledHeight?:boolean};
 type FaceWriter=(a:Vec,b:Vec,c:Vec,color:Vec)=>void;
 const TAU=Math.PI*2;
 function rng(seed:number){let s=seed|0;return ()=>{s=(Math.imul(s,1664525)+1013904223)|0;return (s>>>0)/4294967296;};}
