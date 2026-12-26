@@ -1,3 +1,4 @@
+import {appendNearshoreHabitat} from './nearshore-habitat.ts';
 /** Regional public ecological indicators. Deliberately no species coordinates. */
 export type RegionalIndicator={label:string;value:number;unit:'species'|'percent';scope:string;period:string;source:string;note:string};
 export const biodiversitySources={
@@ -74,4 +75,5 @@ export function renderBiodiversity(container:HTMLElement,doc:Document=container.
  }
  container.append(dl);
  renderBirdObservations(container,doc);
+ appendNearshoreHabitat(container,doc);
 }
