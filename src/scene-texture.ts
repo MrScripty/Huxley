@@ -1,5 +1,5 @@
 import type {Map as GLMap} from 'maplibre-gl';
-import {regionalOverlayPrefix,droneOverlayPrefix,sentinelTownDetailPrefix} from './overlay-order.ts';
+import {regionalOverlayPrefix,droneOverlayPrefix,sentinelTownDetailPrefix,sentinelCorridorPrefix} from './overlay-order.ts';
 /** A visual daylight multiplier for historical source imagery, not measured radiance. */
 export function imageryBrightness(elevation:number):number {
  if(!Number.isFinite(elevation))return 0.96;
@@ -13,7 +13,7 @@ export function imageryBrightness(elevation:number):number {
 const brightness=new WeakMap<GLMap,number>();
 export const detailTextureId='huxley-sentinel-detail-2021';
 export function sceneTextureBrightness(map:GLMap):number{return brightness.get(map)??.96;}
-export function isSceneTexture(id:string):boolean{return id===detailTextureId||id.startsWith(regionalOverlayPrefix)||id.startsWith(droneOverlayPrefix)||id.startsWith(sentinelTownDetailPrefix);}
+export function isSceneTexture(id:string):boolean{return id===detailTextureId||id.startsWith(regionalOverlayPrefix)||id.startsWith(droneOverlayPrefix)||id.startsWith(sentinelTownDetailPrefix)||id.startsWith(sentinelCorridorPrefix);}
 /** Apply light to both already loaded and future lazily loaded source textures,
  * without modifying analytical class / hazard layers or their source data. */
 export function updateSceneTextureBrightness(map:GLMap,elevation:number):void{

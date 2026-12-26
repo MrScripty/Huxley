@@ -1,0 +1,523 @@
+{
+  "source": "ESA WorldCover 2021 v200 annual median Sentinel-2 L2A RGBNIR, CC BY 4.0",
+  "attribution": "\u00a9 ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021), processed by the ESA WorldCover consortium",
+  "sourcePage": "https://registry.opendata.aws/esa-worldcover-vito-composites/",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "sourceTile": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N09/ESA_WorldCover_10m_2021_v200_N09E118_S2RGBNIR.tif",
+  "sourceETagPreviouslyVerified": "66349762d212a205c58a25db20167ea0-35",
+  "retrieved": "2026-12-26",
+  "sourceGrid": "EPSG:4326 native 1/12000 degree; 1024\u00b2 source-aligned blocks; no resampling",
+  "method": "HTTP range bounded native source windows; uint16 LE band-major RGB source SHA. All RGB source DN>0, otherwise zero alpha. Gamma2.2 display stretch DN/3000, lossy WebP quality78. Decoded row-major alpha compared byte-for-byte. No inferred topography or missing data fill.",
+  "tiles": [
+    {
+      "id": "r2c7",
+      "row": 2,
+      "col": 7,
+      "window": [
+        7168,
+        2048,
+        1024,
+        1024
+      ],
+      "bounds": [
+        118.59733333333334,
+        9.744,
+        118.68266666666666,
+        9.829333333333333
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "sourceWindowSHA256": "ece0dc5cc67014c23bae2ac7d4fefbed14a74c3731698b2c9c3061e49d758578",
+      "imageSHA256": "f277fd04034d822d9de0ca0d8f11bc77e6c4794b13607f3fa5141919bed6644b",
+      "bytes": 52140,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "r2c8",
+      "row": 2,
+      "col": 8,
+      "window": [
+        8192,
+        2048,
+        1024,
+        1024
+      ],
+      "bounds": [
+        118.68266666666666,
+        9.744,
+        118.768,
+        9.829333333333333
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "sourceWindowSHA256": "49660f9924c5a1f96c59cb19cee4d2b7f6b66ad2c3e18010a57eae0827f0c397",
+      "imageSHA256": "a82655b581e01f79877f05983fd6477560d9c4a08632e9dc10da3857aac88cf2",
+      "bytes": 113282,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "r2c9",
+      "row": 2,
+      "col": 9,
+      "window": [
+        9216,
+        2048,
+        1024,
+        1024
+      ],
+      "bounds": [
+        118.768,
+        9.744,
+        118.85333333333334,
+        9.829333333333333
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 949821,
+      "sourceWindowSHA256": "e7c8840276e3bcca3d73fd60f70b0695b58655d5e0d14fc51f8cedbffccc0c1e",
+      "imageSHA256": "5f8a1cd33498f2456bec418c6e0c0839c9d3de3d666c695e60ecbcdcead2f6ce",
+      "bytes": 34490,
+      "alphaSHA256": "6823287d299c11baf3c1f499fbfcf362ce67158d815a54864f83dd1b8dc95ec9"
+    },
+    {
+      "id": "r3c6",
+      "row": 3,
+      "col": 6,
+      "window": [
+        6144,
+        3072,
+        1024,
+        1024
+      ],
+      "bounds": [
+        118.512,
+        9.658666666666667,
+        118.59733333333334,
+        9.744
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "sourceWindowSHA256": "94f788e9b9d2ff31c7b822895edb895167acfe9720851a9210743a5387550846",
+      "imageSHA256": "e279864c6dab2a10c1b63a08f8dee0c655a813ad717810f2078560a2fd358d48",
+      "bytes": 44888,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "r3c7",
+      "row": 3,
+      "col": 7,
+      "window": [
+        7168,
+        3072,
+        1024,
+        1024
+      ],
+      "bounds": [
+        118.59733333333334,
+        9.658666666666667,
+        118.68266666666666,
+        9.744
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "sourceWindowSHA256": "a7dc847ca41c5aeecb610f585b05822f8c10bbb4bd1b9d2e8301d8f0e7738431",
+      "imageSHA256": "3ac2f5ac57de83f5c6b85346239e6f86ac6fee06ee2ba9022e7c7bd94a7b0f33",
+      "bytes": 37764,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "r3c8",
+      "row": 3,
+      "col": 8,
+      "window": [
+        8192,
+        3072,
+        1024,
+        1024
+      ],
+      "bounds": [
+        118.68266666666666,
+        9.658666666666667,
+        118.768,
+        9.744
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048559,
+      "sourceWindowSHA256": "a1a18ca55b183906ff36a82b6e1bfef5d0b81265894dcb7adb2e137282f37a65",
+      "imageSHA256": "1e36d7ce82a0c04a9c8d79088008e6e0998e061afa975f7260cc33f5bb953c8e",
+      "bytes": 69552,
+      "alphaSHA256": "bb8dacf3ba1fc92e2b9456affd52aca96c4f858169efc7de6c01358efa8254b5"
+    },
+    {
+      "id": "r4c6",
+      "row": 4,
+      "col": 6,
+      "window": [
+        6144,
+        4096,
+        1024,
+        1024
+      ],
+      "bounds": [
+        118.512,
+        9.573333333333334,
+        118.59733333333334,
+        9.658666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "sourceWindowSHA256": "a0d5cb0b2d277ba3750983641f63dcf31068ca692146be52d83c9c93609c9cbc",
+      "imageSHA256": "9905052168a753b8a0ec32044c5af38557cf2540e0a265b772446d89373c2f30",
+      "bytes": 49882,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "r4c7",
+      "row": 4,
+      "col": 7,
+      "window": [
+        7168,
+        4096,
+        1024,
+        1024
+      ],
+      "bounds": [
+        118.59733333333334,
+        9.573333333333334,
+        118.68266666666666,
+        9.658666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "sourceWindowSHA256": "8040820282760c042364654699a2b6d81cd5942e66f3005d23147f6f68093147",
+      "imageSHA256": "d6a6a445b3ad4ba387c5a9b1399d0a3ca8de98b41cdb4d20e93f61b55415fe4b",
+      "bytes": 42510,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "r4c8",
+      "row": 4,
+      "col": 8,
+      "window": [
+        8192,
+        4096,
+        1024,
+        1024
+      ],
+      "bounds": [
+        118.68266666666666,
+        9.573333333333334,
+        118.768,
+        9.658666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1040818,
+      "sourceWindowSHA256": "4655d16e625249f09151bd175ebe2cb9ccfd998fa84bf7dd00772f863106cb77",
+      "imageSHA256": "97fbb114b072c86d110315ecb7995055b99594b19e9328e11e806de321f5dd65",
+      "bytes": 45072,
+      "alphaSHA256": "a392bd191897edcd084675072100c68b203b3682b76e56542f88b6447d4e51d6"
+    },
+    {
+      "id": "r5c5",
+      "row": 5,
+      "col": 5,
+      "window": [
+        5120,
+        5120,
+        1024,
+        1024
+      ],
+      "bounds": [
+        118.42666666666666,
+        9.488,
+        118.512,
+        9.573333333333334
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "sourceWindowSHA256": "187b370fcbaaeed1304a9894d610d25ca20cdfcbaf8485c43529675e88ca49c9",
+      "imageSHA256": "a7788f8e04acaa615c8725707c46a3c47b4542b6bc53ecfaecc3d459c554df0a",
+      "bytes": 57238,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "r5c6",
+      "row": 5,
+      "col": 6,
+      "window": [
+        6144,
+        5120,
+        1024,
+        1024
+      ],
+      "bounds": [
+        118.512,
+        9.488,
+        118.59733333333334,
+        9.573333333333334
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "sourceWindowSHA256": "e42eeb558f115beda5ae62b1e8fefae4d51ba935974b7f6b7aa58aeed2551e8f",
+      "imageSHA256": "c6b399250b5f5a86b506094f5c488e0ccf0be49ed70d7badf4bfd08d06c1eaad",
+      "bytes": 67416,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "r5c7",
+      "row": 5,
+      "col": 7,
+      "window": [
+        7168,
+        5120,
+        1024,
+        1024
+      ],
+      "bounds": [
+        118.59733333333334,
+        9.488,
+        118.68266666666666,
+        9.573333333333334
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "sourceWindowSHA256": "b427570f93d57112da3beb4c6320e440086be738b4f30ae142517e11c655a8a7",
+      "imageSHA256": "773728e30cfb25e3e7d04d4631c8e1fe9edd88f6296764fc80e2ed34b369e728",
+      "bytes": 58528,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "r6c5",
+      "row": 6,
+      "col": 5,
+      "window": [
+        5120,
+        6144,
+        1024,
+        1024
+      ],
+      "bounds": [
+        118.42666666666666,
+        9.402666666666667,
+        118.512,
+        9.488
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "sourceWindowSHA256": "c853b2e704c61460d667296534b3afd950afde5a33e65611537eb49be1e3de91",
+      "imageSHA256": "53682c7df4859c61972934abfdaf853d61da23be32f6fffbc7e7ed44aaff6317",
+      "bytes": 77140,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "r6c6",
+      "row": 6,
+      "col": 6,
+      "window": [
+        6144,
+        6144,
+        1024,
+        1024
+      ],
+      "bounds": [
+        118.512,
+        9.402666666666667,
+        118.59733333333334,
+        9.488
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "sourceWindowSHA256": "cf194624cfb5eeddc2c5ecf25118bee2a4b80906e7f65866ef68a6d78856a843",
+      "imageSHA256": "4e3dca8bd7cec360de085aa115475361bc192186dbfbb4f07e11fa8bdc5e3ad3",
+      "bytes": 75134,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "r6c7",
+      "row": 6,
+      "col": 7,
+      "window": [
+        7168,
+        6144,
+        1024,
+        1024
+      ],
+      "bounds": [
+        118.59733333333334,
+        9.402666666666667,
+        118.68266666666666,
+        9.488
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 746258,
+      "sourceWindowSHA256": "3fbdfbfd2b3b049f83ca0533ea239d03f864e4960e19ad14f89da5b0320c3aa7",
+      "imageSHA256": "68f103df7270a6b5b01e70c43f7f8e778bbd9c968f02be10196ee5c611a1a6e5",
+      "bytes": 24370,
+      "alphaSHA256": "0f9f08199a08ea8946c49b511eb1a590095824a286be6ced764774e56d1b27a6"
+    },
+    {
+      "id": "r7c4",
+      "row": 7,
+      "col": 4,
+      "window": [
+        4096,
+        7168,
+        1024,
+        1024
+      ],
+      "bounds": [
+        118.34133333333334,
+        9.317333333333334,
+        118.42666666666666,
+        9.402666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "sourceWindowSHA256": "dc2c0a5dee151797125c3d4f9d5c1a56aec9457c233f0438ec49c3f452057154",
+      "imageSHA256": "bbd3c45be74da9bd659ff492746c3f4a980cd14e6f30fc278f8e0160ec05b82c",
+      "bytes": 59686,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "r7c5",
+      "row": 7,
+      "col": 5,
+      "window": [
+        5120,
+        7168,
+        1024,
+        1024
+      ],
+      "bounds": [
+        118.42666666666666,
+        9.317333333333334,
+        118.512,
+        9.402666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "sourceWindowSHA256": "8d1a487ca77844b1bc6907c8ac8fc6e79acc99d81c888e3de6ef2cd9602f2dab",
+      "imageSHA256": "d62960c1d65ce8031348171aa2f5f283a19bf1b03129ef9166fc00b38fc2f123",
+      "bytes": 80160,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "r7c6",
+      "row": 7,
+      "col": 6,
+      "window": [
+        6144,
+        7168,
+        1024,
+        1024
+      ],
+      "bounds": [
+        118.512,
+        9.317333333333334,
+        118.59733333333334,
+        9.402666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "sourceWindowSHA256": "90121c28c16f5695040290e4b9bd8595a387fb4ec56d44800cdf03436bdf2175",
+      "imageSHA256": "556b077d7c76468d5f1f9d5411dff705918c6fb58ad4fcb0f330775d21ca2cae",
+      "bytes": 37194,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "r8c3",
+      "row": 8,
+      "col": 3,
+      "window": [
+        3072,
+        8192,
+        1024,
+        1024
+      ],
+      "bounds": [
+        118.256,
+        9.232,
+        118.34133333333334,
+        9.317333333333334
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "sourceWindowSHA256": "1cc5b44a8ad2d5c87fe7c4ad52a9b2702d35168efca3929e443ce998234e55a5",
+      "imageSHA256": "9c2adbecd5a363538937d19d0ca31931439de379fbfc2a0e4e93ded38d5849cd",
+      "bytes": 51466,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "r8c4",
+      "row": 8,
+      "col": 4,
+      "window": [
+        4096,
+        8192,
+        1024,
+        1024
+      ],
+      "bounds": [
+        118.34133333333334,
+        9.232,
+        118.42666666666666,
+        9.317333333333334
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "sourceWindowSHA256": "07e7bf1ad9db0ed46c95f1aaba95ecf4df6a708ca3d43fd830f8bc1f1eda29b3",
+      "imageSHA256": "02f26c348455d7aabe31aa385e8c389cee8defef0e0606e558124048f132cc74",
+      "bytes": 70988,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "r8c5",
+      "row": 8,
+      "col": 5,
+      "window": [
+        5120,
+        8192,
+        1024,
+        1024
+      ],
+      "bounds": [
+        118.42666666666666,
+        9.232,
+        118.512,
+        9.317333333333334
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "sourceWindowSHA256": "03ff387495859ff828e926a13bfba68831e7b1ec55de7b513210e1d56d0794d4",
+      "imageSHA256": "c99304f53d1dbab89f9ed264bc787abbe30aedd3f6e22952f96f2d63bbb612ae",
+      "bytes": 36652,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    }
+  ],
+  "totalPixels": 22020096,
+  "validPixels": 21611248,
+  "compressedBytes": 1185552,
+  "nominalFootprintKm2": 1864.6169364128466,
+  "approxValidFootprintKm2": 1829.9965152572443,
+  "areaMethod": "Spherical rectangle (mean Earth radius 6371008.8m); valid fraction approximates area per tile. Includes offshore pixels; not mainland land area."
+}
