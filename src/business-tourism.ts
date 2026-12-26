@@ -1,4 +1,4 @@
-import {attachMarketInflation} from './market-inflation';
+import {attachMarketInflation} from './market-inflation.ts';
 // Historical tourism counts from PSA Countryside in Figures, table 2.12, underlying source DOT.
 // Operating establishment counts from PSA 2023 List of Establishments, 2025-SR-58.
 export const businessSources={tourism:{publisher:'PSA / Department of Tourism',title:'Countryside in Figures, Table 2.12',url:'https://rssomimaropa.psa.gov.ph/system/files/publication/2025%20CIF%20-%20Palawan.pdf#page=109',period:'2021–2023',scope:'Palawan reporting area (table does not specify separate Puerto Princesa status)',license:'PSA website CC BY 4.0 unless otherwise indicated'},establishments:{publisher:'PSA',ref:'2025-SR-58',released:'2025-06-26',url:'https://rssomimaropa.psa.gov.ph/content/highlights-2023-updating-list-establishments-mimaropa-region-final-results',period:'2023',license:'CC BY 4.0',terms:'https://rssomimaropa.psa.gov.ph/terms-use',table:'Tables A and C (pp. 12–14)',pdf:'https://rssomimaropa.psa.gov.ph/system/files/attachment-dir/2025-SR-58_Highlights%20of%202023%20ULE%20%28Final%20Results%29%20-%20MIMAROPA%20Region.pdf#page=14'}} as const
