@@ -32,3 +32,15 @@ test('without any mapped water, no fake mask is installed and existing semantic 
  repairOverlays(map);
  assert.deepEqual(order(),[waterway.id,shade.id,photo.id,detail.id,cover.id,roads.id,label.id]);
 });
+test('regional imagery below detail and classification, above water and historic image',()=>{
+ const water=layer('water','fill','water'),road=layer('road','line','transportation');
+ const [shade,nasa,detail,cover]=overlayOrder.map(id=>layer(id,'raster'));
+ const r1=layer('huxley-sentinel-regional-N08E117','raster'),r2=layer('huxley-sentinel-regional-N09E118','raster');
+ const {map,order}=buildMap([detail,water,cover,shade,r1,nasa,r2,road]);
+ repairOverlays(map);const ids=order();
+ assert.ok(ids.indexOf(shade.id)<ids.indexOf(water.id));
+ for(const r of [r1,r2]){
+  assert.ok(ids.indexOf(nasa.id)<ids.indexOf(r.id));assert.ok(ids.indexOf(r.id)<ids.indexOf(detail.id));
+ }
+ assert.ok(ids.indexOf(detail.id)<ids.indexOf(cover.id));assert.ok(ids.indexOf(cover.id)<ids.indexOf(road.id));
+});

@@ -67,6 +67,9 @@ jobs:
       - name: Geographic provider qualification
         if: always() && steps.live_preview.outcome == 'success'
         run: python tests/browser/live-geography.py
+      - name: Regional Sentinel imagery qualification
+        if: always() && steps.live_preview.outcome == 'success'
+        run: python tests/browser/sentinel-regional-live.py
       - name: Weather and marine provider qualification
         if: always() && steps.live_preview.outcome == 'success'
         run: python tests/browser/live-weather.py
@@ -83,3 +86,5 @@ jobs:
             live-weather-evidence.json
             live-weather-panel.png
             live-weather-invalidated.png
+            sentinel-regional-live-*.png
+            sentinel-regional-live-evidence.json
