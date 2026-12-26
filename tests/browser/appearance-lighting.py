@@ -1,7 +1,7 @@
 """Controlled WebGL scene: synthetic geometry and DEM exercise material rendering,
 not real Palawan texture, depth or measured daylight. No external network needed.
 """
-import math,os,struct,zlib
+import json,math,os,struct,zlib
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 
@@ -14,10 +14,10 @@ def buf(field,b):return varint(field<<3|2)+varint(len(b))+b
 def zz(n):return n*2 if n>=0 else -n*2-1
 # Every controlled vector tile represents a single mapped water polygon. The
 # source is fixture-only; no synthetic location is represented as Palawan water.
-def water_tile():
+def water_tile(present=True):
     polygon=[9,0,0,26,zz(4096),0,0,zz(4096),zz(-4096),0,15]
     feature=fmt(3,3)+buf(4,b''.join(varint(n) for n in polygon))
-    return buf(3,buf(1,b'water')+buf(2,feature)+fmt(5,4096)+fmt(15,2))
+    return buf(3,buf(1,b'water')+(buf(2,feature) if present else b'')+fmt(5,4096)+fmt(15,2))
 def flat_png():
     def chunk(k,v):return struct.pack('>I',len(v))+k+v+struct.pack('>I',zlib.crc32(k+v)&0xffffffff)
     raw=(b'\0'+bytes((128,0,0,255))*256)*256
@@ -47,26 +47,35 @@ def png_colors(data):
     return pixels
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.getenv('HUXLEY_CHROMIUM') or None,args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
-    page=browser.new_page(viewport={'width':1280,'height':850});errors=[]
-    page.on('pageerror',lambda e:errors.append(str(e)))
-    page.route('https://tiles.openfreemap.org/styles/liberty',lambda r:r.fulfill(json=style,headers={'access-control-allow-origin':'*'}))
-    page.route('https://huxley-fixture.local/**',lambda r:r.fulfill(body=water_tile(),content_type='application/x-protobuf',headers={'access-control-allow-origin':'*'}))
-    page.route('https://s3.amazonaws.com/elevation-tiles-prod/**',lambda r:r.fulfill(body=flat_png(),content_type='image/png',headers={'access-control-allow-origin':'*'}))
-    # Block optional live services in the fixture; do not assert external data.
-    page.route('https://api.open-meteo.com/**',lambda r:r.fulfill(status=503,headers={'access-control-allow-origin':'*'}))
-    page.goto(os.getenv('HUXLEY_BROWSER_URL','http://127.0.0.1:4173/'))
-    expect(page.locator('#travel-status')).to_contain_text('Ready',timeout=60000)
-    page.locator('.places').get_by_role('button',name='Puerto Princesa',exact=True).click()
-    page.wait_for_timeout(1600)
-    def set_time(value,name):
+    errors=[]
+    def create_page(present=True):
+        page=browser.new_page(viewport={'width':1280,'height':850})
+        page.on('pageerror',lambda e:errors.append(str(e)))
+        page.route('https://tiles.openfreemap.org/styles/liberty',lambda r:r.fulfill(json=style,headers={'access-control-allow-origin':'*'}))
+        page.route('https://huxley-fixture.local/**',lambda r:r.fulfill(body=water_tile(present),content_type='application/x-protobuf',headers={'access-control-allow-origin':'*'}))
+        page.route('https://s3.amazonaws.com/elevation-tiles-prod/**',lambda r:r.fulfill(body=flat_png(),content_type='image/png',headers={'access-control-allow-origin':'*'}))
+        # Block optional live services in the fixture; do not assert external data.
+        page.route('https://api.open-meteo.com/**',lambda r:r.fulfill(status=503,headers={'access-control-allow-origin':'*'}))
+        page.goto(os.getenv('HUXLEY_BROWSER_URL','http://127.0.0.1:4173/'))
+        expect(page.locator('#travel-status')).to_contain_text('Ready',timeout=60000)
+        page.locator('.places').get_by_role('button',name='Puerto Princesa',exact=True).click()
+        page.wait_for_timeout(1600)
+        return page
+    page=create_page()
+    # Deliberately artificial all-water tile has no geographic alignment with
+    # the genuine Puerto Princesa photo. Isolate the water material first.
+    for ident in ['sentinel-detail','sentinel-regional']:
+        page.locator('#'+ident).uncheck()
+    page.wait_for_timeout(1000)
+    def set_time(page,value,name):
         page.locator('#sun-date').fill(value);page.locator('#sun-date').dispatch_event('change');page.wait_for_timeout(1600)
         expect(page.locator('#sun-note')).to_contain_text('Surface detail is decorative')
         print(name,'input',page.locator('#sun-date').input_value(),'solar',page.locator('#sun-elev').inner_text(),'azimuth',page.locator('#sun-az').inner_text(),flush=True)
         pixels=page.locator('canvas.maplibregl-canvas').screenshot(timeout=40000)
         Path('browser-appearance-'+name+'.png').write_bytes(pixels)
         return pixels
-    morning=set_time('2026-12-25T08:30','day')
-    night=set_time('2026-12-25T01:00','night')
+    morning=set_time(page,'2026-12-25T08:30','day')
+    night=set_time(page,'2026-12-25T01:00','night')
     day,night_colors=png_colors(morning),png_colors(night)
     # Both actual framebuffer captures render source-masked water and varying
     # solar material. Tolerance does not require exact driver-dependent pixels.
@@ -77,5 +86,26 @@ with sync_playwright() as p:
     print('day median',sorted(day)[len(day)//2],'night median',sorted(night_colors)[len(night_colors)//2], 'changed fraction:',changed,flush=True)
     assert changed>.15,changed
     print('Controlled actual framebuffer water pixels:',len(day_water),'unique water colors:',len(set(day_water)),'changed fraction:',changed)
+    # On the same synthetic all-water polygon, now enable the genuine,
+    # bundled historical source photo. With no water features, the same
+    # source image/camera/time remains the control. A sizable but bounded
+    # RGB change plus retained photo color variation checks compositing;
+    # it is not real shore/water classification or live-source evidence.
+    page.locator('#sentinel-regional').check();page.locator('#sentinel-detail').check();page.wait_for_timeout(2000)
+    photo_water=png_colors(set_time(page,'2026-12-25T08:30','photo-water'));page.close()
+    reference=create_page(False)
+    reference.locator('#sentinel-regional').check();reference.locator('#sentinel-detail').check();reference.wait_for_timeout(2000)
+    photo_only=png_colors(set_time(reference,'2026-12-25T08:30','photo-control'))
+    assert len(photo_water)==len(photo_only)
+    delta=[sum(abs(a-b) for a,b in zip(x,y))/3 for x,y in zip(photo_water,photo_only)]
+    fraction=sum(x>3 for x in delta)/len(delta)
+    mean=sum(delta)/len(delta)
+    receipt={'isolated_water_samples':len(day_water),'isolated_water_colors':len(set(day_water)),'day_night_changed_fraction':changed,'photo_control_colors':len(set(photo_only)),'photo_water_colors':len(set(photo_water)),'photo_decoration_changed_fraction':fraction,'photo_decoration_mean_absolute_rgb_delta':mean,'fixture':'same synthetic water tile vs empty source, genuine bundled historical image in both photo cases, no real location alignment'}
+    Path('browser-appearance-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
+    print(receipt,flush=True)
+    # Strong texture proof: photo remains varied, and source-water
+    # decoration makes a visible material change without replacing it.
+    assert min(len(set(photo_only)),len(set(photo_water)))>100,(len(set(photo_only)),len(set(photo_water)))
+    assert fraction>.20 and 3<mean<55,(fraction,mean)
     assert not errors,errors
     browser.close()
