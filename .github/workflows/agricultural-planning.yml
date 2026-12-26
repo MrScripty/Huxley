@@ -1,0 +1,40 @@
+name: Agricultural planning comparison
+on:
+  pull_request:
+    paths:
+      - 'src/agricultural-planning.ts'
+      - 'src/resources-panel.ts'
+      - 'tests/agricultural-planning.test.ts'
+      - 'tests/browser/agricultural-planning.py'
+      - 'docs/bswm-agricultural-planning-receipt.json'
+      - '.github/workflows/agricultural-planning.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  agricultural-planning:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci && npm run build
+      - run: pip install playwright==1.56.0 && python -m playwright install --with-deps chromium
+      - run: |
+          python -m http.server 4173 --bind 127.0.0.1 --directory dist >/tmp/huxley-agri-preview.log 2>&1 &
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          python tests/browser/agricultural-planning.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agricultural-planning-evidence
+          path: browser-agricultural-planning.png
