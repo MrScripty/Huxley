@@ -16,7 +16,7 @@ for name,sha in {**VECTORS,**DEM}.items():assert hashlib.sha256((DATA/name).read
 def bounds(x,y,z):
  n=2**z;return [x/n*360-180,math.degrees(math.atan(math.sinh(math.pi*(1-2*(y+1)/n)))),(x+1)/n*360-180,math.degrees(math.atan(math.sinh(math.pi*(1-2*y/n))))]
 a,b=bounds(13595,7746,14),bounds(13596,7746,14)
-STYLE={'version':8,'sources':{'openmaptiles':{'type':'vector','tiles':['https://huxley-immersion-source.local/{z}/{x}/{y}.pbf'],'minzoom':14,'maxzoom':14,'bounds':[a[0],a[1],b[2],a[3]]}},'layers':[
+STYLE={'version':8,'sources':{'openmaptiles':{'type':'vector','tiles':['https://huxley-immersion-source.local/{z}/{x}/{y}.pbf'],'maxzoom':14,'bounds':[a[0],a[1],b[2],a[3]]}},'layers':[
  {'id':'background','type':'background','paint':{'background-color':'#777d6e'}},
  {'id':'landcover','source':'openmaptiles','source-layer':'landcover','type':'fill','paint':{'fill-color':'#6d835b'}},
  {'id':'water','source':'openmaptiles','source-layer':'water','type':'fill','paint':{'fill-color':'#9ebdff'}},
@@ -42,6 +42,7 @@ with sync_playwright() as p:
  browser=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
  page=browser.new_page(viewport={'width':1024,'height':640},device_scale_factor=1)
  page.on('pageerror',lambda e:errors.append(str(e)))
+ page.on('console',lambda entry:errors.append('console: '+entry.text) if entry.type=='error' and 'Uncaught' in entry.text else None)
  def response(r):
   m=re.search(r'/terrarium/(\d+)/(\d+)/(\d+)\.png',r.url)
   if m and r.status==200:
@@ -56,13 +57,17 @@ with sync_playwright() as p:
  expect(page.locator('#travel-status')).to_contain_text('Ready',timeout=60000);checkpoint('ready')
  clip=page.locator('canvas.maplibregl-canvas').bounding_box();assert clip
  clip={k:round(v) for k,v in clip.items()};assert clip['width']>500 and clip['height']>400
- page.locator('.places').get_by_role('button',name='Puerto Princesa',exact=True).evaluate('(b)=>b.click()')
+ page.locator('.places').get_by_role('button',name='Puerto Princesa',exact=True).evaluate('(b)=>{b.dataset.place="118.7384,9.7392,17";b.click();}')
  page.locator('#sun-date').evaluate('(e)=>{e.value="2026-12-25T08:30";e.dispatchEvent(new Event("change"));}')
  expect(page.locator('#elevation')).to_have_text(re.compile(r'^≈ -?\d+ m$'),timeout=30000);checkpoint('local DEM probe')
  assert '12-3398-1936.png' in served_dem
  def mode(value):page.locator('[data-mode="'+value+'"]').evaluate('(b)=>b.click()')
  def snapshot(label,mode_value,person):
-  page.wait_for_function('([m,p])=>{const e=document.querySelector("#travel-readout");return e?.textContent.includes(m)&&e.textContent.includes(p)&&Number.isFinite(Number(e.dataset.cameraAgl))}',arg=[mode_value,person],timeout=50000)
+  try:
+   page.wait_for_function('([m,p])=>{const e=document.querySelector("#travel-readout");return e?.textContent.includes(m)&&e.textContent.includes(p)&&Number.isFinite(Number(e.dataset.cameraAgl))}',arg=[mode_value,person],timeout=50000)
+  except Exception:
+   receipt['failure_details']=page.evaluate("""()=>Object.fromEntries(['travel-status','travel-readout','map-status','map-layer-warning','survey-status','elevation'].map(id=>[id,{text:document.getElementById(id)?.textContent,dataset:{...document.getElementById(id)?.dataset}}]))""")
+   checkpoint(label+' pose failed');print(json.dumps(receipt['failure_details']),flush=True);raise
   r=page.locator('#travel-readout').evaluate('(e)=>Object.fromEntries(Object.entries(e.dataset).map(([k,v])=>[k,Number(v)]))');assert abs(r['actualPitch']-r['targetPitch'])<1,r
   assert a[0]<r['subjectLng']<b[2] and a[1]<r['subjectLat']<a[3],r
   poses[label]=r;checkpoint(label+' pose');return r
