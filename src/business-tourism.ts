@@ -1,3 +1,4 @@
+import {attachMarketInflation} from './market-inflation';
 // Historical tourism counts from PSA Countryside in Figures, table 2.12, underlying source DOT.
 // Operating establishment counts from PSA 2023 List of Establishments, 2025-SR-58.
 export const businessSources={tourism:{publisher:'PSA / Department of Tourism',title:'Countryside in Figures, Table 2.12',url:'https://rssomimaropa.psa.gov.ph/system/files/publication/2025%20CIF%20-%20Palawan.pdf#page=109',period:'2021–2023',scope:'Palawan reporting area (table does not specify separate Puerto Princesa status)',license:'PSA website CC BY 4.0 unless otherwise indicated'},establishments:{publisher:'PSA',ref:'2025-SR-58',released:'2025-06-26',url:'https://rssomimaropa.psa.gov.ph/content/highlights-2023-updating-list-establishments-mimaropa-region-final-results',period:'2023',license:'CC BY 4.0',terms:'https://rssomimaropa.psa.gov.ph/terms-use',table:'Tables A and C (pp. 12–14)',pdf:'https://rssomimaropa.psa.gov.ph/system/files/attachment-dir/2025-SR-58_Highlights%20of%202023%20ULE%20%28Final%20Results%29%20-%20MIMAROPA%20Region.pdf#page=14'}} as const
@@ -17,7 +18,7 @@ export function establishmentSizeBreakdown(row:typeof establishments[number]){
  return row.size.map(([count,workers],i)=>({label:establishmentSizeBands[i],count,workers,establishmentShare:count/row.establishments,employmentShare:workers/row.employment}))
 }
 export function attachBusinessTourism(container:HTMLElement){
- const h=document.createElement('h2');h.textContent='Tourism & operating establishments';container.append(h)
+ const h=document.createElement('h2');h.textContent='Tourism & operating establishments';container.append(h);attachMarketInflation(container)
  const info=document.createElement('p');info.className='muted';info.textContent='Historical recorded visitor arrivals and operating-establishment totals. Arrivals may include repeat visitors; not accommodation occupancy, spending or economic profit. Tourism table says Palawan without separately defining city coverage. Establishment records use the separate province and city reporting units.';container.append(info)
  const selector=document.createElement('select');selector.setAttribute('aria-label','Tourism year');for(const y of [2023,2022,2021]){const o=document.createElement('option');o.value=String(y);o.textContent=String(y);selector.append(o)}container.append(selector)
  const panel=document.createElement('div');container.append(panel)
