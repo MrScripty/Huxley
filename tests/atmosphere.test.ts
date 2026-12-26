@@ -41,3 +41,16 @@ test('night and disabled terrain make basic hillshade genuinely transparent, nat
  set({elevation:30,azimuth:90});assert.notEqual(properties.get('water:fill-color'),night);assert.equal(properties.get(SHADE_ID+':hillshade-illumination-direction'),90);assert.ok(Number(properties.get(SHADE_ID+':hillshade-exaggeration'))>.5);assert.equal(layers.length,3);
  set({elevation:30,azimuth:90},false);assert.equal(properties.get(SHADE_ID+':hillshade-shadow-color'),'rgba(0,0,0,0)');assert.equal(properties.get(SHADE_ID+':hillshade-highlight-color'),'rgba(0,0,0,0)');assert.equal(properties.get(SHADE_ID+':hillshade-exaggeration'),0);assert.equal(properties.get('background:background-color'),'#abc');
 });
+
+import {solarVisualBrightness,directVisualIntensity} from '../src/solar-light.ts';
+test('daylight patterned façade fill is bounded without changing solar direction or vegetation brightness',()=>{
+ for(const [elevation,old] of [[-18,.18],[-6,.27],[0,.44],[15,.88],[45,.96],[90,.92]]){
+  assert.ok(Math.abs(solarVisualBrightness(elevation)-old)<1e-12);
+  const d=daylight({elevation,azimuth:115});
+  assert.deepEqual(d.light.position,[1.5,115,90-elevation]);
+  assert.equal(d.light.intensity,directVisualIntensity(old));
+  if(elevation>=15){assert.ok(Number(d.light.intensity)>.6);assert.ok(1-Number(d.light.intensity)>.3);}
+  else assert.equal(d.light.intensity,old);
+ }
+ assert.ok(Math.abs(directVisualIntensity(.44+1e-6)-directVisualIntensity(.44-1e-6))<1e-5);
+});
