@@ -18,6 +18,7 @@ import {canopyGuideNotice,canopyGuideCenter} from './canopy-height-guide';
 import {attachMaritimeStatistics} from './maritime-statistics';
 import {attachUtilityStatistics} from './utility-statistics';
 import {attachZonalSamples} from './zonal-samples';
+import {mountModeledCatchments} from './modeled-catchments';
 import {mountBathymetryPanel} from './bathymetry';
 import {loadGeologyOverlay,GEOLOGY_CREDIT,mountGeologyPanel} from './geology/usgs';
 import {installWorldCover,worldCoverInfo,appendWorldCoverCredit} from './worldcover';
@@ -109,6 +110,7 @@ write('profile-note',profileNotice);
 mountClimatePanel(document.querySelector('aside')!);
 attachZonalSamples(el('zonal'));
 const geologyPanel=mountGeologyPanel(document.querySelector('aside')!,()=>point);
+const modeledCatchments=mountModeledCatchments(document.querySelector('aside')!,()=>point,p=>{if(!navigation||!recovery.state().usable)return;modeSet('overview');navigation.pauseAtMap();jumpToDestination(map,p.lng,p.lat,11);selectPoint(p);});
 const bathymetryPanel=mountBathymetryPanel(document.querySelector('aside')!,()=>point,p=>{if(!navigation||!recovery.state().usable)return;modeSet('overview');navigation.pauseAtMap();jumpToDestination(map,p.lng,p.lat,9);selectPoint(p);});
 const catalog=el('sources');
 for(const source of sources){const item=document.createElement('article');item.className='source';const heading=document.createElement('div');const name=document.createElement(source.url?'a':'strong');name.textContent=source.name;if(name instanceof HTMLAnchorElement&&source.url){name.href=source.url;name.target='_blank';name.rel='noopener noreferrer';}const badge=document.createElement('span');badge.className='badge '+source.status.replaceAll(' ','-');badge.textContent=source.status;heading.append(name,badge);const detail=document.createElement('p');detail.textContent=source.detail;item.append(heading,detail);catalog.append(item);}
@@ -133,7 +135,7 @@ function updateProbe(){
  const l=Number(el<HTMLInputElement>('flood-level').value);write('level',l+' m');write('flood-result',screening(terrain,l));updateSun();
 }
 function selectPoint(p:Point,event?:MapLayerMouseEvent){
-  point=p;livePanel.pointChanged();geologyPanel.pointChanged();bathymetryPanel.pointChanged();canopyPreview.pointChanged();
+  point=p;livePanel.pointChanged();geologyPanel.pointChanged();bathymetryPanel.pointChanged();modeledCatchments.pointChanged();canopyPreview.pointChanged();
   if(!marker)marker=new maplibregl.Marker({color:'#f2b45d'}).setLngLat([p.lng,p.lat]).addTo(map);else marker.setLngLat([p.lng,p.lat]);
   write('feature','Map point');write('feature-source','No mapped feature selected.');
   if(event){const f=(map.getLayer(alternateLayer)?map.queryRenderedFeatures(event.point,{layers:[alternateLayer]})[0]:undefined)??pickFeature(map.queryRenderedFeatures(event.point));if(f){const props=f.properties??{};if(f.layer.id===alternateLayer){write('feature','Historical modeled building');write('feature-source',describeHistoricalHeight(props as HistoricalBuilding));}else if(f.sourceLayer==='building'||f.layer.id==='atlas-buildings'){const b=describeBuilding(props);write('feature',b.title);write('feature-source',b.description);}else{write('feature',String(props.name??props.class??props.type));write('feature-source','Mapped feature · '+String(f.sourceLayer??f.layer.id));}}}
@@ -184,6 +186,7 @@ try {map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.or
 map.on('error',e=>{console.warn('Map provider error',e.error);const source='sourceId' in e?String(e.sourceId??''):'';if(source&&source!=='openmaptiles'){const label=el('map-layer-warning');label.hidden=false;label.textContent='Some map resources are unavailable; '+(source==='atlas-dem'?'terrain data may be incomplete.':'optional map layers may be incomplete.');return;}recovery.emit('resource-error');});
 map.on('load',()=>{
  bathymetryPanel.attach(map);
+ modeledCatchments.attach(map);
  map.addSource('atlas-dem',{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:15,attribution:'Mapzen Terrain Tiles · <a href="https://registry.opendata.aws/terrain-tiles/">AWS</a> · SRTM/GMTED2010 courtesy U.S. Geological Survey'});
  if(el<HTMLInputElement>('terrain').checked)map.setTerrain({source:'atlas-dem',exaggeration:1});
  updateAtmosphere=installAtmosphere(map);updateSun();

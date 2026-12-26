@@ -1,0 +1,73 @@
+{
+  "citation": "Boothroyd, R., Williams, R., Hoey, T., MacDonell, C., Tolentino, P. L. and Quick, L. (2023). National-scale geodatabase of catchment characteristics in the Philippines for river management applications.",
+  "doi": "https://doi.org/10.5525/gla.researchdata.1396",
+  "paper": "https://doi.org/10.1371/journal.pone.0281933",
+  "archive": "https://researchdata.gla.ac.uk/1396/2/Philippines_GIS_catchments_n128.zip",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "sourceArchiveSHA256": "af854c4551df89f1da7fe80275960be417cafc212aff545050d2ea6c38af0ae6",
+  "version": "February 2023",
+  "inputDEM": "2013 airborne IfSAR, 5 m source resampled bilinearly to 10 m; D8; 1 km\u00b2 modeled channel threshold",
+  "verticalDatum": "Not specified by the source shapefile/readme; elevation values retained verbatim as published",
+  "selection": "Complete features whose geographic bounding box lies within 116.5\u2013120.5 E / 8\u201312.5 N; mainland source covers selected catchments >250 km\u00b2 only.",
+  "sourceCRS": "EPSG:3857",
+  "outputCRS": "EPSG:4326",
+  "simplification": "GEOS topology-preserving 50 projected m per polygon, WGS84 coordinates rounded to 6 decimals; not survey accuracy or seamless inter-polygon topology.",
+  "sourceFeatures": 128,
+  "selectedFeatures": [
+    {
+      "name": "Rizal",
+      "sourceFid": 116,
+      "sourceAreaKm2": 362.11,
+      "sourceBoundsWESN": [
+        119.06932575818887,
+        119.29385226762483,
+        10.208718815683573,
+        10.461713255167382
+      ],
+      "displayPlanarAreaRelativeDifference": 0.003287142242526325,
+      "example": [
+        119.173201,
+        10.334379
+      ]
+    },
+    {
+      "name": "Ilian",
+      "sourceFid": 117,
+      "sourceAreaKm2": 343.945,
+      "sourceBoundsWESN": [
+        119.39437336433718,
+        119.63110057187478,
+        10.412735890981939,
+        10.626352910744012
+      ],
+      "displayPlanarAreaRelativeDifference": 0.003567344475699773,
+      "example": [
+        119.534633,
+        10.519089
+      ]
+    },
+    {
+      "name": "Roxas",
+      "sourceFid": 118,
+      "sourceAreaKm2": 282.941,
+      "sourceBoundsWESN": [
+        119.2811510147721,
+        119.45588765398408,
+        10.349886360585819,
+        10.60513612046125
+      ],
+      "displayPlanarAreaRelativeDifference": 0.003570935513122915,
+      "example": [
+        119.36642,
+        10.477534
+      ]
+    }
+  ],
+  "displayOverlapsProjectedM2": {
+    "116-117": 0.0,
+    "116-118": 1507.7250206165354,
+    "117-118": 0.0
+  },
+  "outputSHA256": "a0fb408b8663c00c94164898a6b906e7c1fc190abe1621febcc2ff134928083c",
+  "outputBytes": 21356
+}
