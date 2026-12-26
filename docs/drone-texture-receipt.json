@@ -81,6 +81,181 @@
       "catalogueDate": "2020-06-28",
       "nativeCataloguePixelMetres": 0.05,
       "sourceFileBytes": 48480032
+    },
+    {
+      "name": "sabang",
+      "url": "https://oin-hotosm-prod.s3.us-east-1.amazonaws.com/u-3b1d9939eced4189/50cf916a-52ae-41b8-a8c3-b6545c9aed39/cog-sabang-wharf.tif",
+      "sourceGeoTransform": [
+        118.89000561456,
+        8.822600231650084e-07,
+        0.0,
+        10.199794275275,
+        0.0,
+        -8.739952320000466e-07
+      ],
+      "sourceShape": [
+        6825,
+        8000
+      ],
+      "sourceMetadata": {
+        "AREA_OR_POINT": "Area"
+      },
+      "bounds": [
+        118.89000561456001,
+        10.192802589216896,
+        118.89602612359417,
+        10.199794275275
+      ],
+      "width": 1117,
+      "height": 1318,
+      "previewMercatorPixelMetres": 0.6,
+      "validPixels": 247297,
+      "alphaSha256": "2f61f61bf7cb76e89dd123370d717aaee4bc64d59926b8a49e4b5bdb3a908438",
+      "sha256": "86a9f3cbbd9f883f27209d4220f3fa9a8638ec1e62ad12d0a7b9772b57ce64d6",
+      "bytes": 66024,
+      "catalogueItem": "https://api.imagery.hotosm.org/stac/collections/openaerialmap/items/50cf916a-52ae-41b8-a8c3-b6545c9aed39",
+      "provider": "unknown photographer; OAM uploader ecaliguid31",
+      "catalogueDate": "2026-02-03",
+      "nativeCataloguePixelMetres": 0.09697763097140524,
+      "sourceFileBytes": 5437299,
+      "visitPoint": {
+        "lng": 118.89308593766926,
+        "lat": 10.196067693875523,
+        "zoom": 18
+      },
+      "dateNote": "Catalogue date 3 Feb 2026; no embedded TIFF flight timestamp, acquisition date not independently verified."
+    },
+    {
+      "name": "barotuan",
+      "url": "https://oin-hotosm-prod.s3.amazonaws.com/5f0475be0570c50007a7fb5e/0/5f0475be0570c50007a7fb5f.tif",
+      "sourceGeoTransform": [
+        13296651.028490512,
+        0.05,
+        0.0,
+        1266561.55868537,
+        0.0,
+        -0.05
+      ],
+      "sourceShape": [
+        37645,
+        24078
+      ],
+      "sourceMetadata": {
+        "acquisitionEndDate": "2020-07-04T08:58:15+00:00",
+        "acquisitionStartDate": "2020-07-04T08:28:15+00:00",
+        "isCalibrated": "False",
+        "AREA_OR_POINT": "Area"
+      },
+      "bounds": [
+        119.44584846496582,
+        11.293061669884292,
+        119.46275835187409,
+        11.303667780023032
+      ],
+      "width": 2353,
+      "height": 1505,
+      "previewMercatorPixelMetres": 0.8,
+      "validPixels": 1193682,
+      "alphaSha256": "82ad3f4fb0b945aaedcf174cd8ddb3519933c67e19848dbe197e52a41c18caf9",
+      "sha256": "b513a2b69b0382acc8a321fbcbfb7cc6b7c2c4053d8af5ac85d166276a8bb653",
+      "bytes": 262226,
+      "catalogueItem": "https://api.imagery.hotosm.org/stac/collections/openaerialmap/items/5f0476d80570c50007a7fb60",
+      "provider": "Engr. Kurt Acosta",
+      "catalogueDate": "2020-07-05",
+      "nativeCataloguePixelMetres": 0.05,
+      "sourceFileBytes": 53660056,
+      "visitPoint": {
+        "lng": 119.4517665660576,
+        "lat": 11.300457799380204,
+        "zoom": 17
+      },
+      "dateNote": "Catalogue date 5 Jul 2020; embedded TIFF date 4 Jul 2020 differs. Flight survey metadata not independently verified."
+    },
+    {
+      "name": "skatepark",
+      "url": "https://oin-hotosm-prod.s3.us-east-1.amazonaws.com/u-3b1d9939eced4189/4ade4b32-02f5-49a1-a22b-e470a95d1721/cog-skatepark.tif",
+      "sourceGeoTransform": [
+        118.73377815159799,
+        5.365198262856958e-07,
+        0.0,
+        9.783881278904,
+        0.0,
+        -5.32178819668973e-07
+      ],
+      "sourceShape": [
+        7000,
+        4375
+      ],
+      "sourceMetadata": {
+        "AREA_OR_POINT": "Area"
+      },
+      "bounds": [
+        118.73377815159799,
+        9.781554833874804,
+        118.73753490611615,
+        9.783881278904
+      ],
+      "width": 697,
+      "height": 438,
+      "previewMercatorPixelMetres": 0.6,
+      "validPixels": 185141,
+      "alphaSha256": "ae121485f96ef2385d7f9ba36155b0ded16ca74ea990da0385e0c2c3e224d3ad",
+      "sha256": "0f516ccc0ac62ca92c441be28ccb31d153d45fab331999bbae8c7f0ac7f2fe4c",
+      "bytes": 63370,
+      "catalogueItem": "https://api.imagery.hotosm.org/stac/collections/openaerialmap/items/4ade4b32-02f5-49a1-a22b-e470a95d1721",
+      "provider": "unknown photographer; OAM uploader ecaliguid31",
+      "catalogueDate": "2026-11-18",
+      "nativeCataloguePixelMetres": 0.059049535435254916,
+      "sourceFileBytes": 11727477,
+      "visitPoint": {
+        "lng": 118.73555951080638,
+        "lat": 9.782816321499924,
+        "zoom": 18
+      },
+      "dateNote": "Catalogue date 18 Nov 2026; no embedded TIFF flight timestamp, acquisition date not independently verified."
+    },
+    {
+      "name": "san-miguel",
+      "url": "https://oin-hotosm-prod.s3.us-east-1.amazonaws.com/66cd628281440f0001d5df51/0/66cd628281440f0001d5df53.tif",
+      "sourceGeoTransform": [
+        812956.3454894691,
+        0.019998713219200638,
+        0.0,
+        1271987.9416358569,
+        0.0,
+        -0.01999893674923694
+      ],
+      "sourceShape": [
+        7598,
+        8615
+      ],
+      "sourceMetadata": {
+        "AREA_OR_POINT": "Area"
+      },
+      "bounds": [
+        119.86849163495108,
+        11.490839486880093,
+        119.86989839668603,
+        11.49240819486688
+      ],
+      "width": 522,
+      "height": 594,
+      "previewMercatorPixelMetres": 0.3,
+      "validPixels": 253009,
+      "alphaSha256": "9dbd5dee3463567b8aef07fbf9882923fc1e3d685be6d536b5058d7b6d1eff7a",
+      "sha256": "01ce2a8c72cd9251e5d83eb129ea05dc10ffa9b4a2bf8b82f193b05c50a14cc3",
+      "bytes": 83884,
+      "catalogueItem": "https://api.imagery.hotosm.org/stac/collections/openaerialmap/items/66cd646481440f0001d5df54",
+      "provider": "DAX MADLANGSAKAY",
+      "catalogueDate": "2024-08-26/2024-08-27",
+      "nativeCataloguePixelMetres": 0.01999893674923694,
+      "sourceFileBytes": 12858521,
+      "visitPoint": {
+        "lng": 119.86930146617972,
+        "lat": 11.491614598735918,
+        "zoom": 19
+      },
+      "dateNote": "Catalogue acquisition interval 26\u201327 Aug 2024 UTC; no embedded TIFF flight timestamp, acquisition date not independently verified."
     }
   ]
 }
