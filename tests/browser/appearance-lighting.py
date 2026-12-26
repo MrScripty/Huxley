@@ -1,4 +1,4 @@
-"""Controlled WebGL scene: synthetic geometry and DEM exercise material rendering,
+"""Controlled WebGL scene: synthetic geometry and DEM exercise native water color,
 not real Palawan texture, depth or measured daylight. No external network needed.
 """
 import json,math,os,struct,zlib
@@ -42,7 +42,7 @@ def png_colors(data):
             q=[0,a,b,(a+b)//2,a if da<=db and da<=dc else b if db<=dc else c][mode]
             row[x]=(n+q)&255
         if h//3<y<2*h//3 and y%3==0:
-            pixels.extend(tuple(row[x*bpp:x*bpp+3]) for x in range(w//4,3*w//4,3))
+            pixels.extend(tuple(row[x*bpp:x*bpp+3]) for x in range(w//8,3*w//8,3))
         prior=row
     return pixels
 with sync_playwright() as p:
@@ -73,7 +73,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(1000)
     def set_time(page,clip,value,name):
         page.locator('#sun-date').fill(value);page.locator('#sun-date').dispatch_event('change');page.wait_for_timeout(1600)
-        expect(page.locator('#sun-note')).to_contain_text('Surface detail is decorative')
+        expect(page.locator('#sun-note')).to_contain_text('There is no simulated water-surface detail')
         print(name,'input',page.locator('#sun-date').input_value(),'solar',page.locator('#sun-elev').inner_text(),'azimuth',page.locator('#sun-az').inner_text(),flush=True)
         pixels=page.screenshot(clip=clip,scale='css',timeout=40000)
         assert struct.unpack('>II',pixels[16:24])==(clip['width'],clip['height'])
@@ -82,19 +82,21 @@ with sync_playwright() as p:
     morning=set_time(page,clip,'2026-12-25T08:30','day')
     night=set_time(page,clip,'2026-12-25T01:00','night')
     day,night_colors=png_colors(morning),png_colors(night)
-    # Both actual framebuffer captures render source-masked water and varying
-    # solar material. Tolerance does not require exact driver-dependent pixels.
+    # Clean left interior excludes marker, UI and attribution. Verify native
+    # mapped color changes, not nonexistent textured water.
     day_water=[rgb for rgb in day if rgb[2]-rgb[0]>30 and rgb[1]>60]
-    assert len(day_water)>len(day)*.12,(len(day_water),len(day))
-    assert len(set(day_water))>12,len(set(day_water))
+    assert len(day_water)>len(day)*.95,(len(day_water),len(day))
+    day_median=sorted(day)[len(day)//2];night_median=sorted(night_colors)[len(night_colors)//2]
+    assert all(abs(x-y)<=5 for x,y in zip(day_median,(30,109,136))),day_median
+    assert all(abs(x-y)<=5 for x,y in zip(night_median,(21,45,61))),night_median
     changed=sum(any(abs(a-b)>15 for a,b in zip(x,y)) for x,y in zip(day,night_colors))/len(day)
     print('day median',sorted(day)[len(day)//2],'night median',sorted(night_colors)[len(night_colors)//2], 'changed fraction:',changed,flush=True)
-    assert changed>.15,changed
-    print('Controlled actual framebuffer water pixels:',len(day_water),'unique water colors:',len(set(day_water)),'changed fraction:',changed)
+    assert changed>.95,changed
+    print('Controlled actual framebuffer water pixels:',len(day_water),'unique interior colors (native flat color, not texture):',len(set(day_water)),'changed fraction:',changed)
     # On the same synthetic all-water polygon, now enable the genuine,
     # bundled historical source photo. With no water features, the same
-    # source image/camera/time remains the control. A sizable but bounded
-    # RGB change plus retained photo color variation checks compositing;
+    # source image/camera/time remains the control. Comparable actual image
+    # color variation and low pixel error prove photo preservation;
     # it is not real shore/water classification or live-source evidence.
     page.locator('#sentinel-regional').check();page.locator('#sentinel-detail').check();page.wait_for_timeout(2000)
     photo_water=png_colors(set_time(page,clip,'2026-12-25T08:30','photo-water'));page.close()
@@ -106,12 +108,14 @@ with sync_playwright() as p:
     delta=[sum(abs(a-b) for a,b in zip(x,y))/3 for x,y in zip(photo_water,photo_only)]
     fraction=sum(x>3 for x in delta)/len(delta)
     mean=sum(delta)/len(delta)
-    receipt={'isolated_water_samples':len(day_water),'isolated_water_colors':len(set(day_water)),'day_night_changed_fraction':changed,'photo_control_colors':len(set(photo_only)),'photo_water_colors':len(set(photo_water)),'photo_decoration_changed_fraction':fraction,'photo_decoration_mean_absolute_rgb_delta':mean,'fixture':'same synthetic water tile vs empty source, genuine bundled historical image in both photo cases, no real location alignment'}
+    receipt={'isolated_water_samples':len(day_water),'isolated_water_colors':len(set(day_water)),'day_native_water_median':day_median,'night_native_water_median':night_median,'day_night_changed_fraction':changed,'photo_control_colors':len(set(photo_only)),'photo_water_colors':len(set(photo_water)),'photo_native_water_changed_fraction':fraction,'photo_native_water_mean_absolute_rgb_delta':mean,'fixture':'same synthetic water tile vs empty source, genuine bundled historical image in both photo cases, no real location alignment'}
     Path('browser-appearance-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
     print(receipt,flush=True)
-    # Strong texture proof: photo remains varied, and source-water
-    # decoration makes a visible material change without replacing it.
-    assert min(len(set(photo_only)),len(set(photo_water)))>100,(len(set(photo_only)),len(set(photo_water)))
-    assert fraction>.20 and 3<mean<55,(fraction,mean)
+    # Authentic source photo stays readable underneath no invented material;
+    # native water is behind it, so the paired render must stay close. The
+    # separate isolated-water test above enforces the actual color behavior.
+    assert min(len(set(photo_only)),len(set(photo_water)))>1000,(len(set(photo_only)),len(set(photo_water)))
+    assert len(set(photo_water))>=.8*len(set(photo_only)),receipt
+    assert mean<5 and fraction<.10,(fraction,mean)
     assert not errors,errors
     browser.close()
