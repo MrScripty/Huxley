@@ -43,20 +43,24 @@ export function groundStep(from:GroundPoint,to:GroundPoint,obstacles:readonly Gr
  return {status:'clear',reason:'No loaded mapped footprint crosses the walking segment. This does not establish access or safe terrain.'};
 }
 const obstacleCache=new WeakMap<GLMap,{data:GroundObstacle[];until:number}>();
-export function mapGroundStep(map:GLMap,from:GroundPoint,to:GroundPoint):GroundResult{
+export function loadedGroundObstacles(map:GLMap):GroundObstacle[]|null{
  const style=map.getStyle(),buildings=style.layers?.find(l=>'source-layer' in l&&l['source-layer']==='building'&&'source' in l);
  const water=style.layers?.find(l=>'source-layer' in l&&l['source-layer']==='water'&&'source' in l);
- if(!buildings||!water||!('source' in buildings)||!('source' in water))return groundStep(from,to,[],false);
+ if(!buildings||!water||!('source' in buildings)||!('source' in water))return null;
  // Loaded tiles rather than filtered by presentation layer visibility.
- if(!map.isSourceLoaded(buildings.source)||!map.isSourceLoaded(water.source))return groundStep(from,to,[],false);
+ if(!map.isSourceLoaded(buildings.source)||!map.isSourceLoaded(water.source))return null;
  const previous=obstacleCache.get(map);
- if(previous&&previous.until>Date.now())return groundStep(from,to,previous.data,true);
+ if(previous&&previous.until>Date.now())return previous.data;
  const data:GroundObstacle[]=[];
  try {
   for(const [source,sourceLayer,kind] of [[buildings.source,'building','building'],[water.source,'water','water']] as const){
    for(const f of map.querySourceFeatures(source,{sourceLayer}))if(f.geometry.type==='Polygon'||f.geometry.type==='MultiPolygon')data.push({geometry:f.geometry,kind});
   }
- }catch{return groundStep(from,to,[],false);}
+ }catch{return null;}
  obstacleCache.set(map,{data,until:Date.now()+100});
- return groundStep(from,to,data,true);
+ return data;
+}
+
+export function mapGroundStep(map:GLMap,from:GroundPoint,to:GroundPoint):GroundResult{
+ const obstacles=loadedGroundObstacles(map);return groundStep(from,to,obstacles??[],obstacles!==null);
 }
