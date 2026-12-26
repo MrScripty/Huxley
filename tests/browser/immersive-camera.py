@@ -41,7 +41,7 @@ def fixture_tile(url):
       layer('water'))
 fixture_style={'version':8,'sources':{'openmaptiles':{'type':'vector','tiles':['https://huxley-fixture.local/{z}/{x}/{y}.pbf'],'maxzoom':16}},'layers':[
     {'id':'background','type':'background','paint':{'background-color':'#495b53'}},
-    {'id':'fixture-road','type':'line','source':'openmaptiles','source-layer':'transportation','paint':{'line-color':'#e4d9aa','line-width':6}},
+    {'id':'road_minor','type':'line','source':'openmaptiles','source-layer':'transportation','paint':{'line-color':'#e4d9aa','line-width':6}},
     {'id':'fixture-water','type':'fill','source':'openmaptiles','source-layer':'water','paint':{'fill-color':'#477cb2'}},
     {'id':'fixture-building','type':'fill','source':'openmaptiles','source-layer':'building','paint':{'fill-color':'#ab8f62'}}]}
 def number(hud,name):return float(hud.get_attribute(name))
@@ -80,10 +80,13 @@ with sync_playwright() as p:
     expect(page.locator('#map-status')).to_contain_text('Map connected',timeout=90000)
     page.locator('.places').get_by_role('button',name='Puerto Princesa',exact=True).click()
     expect(page.locator('#elevation')).to_have_text(re.compile(r'^≈ -?\d+ m$'),timeout=45000)
+    note=page.locator('#travel-camera-note')
     original_probe=(page.locator('#lat').inner_text(),page.locator('#lng').inner_text())
     result['probe']=original_probe;checkpoint('probe selected')
     page.get_by_role('button',name='Walk',exact=True).click()
     hud=page.locator('#travel-readout');walk=snapshot(hud)
+    expect(note).to_have_attribute('data-road-material-layers',re.compile(r'^[1-9]\d*$'))
+    expect(note).to_contain_text('pavement, width, lane count and accessibility are not measured')
     assert .5<walk['camera-agl']<4,walk
     assert abs(walk['camera-lat']-walk['subject-lat'])<.00003 and abs(walk['camera-lng']-walk['subject-lng'])<.00003,walk
     assert abs(walk['actual-pitch']-walk['target-pitch'])<1,walk
@@ -111,6 +114,8 @@ with sync_playwright() as p:
     first_again=snapshot(hud);assert .5<first_again['camera-agl']<4,first_again
     result['poses']['first_again']=first_again;checkpoint('first restored numeric checks passed')
     page.get_by_role('button',name='Fly',exact=True).click()
+    expect(note).to_have_attribute('data-road-material-layers','0')
+    expect(note).not_to_contain_text('Illustrative street materials')
     expect(hud).to_contain_text('fly',timeout=60000)
     fly=snapshot(hud);assert 180<fly['camera-agl']<350,fly
     assert abs(fly['subject-lat']-first_again['subject-lat'])<.00001 and abs(fly['subject-lng']-first_again['subject-lng'])<.00001,(first_again,fly)
