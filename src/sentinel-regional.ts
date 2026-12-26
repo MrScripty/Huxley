@@ -47,6 +47,7 @@ export function installRegionalSentinel(map:GLMap,writeStatus:(text:string)=>voi
    map.addLayer({id,type:'raster',source:id,paint:{
     'raster-opacity':['interpolate',['linear'],['zoom'],5,.92,12,.88,16,.74,22,.66],
     'raster-brightness-max':sceneTextureBrightness(map),
+    'raster-brightness-max-transition':{duration:0,delay:0},
     'raster-fade-duration':100
    }},before);
    repairOverlays(map);
