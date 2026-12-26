@@ -1,4 +1,4 @@
-"""Rebuild two pinned local display previews using range-accessible public OAM COGs.
+"""Rebuild six pinned local display previews using range-accessible public OAM COGs.
 RGB imagery only, not elevations. Alpha preserves the source's warped data mask.
 Run using GDAL, NumPy and Pillow; review the generated receipt and asset hashes.
 """
@@ -8,7 +8,7 @@ from osgeo import gdal,osr
 from PIL import Image
 root=pathlib.Path(sys.argv[1]);root.mkdir(parents=True,exist_ok=True);gdal.UseExceptions()
 gdal.SetConfigOption('GDAL_DISABLE_READDIR_ON_OPEN','EMPTY_DIR');gdal.SetConfigOption('GDAL_HTTP_TIMEOUT','30')
-sources=[('ppc','https://oin-hotosm-prod.s3.us-east-1.amazonaws.com/u-c4f5eb9bce41350d/2cb40d6b-cc76-411e-9496-9cabf1402bea/cog-Task-of-2026-11-16T111211197Z-orthophoto.tif',.6),('corong-corong','https://oin-hotosm-prod.s3.amazonaws.com/5efbe1798fec2a0005992d1f/0/5efbe1798fec2a0005992d20.tif',.8)]
+sources=[('ppc', 'https://oin-hotosm-prod.s3.us-east-1.amazonaws.com/u-c4f5eb9bce41350d/2cb40d6b-cc76-411e-9496-9cabf1402bea/cog-Task-of-2026-11-16T111211197Z-orthophoto.tif', 0.6), ('corong-corong', 'https://oin-hotosm-prod.s3.amazonaws.com/5efbe1798fec2a0005992d1f/0/5efbe1798fec2a0005992d20.tif', 0.8), ('sabang', 'https://oin-hotosm-prod.s3.us-east-1.amazonaws.com/u-3b1d9939eced4189/50cf916a-52ae-41b8-a8c3-b6545c9aed39/cog-sabang-wharf.tif', 0.6), ('barotuan', 'https://oin-hotosm-prod.s3.amazonaws.com/5f0475be0570c50007a7fb5e/0/5f0475be0570c50007a7fb5f.tif', 0.8), ('skatepark', 'https://oin-hotosm-prod.s3.us-east-1.amazonaws.com/u-3b1d9939eced4189/4ade4b32-02f5-49a1-a22b-e470a95d1721/cog-skatepark.tif', 0.6), ('san-miguel', 'https://oin-hotosm-prod.s3.us-east-1.amazonaws.com/66cd628281440f0001d5df51/0/66cd628281440f0001d5df53.tif', 0.3)]
 for name,url,res in sources:
  d=gdal.Open('/vsicurl/'+url); print(name,'source',d.RasterXSize,d.RasterYSize,d.RasterCount,'geometry',d.GetGeoTransform(),'meta',d.GetMetadata(),'mask',d.GetRasterBand(1).GetMaskFlags(),flush=True)
  assert d.RasterCount==3 and all(d.GetRasterBand(b).DataType==gdal.GDT_Byte for b in (1,2,3))
