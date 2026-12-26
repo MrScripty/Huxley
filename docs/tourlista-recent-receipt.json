@@ -1,0 +1,94 @@
+{
+  "sourceMethod": "Limited public numeric facts transcribed from independently inspected dated reporting. Original TourLISTA table not obtained; not direct database access. Official PIA corroborates rounded 2025 total.",
+  "scope": "Combined Palawan tourism reporting area, including Puerto Princesa City. Overnight guest arrival records from DOT-accredited accommodation reporting; excludes same-day visitors and is not a unique-person count.",
+  "sources": {
+    "annual": {
+      "title": "Palawan News, Apr 8 2026, citing Provincial Tourism Promotions and Development Office (PTPDO)",
+      "url": "https://palawan-news.com/palawan-welcomes-over-2-1-million-tourists-in-2025/",
+      "published": "2026-04-08"
+    },
+    "midyear": {
+      "title": "Palawan News, Jul 21 2026, citing provincial tourism office TourLISTA data",
+      "url": "https://palawan-news.com/palawan-logs-1-08-million-tourist-arrivals-in-first-half-of-2026/",
+      "published": "2026-07-21"
+    },
+    "scope": {
+      "title": "Palawan News, Oct 22 2026, quoting provincial planning and development office (PPDO)",
+      "url": "https://palawan-news.com/palawan-accommodation-food-services-grow-13-amid-tourism-concerns/",
+      "published": "2026-10-22",
+      "note": "Explicitly includes Puerto Princesa and independently attributes 2025 destination figures to PPDO; rounded annual totals corroboration."
+    },
+    "official": {
+      "title": "Philippine Information Agency, Oct 19 2026, citing provincial tourism data",
+      "url": "https://pia.gov.ph/news/luzon/mimaropa/palawan-travel-trade-expo-to-turn-tourism-growth-into-local-business-opportunities/",
+      "published": "2026-10-19",
+      "note": "2.13 million arrivals in 2025; rounded corroboration only, not detailed table."
+    },
+    "system": {
+      "title": "PSA MIMAROPA Regional Statistics Committee Resolution 2023-11, Aug 11 2023",
+      "url": "https://rssomimaropa.psa.gov.ph/system/files/attachment-dir/RSC%20Resolution%20No.%202023-11.pdf",
+      "published": "2023-08-11",
+      "note": "Confirms provincial use of TourLISTA."
+    },
+    "access": {
+      "title": "DOST-MIMAROPA TourLISTA public landing",
+      "url": "https://www.tourlista.dostmimaropa.ph/",
+      "note": "Describes reporting and an access-request form; no original table retrieved."
+    }
+  },
+  "reviewed": "2026-12-26",
+  "annualTotals": [
+    {
+      "year": 2024,
+      "total": 1973306,
+      "domestic": null,
+      "foreign": null
+    },
+    {
+      "year": 2025,
+      "total": 2126434,
+      "domestic": 1098833,
+      "foreign": 1027601
+    }
+  ],
+  "partial": {
+    "year": 2026,
+    "period": "January–June",
+    "total": 1084648,
+    "domestic": 497197,
+    "foreign": 587451
+  },
+  "selectedDestinations": [
+    {
+      "place": "Puerto Princesa City",
+      "annual2025": 821504,
+      "janJun2026": 403306
+    },
+    {
+      "place": "El Nido",
+      "annual2025": 642385,
+      "janJun2026": 345801
+    },
+    {
+      "place": "Coron",
+      "annual2025": 336304,
+      "janJun2026": 149962
+    },
+    {
+      "place": "San Vicente",
+      "annual2025": 97096,
+      "janJun2026": 64292
+    },
+    {
+      "place": "Linapacan",
+      "annual2025": 51926,
+      "janJun2026": 25386
+    },
+    {
+      "place": "Narra",
+      "annual2025": 30177,
+      "janJun2026": 14341
+    }
+  ],
+  "limitations": "Selected named destinations only; no rest-of-area estimates. Partial 2026 period shown separately, not annualized or used for annual growth. Older PSA/DOT series has unclear city scope; do not join them. Economic accounting and tourist records have different scopes; no inferred spending, GDP or unique visitors."
+}
