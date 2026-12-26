@@ -1,0 +1,64 @@
+name: Actual-source facade lighting comparison
+on:
+  pull_request:
+    paths:
+      - 'src/solar-light.ts'
+      - 'src/atmosphere.ts'
+      - 'tests/browser/facade-light.py'
+      - '.github/workflows/facade-light.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  paired-facade:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/checkout@v4
+        with:
+          path: baseline
+          ref: c4f733ee8ee6d80029d334e9f65e1990bc998da2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          (cd baseline && npm ci && npm run build)
+          (cd candidate && npm ci && npm run build)
+      - run: pip install playwright==1.56.0 && python -m playwright install --with-deps chromium
+      - run: |
+          mkdir -p /tmp/huxley-immersion-source
+          for x in 13595 13596; do
+            curl --fail --silent --show-error --max-time 25 'https://tiles.openfreemap.org/planet/20261220_080001_pt/14/'"$x"'/7746.pbf' -o /tmp/huxley-immersion-source/"$x"'-7746.pbf'
+          done
+          for tile in 12/3398/1936 14/13595/7746 15/27190/15492 15/27190/15493 15/27191/15492 15/27191/15493; do
+            name=${tile//\//-}
+            curl --fail --silent --show-error --max-time 25 "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/$tile.png" -o "/tmp/huxley-immersion-source/$name.png"
+          done
+          python -m http.server 4173 --bind 127.0.0.1 --directory baseline/dist >/tmp/huxley-facade-baseline.log 2>&1 &
+          base_pid=$!
+          python -m http.server 4174 --bind 127.0.0.1 --directory candidate/dist >/tmp/huxley-facade-candidate.log 2>&1 &
+          candidate_pid=$!
+          trap 'kill "$base_pid" "$candidate_pid" 2>/dev/null || true; wait "$base_pid" "$candidate_pid" 2>/dev/null || true' EXIT
+          for port in 4173 4174; do
+            for attempt in $(seq 1 20); do
+              if curl -fsS http://127.0.0.1:$port/ >/dev/null; then break; fi
+              sleep 1
+            done
+            curl -fsS http://127.0.0.1:$port/ >/dev/null
+          done
+          cd candidate
+          HUXLEY_FACADE_VARIANT=baseline HUXLEY_BROWSER_URL=http://127.0.0.1:4173/ timeout --kill-after=10s 240s python tests/browser/facade-light.py
+          HUXLEY_FACADE_VARIANT=candidate HUXLEY_BROWSER_URL=http://127.0.0.1:4174/ timeout --kill-after=10s 240s python tests/browser/facade-light.py
+          HUXLEY_FACADE_VARIANT=compare python tests/browser/facade-light.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: same-pose-facade-light
+          path: candidate/facade-evidence/
