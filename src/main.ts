@@ -14,6 +14,7 @@ import {mountHazardsPanel} from './hazards/panel';
 import {attachLivePanel} from './live-panel';
 import {mountSocioeconomic} from './socioeconomic-panel';
 import {installVegetation,treeNotice,buildingHeight} from './world';
+import {canopyGuideNotice,canopyGuideCenter} from './canopy-height-guide';
 import {attachMaritimeStatistics} from './maritime-statistics';
 import {attachUtilityStatistics} from './utility-statistics';
 import {attachZonalSamples} from './zonal-samples';
@@ -75,6 +76,7 @@ function el<T extends HTMLElement=HTMLElement>(id:string):T{return document.getE
 function write(id:string,value:string){el(id).textContent=value;}
 const recovery=installMapRecovery(el('map-status'),document.querySelector('main')!);
 write('tree-note',treeNotice);
+const canopyGuideControl=document.createElement('div');canopyGuideControl.innerHTML='<label class="toggle"><input id="canopy-guide" type="checkbox" checked/>Modeled canopy heights · local El Nido pilot</label><button id="canopy-guide-place" type="button">Visit height pilot</button><p class="muted" id="canopy-guide-status" role="status"></p><p class="muted" id="canopy-guide-note"></p><a href="https://registry.opendata.aws/dataforgood-fb-forestsv2/" target="_blank" rel="noopener noreferrer">© Meta and WRI, 2026; source imagery © 2016 Vantor</a>';el('tree-note').closest('label')!.after(canopyGuideControl);write('canopy-guide-note',canopyGuideNotice);write('canopy-guide-status','No rendered trees with local modeled-height support.');
 const livePanel=attachLivePanel(el('live-feeds'),()=>point);
 attachObservedWeather(el('live-feeds'));
 write('sentinel-credit',sentinelDetailInfo.attribution);
@@ -211,7 +213,7 @@ map.on('load',()=>{
  }catch(err){if(request===geologyRequest&&!request.signal.aborted)write('geology-status','Regional geology unavailable: '+String(err));}
  };
  geologyBox.addEventListener('change',updateGeology);if(geologyBox.checked)void updateGeology();
- const refresh=installVegetation(map,()=>el<HTMLInputElement>('canopy').checked&&el<HTMLInputElement>('landcover').checked,(count,vertices,osm,historical,state)=>{const note=el('tree-note');note.dataset.treeCount=String(count);note.dataset.treeVertices=String(vertices);note.dataset.osmCandidates=String(osm??0);note.dataset.historicalCandidates=String(historical??0);note.dataset.treeState=state??'unknown';});el('canopy').addEventListener('change',refresh);el('landcover').addEventListener('change',refresh);
+ const refresh=installVegetation(map,()=>el<HTMLInputElement>('canopy').checked&&el<HTMLInputElement>('landcover').checked,(count,vertices,osm,historical,state,modeled,maxModeledHeight)=>{const note=el('tree-note');note.dataset.treeCount=String(count);note.dataset.treeVertices=String(vertices);note.dataset.osmCandidates=String(osm??0);note.dataset.historicalCandidates=String(historical??0);note.dataset.treeState=state??'unknown';const guide=el('canopy-guide-status');guide.dataset.modeledTrees=String(modeled??0);guide.dataset.maxModeledHeight=String(maxModeledHeight??0);guide.textContent=!el<HTMLInputElement>('canopy-guide').checked?'Modeled scale disabled; illustrative dimensions.':modeled?`${modeled} rendered illustrative trees use the local historical canopy-height guide; maximum scale ${maxModeledHeight} m.`:'No rendered trees with local modeled-height support; illustrative dimensions where forest support exists.';},()=>el<HTMLInputElement>('canopy-guide').checked);el('canopy').addEventListener('change',refresh);el('landcover').addEventListener('change',refresh);el('canopy-guide').addEventListener('change',refresh);el('canopy-guide-place').addEventListener('click',()=>{if(!navigation||!recovery.state().usable)return;modeSet('overview');navigation.pauseAtMap();jumpToDestination(map,canopyGuideCenter.lng,canopyGuideCenter.lat,17);selectPoint(canopyGuideCenter);});
  navigation=new Navigation(map,status=>write('travel-status',status),p=>highRes.sample(p),reportTravel);write('travel-status','Ready to explore.');fitMainlandOverview(map);selectPoint(initial);recovery.emit('ready');requestAnimationFrame(frame);
  });
  map.on('dragstart',()=>{if(mode!=='overview')modeSet('overview');navigation?.pauseAtMap();});map.on('click',e=>{selectPoint(e.lngLat,e);if(el<HTMLInputElement>('administrative').checked&&map.getLayer('huxley-administrative-fill')&&!map.queryRenderedFeatures(e.point,{layers:['huxley-administrative-fill']}).length){connectAdministrativeSelection(el('economy'),null);write('administrative-status','No matching source polygon at this point. Choose another area.');}});map.on('idle',updateProbe);

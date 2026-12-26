@@ -1,0 +1,54 @@
+name: Historical canopy height guide
+on:
+  pull_request:
+    paths:
+      - 'src/world.ts'
+      - 'src/main.ts'
+      - 'src/tree-mesh.ts'
+      - 'src/canopy-height-guide.ts'
+      - 'src/el-nido-canopy-guide-data.ts'
+      - 'tests/browser/canopy-guide.py'
+      - '.github/workflows/canopy-height-guide.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'src/world.ts'
+      - 'src/main.ts'
+      - 'src/tree-mesh.ts'
+      - 'src/canopy-height-guide.ts'
+      - 'src/el-nido-canopy-guide-data.ts'
+      - 'tests/browser/canopy-guide.py'
+      - '.github/workflows/canopy-height-guide.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  controlled-height-difference:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci && npm run build
+      - run: pip install playwright==1.56.0 && python -m playwright install --with-deps chromium
+      - name: Verify actual source guide visual comparison on controlled map and DEM
+        run: |
+          python -m http.server 4173 --bind 127.0.0.1 --directory dist >/tmp/huxley-preview.log 2>&1 &
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          python tests/browser/canopy-guide.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: canopy-height-guide-controlled
+          path: |
+            canopy-guide-source.png
+            canopy-guide-fallback.png
+            canopy-guide-evidence.json

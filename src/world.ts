@@ -4,6 +4,7 @@ import maplibregl from 'maplibre-gl';
 import {VegetationMeshLayer} from './tree-renderer.ts';
 import type {TreeInstance} from './tree-mesh.ts';
 import {createHistoricalForest,forestSourceNotice,type HistoricalForestSampler} from './vegetation-mask.ts';
+import {modeledCanopyHeight,type CanopyHeightGuide} from './canopy-height-guide.ts';
 
 export const VEGETATION_ID = 'huxley-vegetation';
 const RADIUS=6378137, DEG=Math.PI/180, GRID=9, LIMIT=1000;
@@ -13,7 +14,7 @@ export type CanopyStats={polygonTests:number;gridCandidates:number};
 type IndexedPolygon={rings:Position[][];kind:string;minX:number;maxX:number;minY:number;maxY:number};
 export type WorldArea={geometry:Geometry; properties?:Record<string,unknown>|null};
 type Bounds={west:number;south:number;east:number;north:number};
-type TreeProperties={representation:'procedural canopy';height:number;base:number;class:string;support:'osm'|'worldcover-2021';};
+type TreeProperties={representation:'procedural canopy';height:number;base:number;class:string;support:'osm'|'worldcover-2021';heightSource:'procedural'|'historical-canopy-model';};
 export type TreeCollection=FeatureCollection<Polygon,TreeProperties>;
 export const treeNotice='Illustrative 3D trunks and irregular broadleaf/mangrove crowns based on mapped OSM woodland/mangrove polygons or historical ESA WorldCover 2021 dominant forest cells. Zoom in (14+) to see them; tree positions, dimensions and species are not observed. '+forestSourceNotice;
 
@@ -57,7 +58,7 @@ export function buildingHeight(props?:Record<string,unknown>|null):{height:numbe
  if(typeof n!=='number'||!Number.isFinite(n)||n<=0)return {height:null,source:'No usable mapped rendering height'};
  return {height:n,source:'OpenMapTiles rendering height; may be derived from levels or provider default, not independently measured'};
 }
-export function buildCanopy(bounds:Bounds,cover:readonly WorldArea[],obstructions:readonly WorldArea[],zoom:number,stats?:CanopyStats,historical?:HistoricalForestSampler):TreeCollection{
+export function buildCanopy(bounds:Bounds,cover:readonly WorldArea[],obstructions:readonly WorldArea[],zoom:number,stats?:CanopyStats,historical?:HistoricalForestSampler,heightGuide?:CanopyHeightGuide):TreeCollection{
  const features:TreeCollection['features']=[];
  const output:TreeCollection={type:'FeatureCollection',features};
  if(zoom<14||!Number.isFinite(zoom)||![bounds.west,bounds.east,bounds.south,bounds.north].every(Number.isFinite)||bounds.west>=bounds.east||bounds.south>=bounds.north||bounds.south<=-85||bounds.north>=85)return output;
@@ -78,11 +79,12 @@ export function buildCanopy(bounds:Bounds,cover:readonly WorldArea[],obstruction
   if(p[0]<bounds.west||p[0]>bounds.east||p[1]<bounds.south||p[1]>bounds.north)continue;
   const mapped=containing(woods,p,stats);
   const kind=mapped?.kind??historical?.(p);if(!kind||containing(blocked,p,stats))continue;
-  const radius=2+2*h, height=kind==='mangrove'?3+4*h:6+7*h;
+  const radius=2+2*h, estimate=heightGuide?.(p), supportedHeight=typeof estimate==='number'&&Number.isFinite(estimate)&&estimate>=3&&estimate<=50;
+  const height=supportedHeight?estimate:kind==='mangrove'?3+4*h:6+7*h;
   const ring:Position[]=[];
   for(let i=0;i<8;i++){const theta=i*Math.PI/4;ring.push(unproject([center[0]+radius*Math.cos(theta),center[1]+radius*Math.sin(theta)]));}
   ring.push(ring[0]);
-  features.push({type:'Feature',id: x+':'+y,geometry:{type:'Polygon',coordinates:[ring]},properties:{representation:'procedural canopy',height,base:height*.55,class:kind,support:mapped?'osm':'worldcover-2021'}});
+  features.push({type:'Feature',id: x+':'+y,geometry:{type:'Polygon',coordinates:[ring]},properties:{representation:'procedural canopy',height,base:height*.55,class:kind,support:mapped?'osm':'worldcover-2021',heightSource:supportedHeight?'historical-canopy-model':'procedural'}});
  }
  // Deterministic downsampling, rather than a one-sided rectangle cut off at camera limits.
  if(features.length>LIMIT)features.splice(0,features.length,...features.sort((a,b)=>rank(a.id)-rank(b.id)||String(a.id).localeCompare(String(b.id))).slice(0,LIMIT));
@@ -102,15 +104,15 @@ export function canopyInstances(data:TreeCollection,origin:{x:number;y:number;z:
   const coord=maplibregl.MercatorCoordinate.fromLngLat(center,e),scale=coord.meterInMercatorCoordinateUnits();
   const radius=Math.hypot(...project(center).map((v,i)=>v-project(ring[0])[i]))*Math.cos(center[1]*DEG);
   const [gx,gy]=String(f.id).split(':').map(Number);
-  trees.push({x:coord.x-origin.x,y:coord.y-origin.y,z:coord.z-origin.z,radius,height:f.properties.height,scale,seed:(Math.imul(gx,39119)^Math.imul(gy,58159))|0,shape:f.properties.class==='mangrove'?'mangrove':'broadleaf'});
+  trees.push({x:coord.x-origin.x,y:coord.y-origin.y,z:coord.z-origin.z,radius,height:f.properties.height,scale,seed:(Math.imul(gx,39119)^Math.imul(gy,58159))|0,modeledHeight:f.properties.heightSource==='historical-canopy-model',shape:f.properties.class==='mangrove'?'mangrove':'broadleaf'});
  }
  // Stable close-first priority, rather than clipping all near foliage when the vertex cap is reached.
  return trees.sort((a,b)=>Math.hypot(a.x,a.y)-Math.hypot(b.x,b.y));
 }
 /** Stream only existing visible OSM polygon data; no additional data endpoint. */
-export function installVegetation(map:GLMap,enabled:()=>boolean,status:(count:number,vertices:number,osm?:number,historical?:number,state?:string)=>void=()=>{}):()=>void {
- let osm=0,history=0,stage='awaiting-local-view';
- const layer=new VegetationMeshLayer(VEGETATION_ID,(count,vertices)=>status(count,vertices,count?osm:0,count?history:0,stage));status(0,0,0,0,stage);
+export function installVegetation(map:GLMap,enabled:()=>boolean,status:(count:number,vertices:number,osm?:number,historical?:number,state?:string,modeled?:number,maxModeledHeight?:number)=>void=()=>{},guideEnabled:()=>boolean=()=>true):()=>void {
+ let osm=0,history=0,guideValues:number[]=[],stage='awaiting-local-view';
+ const layer=new VegetationMeshLayer(VEGETATION_ID,(count,vertices)=>{const supported=guideValues.slice(0,count).filter(h=>h>0);status(count,vertices,count?osm:0,count?history:0,stage,supported.length,supported.length?Math.max(...supported):0);});status(0,0,0,0,stage);
  map.addLayer(layer,map.getStyle().layers?.find(l=>l.type==='symbol')?.id);
  let prior='',terrainRevision=0,contextLost=false,maskRevision=0;
  const historical=createHistoricalForest(()=>{maskRevision++;schedule();});
@@ -129,14 +131,14 @@ export function installVegetation(map:GLMap,enabled:()=>boolean,status:(count:nu
    const detail=zoom>=17&&!small;
    const local=localCanopyBounds({west:b.getWest(),south:b.getSouth(),east:b.getEast(),north:b.getNorth()},center,zoom);
    historical.refresh(local);
-   const data=buildCanopy(local,land,blocked,zoom,undefined,p=>historical.query(p));
+   const data=buildCanopy(local,land,blocked,zoom,undefined,p=>historical.query(p),guideEnabled()?modeledCanopyHeight:undefined);
    // Only rebuild for changed placement/LOD/terrain, not continuously for every camera frame.
    const coverage=historical.coverage();stage=data.features.length?'geometry-available':coverage.pending?'loading-historical-forest':coverage.failed?'historical-mask-unavailable':'no-supported-forest-in-view';
-   const key=terrainRevision+'|'+maskRevision+'|'+detail+'|'+small+'|'+data.features.map(f=>f.id+':'+f.properties.class+':'+f.properties.support).sort().join('|');
+   const key=terrainRevision+'|'+maskRevision+'|'+detail+'|'+small+'|'+data.features.map(f=>f.id+':'+f.properties.class+':'+f.properties.support+':'+f.properties.heightSource).sort().join('|');
    if(key===prior)return;prior=key;
    const c=maplibregl.MercatorCoordinate.fromLngLat(center,0);
    const trees=canopyInstances(data,c,p=>map.queryTerrainElevation(p),small?300:detail?590:900);
-   osm=data.features.filter(f=>f.properties.support==='osm').length;history=data.features.length-osm;
+   osm=data.features.filter(f=>f.properties.support==='osm').length;history=data.features.length-osm;guideValues=trees.map(t=>t.modeledHeight?t.height:0);
    layer.update(trees,[c.x,c.y,c.z],detail,small?95000:420000);
  }
  let timer:ReturnType<typeof setTimeout>|undefined;
