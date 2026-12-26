@@ -16,10 +16,12 @@ test('province and independent city have source-backed dimensions with independe
  assert.match(row('Education sector').first?.basis??'',/not local service availability/);
  assert.ok(report.rows.every(r=>r.first?.source.url&&r.second?.source.url));
 });
-test('municipalities receive only census and no aggregate GDP or social spillover',()=>{
+test('municipalities receive exact census geography and no aggregate GDP or social spillover',()=>{
  const report=compareAreas(socio,resources,'aborlan','kalayaan')!;
  assert.equal(report.rows[0].first?.value,39972);assert.equal(report.rows[0].second?.value,406);
- assert.ok(report.rows.slice(1).every(r=>r.first===null&&r.second===null));
+ assert.equal(report.rows.find(r=>r.label==='Land area (official 2019 denominator)')?.first?.value,642.85);
+ assert.equal(report.rows.find(r=>r.label==='Population density (2024 census)')?.second?.value,461);
+ assert.ok(report.rows.filter(r=>!['Population (2024 census)','Land area (official 2019 denominator)','Population density (2024 census)'].includes(r.label)).every(r=>r.first===null&&r.second===null));
  assert.equal(compareAreas(socio,resources,'aborlan','aborlan'),null);
  assert.equal(compareAreas(socio,resources,'unknown','aborlan'),null);
 });

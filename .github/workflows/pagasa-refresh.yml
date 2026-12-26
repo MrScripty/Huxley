@@ -1,0 +1,46 @@
+name: Refresh dated PAGASA station snapshot
+on:
+  workflow_dispatch:
+    inputs:
+      utc_date:
+        description: 'Optional UTC date (YYYY-MM-DD); use the previous date near UTC midnight'
+        type: string
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: pagasa-station-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate refusal behavior offline
+        run: python3 tests/test_refresh_pagasa_station.py
+      - name: Retrieve and verify one public UTC station-day response
+        env:
+          UTC_DATE: ${{ inputs.utc_date }}
+        run: |
+          mkdir -p refresh-evidence
+          cp public/data/pagasa-station-observation.json refresh-evidence/pagasa-station-observation.json
+          if [ -n "$UTC_DATE" ]; then
+            python3 scripts/refresh-pagasa-station.py --date "$UTC_DATE" --output refresh-evidence/pagasa-station-observation.json
+          else
+            python3 scripts/refresh-pagasa-station.py --output refresh-evidence/pagasa-station-observation.json
+          fi
+          echo 'Validated candidate; compare against published snapshot and review before committing.'
+          diff -u public/data/pagasa-station-observation.json refresh-evidence/pagasa-station-observation.json || test "$?" -eq 1
+      - name: Upload reviewable candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: pagasa-station-refresh-candidate
+          path: refresh-evidence/pagasa-station-observation.json
+          if-no-files-found: error
+          retention-days: 7
