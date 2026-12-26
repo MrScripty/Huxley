@@ -1,0 +1,74 @@
+{
+  "source": "ESA WorldCover 2021 native geographic grid 0.000083333333333\u00b0",
+  "license": "CC BY 4.0",
+  "inputSHA256": {
+    "N06E117": "d697fad61a4d03c146401ab4e0fbf25fa87ffd2c96a5ee306317cefe9600be27",
+    "N09E117": "010093a608ee7ca21a9f6f4b16bef00fba5eff8fc7fb219640b690ac7bab34cc"
+  },
+  "bounds": [
+    117.1,
+    8.3,
+    119.7,
+    11.5
+  ],
+  "counts": {
+    "tree": 121997368,
+    "mangrove": 5137759,
+    "nonForest": 365947098,
+    "unknown": 704997775,
+    "coarseTP": 125319157,
+    "coarseFP": 3765848,
+    "coarseFN": 1815970,
+    "coarseTN": 362181250,
+    "coarseTypeMismatch": 576324
+  },
+  "groupBytes": 3176040,
+  "mixedTiles": 274,
+  "uniformTiles": 558,
+  "groupCount": 66,
+  "maxGroupBytes": 192225,
+  "selectedTileComparisons": {
+    "23-8": [
+      109119,
+      8411,
+      6812,
+      1315658,
+      137
+    ],
+    "18-19": [
+      1272007,
+      14242,
+      4018,
+      149733,
+      4867
+    ],
+    "7-28": [
+      228373,
+      20475,
+      11170,
+      1179982,
+      994
+    ],
+    "13-24": [
+      1275233,
+      16000,
+      5734,
+      143033,
+      0
+    ],
+    "23-9": [
+      593733,
+      18019,
+      12004,
+      816244,
+      8806
+    ],
+    "22-8": [
+      58245,
+      5412,
+      5074,
+      1371269,
+      0
+    ]
+  }
+}

@@ -4,6 +4,7 @@ import maplibregl from 'maplibre-gl';
 import {VegetationMeshLayer} from './tree-renderer.ts';
 import type {TreeInstance} from './tree-mesh.ts';
 import {createHistoricalForest,forestSourceNotice,type HistoricalForestSampler} from './vegetation-mask.ts';
+import {createNativeForest,nativeForestSupport,type NativeClass} from './native-forest.ts';
 import {modeledCanopyHeight,intersectsCanopyGuide,type CanopyHeightGuide} from './canopy-height-guide.ts';
 import {modeledCrownProxy,type CanopyPlacementGuide} from './canopy-placement-guide.ts';
 import {crownClearance} from './canopy-obstacles.ts';
@@ -18,7 +19,7 @@ export type WorldArea={geometry:Geometry; properties?:Record<string,unknown>|nul
 type Bounds={west:number;south:number;east:number;north:number};
 type TreeProperties={representation:'procedural canopy';height:number;base:number;class:string;support:'osm'|'worldcover-2021';heightSource:'procedural'|'historical-canopy-model';placementSource?:'historical-crown-proxy';};
 export type TreeCollection=FeatureCollection<Polygon,TreeProperties>;
-export const treeNotice='Illustrative 3D trunks and irregular broadleaf/mangrove crowns based on mapped OSM woodland/mangrove polygons or historical ESA WorldCover 2021 dominant forest cells. Zoom in (14+) to see them; tree positions, dimensions and species are not observed. '+forestSourceNotice;
+export const treeNotice='Illustrative 3D trunks and irregular broadleaf/mangrove crowns based on mapped OSM woodland/mangrove polygons or historical ESA WorldCover 2021 native / coarse forest cells. Zoom in (14+) to see them; tree positions, dimensions and species are not observed. '+forestSourceNotice;
 
 function project(p:Position):XY { return [RADIUS*p[0]*DEG,RADIUS*Math.log(Math.tan(Math.PI/4+p[1]*DEG/2))]; }
 function unproject(p:XY):XY { return [p[0]/RADIUS/DEG,(2*Math.atan(Math.exp(p[1]/RADIUS))-Math.PI/2)/DEG]; }
@@ -126,15 +127,17 @@ export function canopyInstances(data:TreeCollection,origin:{x:number;y:number;z:
  return trees.sort((a,b)=>Math.hypot(a.x,a.y)-Math.hypot(b.x,b.y));
 }
 /** Stream only existing visible OSM polygon data; no additional data endpoint. */
-export function installVegetation(map:GLMap,enabled:()=>boolean,status:(count:number,vertices:number,osm?:number,historical?:number,state?:string,modeled?:number,maxModeledHeight?:number,refined?:number)=>void=()=>{},guideEnabled:()=>boolean=()=>true,placementEnabled:()=>boolean=()=>true):()=>void {
+export function installVegetation(map:GLMap,enabled:()=>boolean,status:(count:number,vertices:number,osm?:number,historical?:number,state?:string,modeled?:number,maxModeledHeight?:number,refined?:number)=>void=()=>{},guideEnabled:()=>boolean=()=>true,placementEnabled:()=>boolean=()=>true,nativeEnabled:()=>boolean=()=>true,onNativeStatus:(s:{ready:number;pending:number;failed:number;groups:number;decodedBytes:number;nativeCandidates:number;coarseCandidates:number;osmConflicts:number;enabled:boolean})=>void=()=>{}):()=>void {
  let osm=0,history=0,guideValues:number[]=[],placementValues:boolean[]=[],stage='awaiting-local-view';
  const layer=new VegetationMeshLayer(VEGETATION_ID,(count,vertices)=>{const supported=guideValues.slice(0,count).filter(h=>h>0);status(count,vertices,count?osm:0,count?history:0,stage,supported.length,supported.length?Math.max(...supported):0,placementValues.slice(0,count).filter(Boolean).length);});status(0,0,0,0,stage);
  map.addLayer(layer,map.getStyle().layers?.find(l=>l.type==='symbol')?.id);
  let prior='',terrainRevision=0,contextLost=false;
  const historical=createHistoricalForest(()=>schedule());
+ const native=createNativeForest(()=>schedule());
+ const nativeStatus=(nativeCandidates=0,coarseCandidates=0,osmConflicts=0)=>onNativeStatus({...native.coverage(),nativeCandidates,coarseCandidates,osmConflicts,enabled:nativeEnabled()});
  const clear=(reason:string)=>{stage=reason;if(prior){prior='';layer.update([], [0,0,0],false);}else status(0,0,0,0,stage);};
  function refresh(){
-   if(contextLost||!enabled()||map.getZoom()<14||!map.getTerrain()||!map.getSource('atlas-dem')){historical.refresh(null);clear('awaiting-local-view');return;}
+   if(contextLost||!enabled()||map.getZoom()<14||!map.getTerrain()||!map.getSource('atlas-dem')){historical.refresh(null);native.refresh(null);nativeStatus();clear('awaiting-local-view');return;}
    if(!map.isSourceLoaded('atlas-dem')){clear('awaiting-local-terrain');return;}
    const style=map.getStyle();if(!style||!map.getLayer(VEGETATION_ID)){clear('awaiting-style');return;}const cover=layers(style,'landcover');
    const b=map.getBounds(),center=map.getCenter(),zoom=map.getZoom();
@@ -147,9 +150,14 @@ export function installVegetation(map:GLMap,enabled:()=>boolean,status:(count:nu
    if(map.getSource('openmaptiles')){try{if(!land.length)land.push(...map.querySourceFeatures('openmaptiles',{sourceLayer:'landcover'}));for(const sourceLayer of ['building','water'])blocked.push(...map.querySourceFeatures('openmaptiles',{sourceLayer}));if(guideActive)transport.push(...map.querySourceFeatures('openmaptiles',{sourceLayer:'transportation'}));}catch{completeTransport=false;/* rendered exclusions remain available for baseline only */ }}
    const small=map.getCanvas().clientWidth<640;
    const detail=zoom>=17&&!small;
-   historical.refresh(local);
-   const data=buildCanopy(local,land,blocked,zoom,undefined,p=>historical.query(p),guideActive?modeledCanopyHeight:undefined,guideActive&&placementEnabled()&&completeTransport?modeledCrownProxy:undefined,transport);
+   historical.refresh(local);native.refresh(nativeEnabled()?local:null);
+   const sourceClass=(p:readonly [number,number]):NativeClass|null=>nativeEnabled()?native.query(p):null;
+   const data=buildCanopy(local,land,blocked,zoom,undefined,p=>nativeForestSupport(sourceClass(p),()=>historical.query(p)),guideActive?modeledCanopyHeight:undefined,guideActive&&placementEnabled()&&completeTransport?modeledCrownProxy:undefined,transport);
    // Only rebuild for changed placement/LOD/terrain, not continuously for every camera frame.
+   let nativeCandidates=0,coarseCandidates=0,osmConflicts=0;
+   // Source-based candidate counts, not observed stands. Existing OSM precedence is unchanged.
+   for(const f of data.features){const ring=f.geometry.coordinates[0].slice(0,-1),p=ring.reduce((sum,q)=>[sum[0]+q[0]/ring.length,sum[1]+q[1]/ring.length],[0,0]) as [number,number],kind=sourceClass(p);if(f.properties.support==='osm'){if(kind!==null&&kind!==f.properties.class)osmConflicts++;}else if(kind==='woodland'||kind==='mangrove')nativeCandidates++;else coarseCandidates++;}
+   nativeStatus(nativeCandidates,coarseCandidates,osmConflicts);
    const coverage=historical.coverage();stage=data.features.length?'geometry-available':coverage.pending?'loading-historical-forest':coverage.failed?'historical-mask-unavailable':'no-supported-forest-in-view';
    const key=terrainRevision+'|'+detail+'|'+small+'|'+stage+'|'+data.features.map(f=>f.id+':'+f.properties.class+':'+f.properties.support+':'+f.properties.heightSource+':'+(f.properties.placementSource??'procedural')).sort().join('|');
    if(key===prior)return;prior=key;
@@ -172,7 +180,7 @@ export function installVegetation(map:GLMap,enabled:()=>boolean,status:(count:nu
  map.on('idle',()=>{if(!prior&&enabled()&&map.getZoom()>=14)schedule();});
  map.on('webglcontextlost',()=>{contextLost=true;if(timer!==undefined)clearTimeout(timer);timer=undefined;prior='';status(0,0,0,0,'graphics-context-lost');});
  map.on('webglcontextrestored',()=>{map.once('idle',()=>{contextLost=false;if(!map.getLayer(VEGETATION_ID))map.addLayer(layer,map.getStyle().layers?.find(l=>l.type==='symbol')?.id);terrainRevision++;schedule();});});
- map.on('remove',()=>{contextLost=true;historical.refresh(null);if(timer!==undefined)clearTimeout(timer);});
+ map.on('remove',()=>{contextLost=true;historical.refresh(null);native.dispose();if(timer!==undefined)clearTimeout(timer);});
  schedule();
  return schedule;
 }

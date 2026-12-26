@@ -51,6 +51,7 @@ with sync_playwright() as p:
  page.goto(BASE);expect(page.locator('#map-status')).to_contain_text('Map connected',timeout=90000)
  page.locator('#canopy-guide-place').click()
  note=page.locator('#tree-note');guide=page.locator('#canopy-guide-status');expect(page.locator('#canopy-guide')).to_be_checked()
+ native=page.locator('#native-forest-status');expect(native).to_have_attribute('data-ready',re.compile(r'^[1-9]\d*$'),timeout=90000);expect(native).to_have_attribute('data-pending','0',timeout=90000)
  expect(guide).to_have_attribute('data-modeled-trees',re.compile(r'^[1-9]\d*$'),timeout=90000)
  expect(guide).to_have_attribute('data-refined-trees',re.compile(r'^[1-9]\d*$'),timeout=90000)
  expect(page.locator('#canopy-placement-guide')).to_be_checked()
