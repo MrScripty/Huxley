@@ -1,6 +1,7 @@
+import {mountRecentPalay} from './land-resource-snapshot.ts';
 type ResourceDataset={schemaVersion:number;sources:{id:string;title:string;url:string;release:string;license:string}[];scopes:{id:string;label:string;geography:string}[];series:{id:string;label:string;unit:string;sourceId:string;scopeId:string;values:Record<string,number>}[]};
 export async function mountResources(container:HTMLElement){
- const title=document.createElement('h2');title.textContent='Resource and social indicators';container.append(title);
+ const title=document.createElement('h2');title.textContent='Resource and social indicators';container.append(title);mountRecentPalay(container);
  const note=document.createElement('p');note.className='muted';note.textContent='Loading dated PSA series…';container.append(note);
  try{const response=await fetch(new URL('data/resources-social.json',document.baseURI));if(!response.ok)throw Error('HTTP '+response.status);const d:ResourceDataset=await response.json();if(d.schemaVersion!==1||!Array.isArray(d.series))throw Error('Unsupported dataset');
   note.textContent='Official historical production and social series, not forecasts. Scope differs between series.';
