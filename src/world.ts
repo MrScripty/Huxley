@@ -127,14 +127,14 @@ export function canopyInstances(data:TreeCollection,origin:{x:number;y:number;z:
  return trees.sort((a,b)=>Math.hypot(a.x,a.y)-Math.hypot(b.x,b.y));
 }
 /** Stream only existing visible OSM polygon data; no additional data endpoint. */
-export function installVegetation(map:GLMap,enabled:()=>boolean,status:(count:number,vertices:number,osm?:number,historical?:number,state?:string,modeled?:number,maxModeledHeight?:number,refined?:number)=>void=()=>{},guideEnabled:()=>boolean=()=>true,placementEnabled:()=>boolean=()=>true,nativeEnabled:()=>boolean=()=>true,onNativeStatus:(s:{ready:number;pending:number;failed:number;groups:number;decodedBytes:number;nativeCandidates:number;coarseCandidates:number;osmConflicts:number;enabled:boolean})=>void=()=>{}):()=>void {
+export function installVegetation(map:GLMap,enabled:()=>boolean,status:(count:number,vertices:number,osm?:number,historical?:number,state?:string,modeled?:number,maxModeledHeight?:number,refined?:number)=>void=()=>{},guideEnabled:()=>boolean=()=>true,placementEnabled:()=>boolean=()=>true,nativeEnabled:()=>boolean=()=>true,onNativeStatus:(s:{ready:number;pending:number;failed:number;groups:number;decodedBytes:number;nativeCandidates:number;coarseCandidates:number;osmConflicts:number;enabled:boolean;zoom:number;treeCap:number;vertexCap:number;detailed:boolean})=>void=()=>{}):()=>void {
  let osm=0,history=0,guideValues:number[]=[],placementValues:boolean[]=[],stage='awaiting-local-view';
  const layer=new VegetationMeshLayer(VEGETATION_ID,(count,vertices)=>{const supported=guideValues.slice(0,count).filter(h=>h>0);status(count,vertices,count?osm:0,count?history:0,stage,supported.length,supported.length?Math.max(...supported):0,placementValues.slice(0,count).filter(Boolean).length);});status(0,0,0,0,stage);
  map.addLayer(layer,map.getStyle().layers?.find(l=>l.type==='symbol')?.id);
  let prior='',terrainRevision=0,contextLost=false;
  const historical=createHistoricalForest(()=>schedule());
  const native=createNativeForest(()=>schedule());
- const nativeStatus=(nativeCandidates=0,coarseCandidates=0,osmConflicts=0)=>onNativeStatus({...native.coverage(),nativeCandidates,coarseCandidates,osmConflicts,enabled:nativeEnabled()});
+ const nativeStatus=(nativeCandidates=0,coarseCandidates=0,osmConflicts=0,zoom=0,treeCap=0,vertexCap=0,detailed=false)=>onNativeStatus({...native.coverage(),nativeCandidates,coarseCandidates,osmConflicts,enabled:nativeEnabled(),zoom,treeCap,vertexCap,detailed});
  const clear=(reason:string)=>{stage=reason;if(prior){prior='';layer.update([], [0,0,0],false);}else status(0,0,0,0,stage);};
  function refresh(){
    if(contextLost||!enabled()||map.getZoom()<14||!map.getTerrain()||!map.getSource('atlas-dem')){historical.refresh(null);native.refresh(null);nativeStatus();clear('awaiting-local-view');return;}
@@ -149,7 +149,7 @@ export function installVegetation(map:GLMap,enabled:()=>boolean,status:(count:nu
    // Provider vector source features remain available through photo layers and include nearby polygons offscreen.
    if(map.getSource('openmaptiles')){try{if(!land.length)land.push(...map.querySourceFeatures('openmaptiles',{sourceLayer:'landcover'}));for(const sourceLayer of ['building','water'])blocked.push(...map.querySourceFeatures('openmaptiles',{sourceLayer}));if(guideActive)transport.push(...map.querySourceFeatures('openmaptiles',{sourceLayer:'transportation'}));}catch{completeTransport=false;/* rendered exclusions remain available for baseline only */ }}
    const small=map.getCanvas().clientWidth<640;
-   const detail=zoom>=17&&!small;
+   const detail=zoom>=17&&!small,treeCap=small?300:detail?590:900,vertexCap=small?95000:420000;
    historical.refresh(local);native.refresh(nativeEnabled()?local:null);
    const sourceClass=(p:readonly [number,number]):NativeClass|null=>nativeEnabled()?native.query(p):null;
    const data=buildCanopy(local,land,blocked,zoom,undefined,p=>nativeForestSupport(sourceClass(p),()=>historical.query(p)),guideActive?modeledCanopyHeight:undefined,guideActive&&placementEnabled()&&completeTransport?modeledCrownProxy:undefined,transport);
@@ -157,14 +157,14 @@ export function installVegetation(map:GLMap,enabled:()=>boolean,status:(count:nu
    let nativeCandidates=0,coarseCandidates=0,osmConflicts=0;
    // Source-based candidate counts, not observed stands. Existing OSM precedence is unchanged.
    for(const f of data.features){const ring=f.geometry.coordinates[0].slice(0,-1),p=ring.reduce((sum,q)=>[sum[0]+q[0]/ring.length,sum[1]+q[1]/ring.length],[0,0]) as [number,number],kind=sourceClass(p);if(f.properties.support==='osm'){if(kind!==null&&kind!==f.properties.class)osmConflicts++;}else if(kind==='woodland'||kind==='mangrove')nativeCandidates++;else coarseCandidates++;}
-   nativeStatus(nativeCandidates,coarseCandidates,osmConflicts);
+   nativeStatus(nativeCandidates,coarseCandidates,osmConflicts,zoom,treeCap,vertexCap,detail);
    const coverage=historical.coverage();stage=data.features.length?'geometry-available':coverage.pending?'loading-historical-forest':coverage.failed?'historical-mask-unavailable':'no-supported-forest-in-view';
    const key=terrainRevision+'|'+detail+'|'+small+'|'+stage+'|'+data.features.map(f=>f.id+':'+f.properties.class+':'+f.properties.support+':'+f.properties.heightSource+':'+(f.properties.placementSource??'procedural')).sort().join('|');
    if(key===prior)return;prior=key;
    const c=maplibregl.MercatorCoordinate.fromLngLat(center,0);
-   const trees=canopyInstances(data,c,p=>map.queryTerrainElevation(p),small?300:detail?590:900);
+   const trees=canopyInstances(data,c,p=>map.queryTerrainElevation(p),treeCap);
    osm=data.features.filter(f=>f.properties.support==='osm').length;history=data.features.length-osm;guideValues=trees.map(t=>t.modeledHeight?t.height:0);placementValues=trees.map(t=>!!t.modeledPlacement);
-   layer.update(trees,[c.x,c.y,c.z],detail,small?95000:420000);
+   layer.update(trees,[c.x,c.y,c.z],detail,vertexCap);
  }
  let timer:ReturnType<typeof setTimeout>|undefined;
  const schedule=()=>{if(timer!==undefined)return;timer=setTimeout(()=>{timer=undefined;refresh();},350);};
