@@ -1,9 +1,10 @@
+import {overlayBefore,repairOverlays,waterTexturePrefix} from './overlay-order.ts';
 import type {Map as GLMap,FillLayerSpecification,LayerSpecification} from 'maplibre-gl';
 export type RGB=[number,number,number];
 const size=128;
 const tau=2*Math.PI;
 export const WATER_PATTERN='huxley-illustrative-water-surface';
-export const WATER_TEXTURE_PREFIX='huxley-water-texture-';
+export const WATER_TEXTURE_PREFIX=waterTexturePrefix;
 const clamp=(x:number)=>Math.round(Math.max(0,Math.min(255,x)));
 // Sum integer spatial frequencies on a torus. Their gradients are periodic too,
 // so both sides of each tile wrap without a step in height, normal or color.
@@ -40,7 +41,7 @@ export function waterTextureLayer(layer:FillLayerSpecification):FillLayerSpecifi
  // Keep the original water mask; the decoration is attached to precisely its
  // existing geometry, source filter, visibility and zoom envelope.
  return {id:WATER_TEXTURE_PREFIX+layer.id,type:'fill',source:layer.source,'source-layer':layer['source-layer'],filter:layer.filter,
-  minzoom:Math.max(12,layer.minzoom??0),maxzoom:layer.maxzoom,layout:{visibility:layer.layout?.visibility??'visible'},paint:{'fill-pattern':WATER_PATTERN,'fill-opacity':['interpolate',['linear'],['zoom'],12,0,14,.48,17,.72],'fill-antialias':false}};
+  minzoom:Math.max(12,layer.minzoom??0),maxzoom:layer.maxzoom,layout:{visibility:layer.layout?.visibility??'visible'},paint:{'fill-pattern':WATER_PATTERN,'fill-opacity':['interpolate',['linear'],['zoom'],12,0,14,.30,17,.38],'fill-antialias':false}};
 }
 export function installWaterMaterial(map:GLMap){
  const layers=map.getStyle().layers??[];
@@ -61,8 +62,8 @@ export function installWaterMaterial(map:GLMap){
     map.setPaintProperty(w.id,'fill-color',color);
     const overlay=waterTextureLayer(w);
     if(!initialized&&!map.getLayer(overlay.id)){
-     const next=layers[layers.findIndex(l=>l.id===w.id)+1]?.id;
-     map.addLayer(overlay,next&&map.getLayer(next)?next:undefined);
+     const before=overlayBefore(map.getStyle().layers??[],overlay.id as `${typeof waterTexturePrefix}${string}`);
+     map.addLayer(overlay,before);repairOverlays(map);
     }
    }
   }
