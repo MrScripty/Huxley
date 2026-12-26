@@ -44,7 +44,7 @@ import {createFloodMapOverlay} from './hazards/map-overlay';
 import {FrameClock,resolveMovement,clearHeldOnBlur} from './movement-input';
 import {altitudeKey,flightNotice} from './flight-camera';
 import {connectAdministrativeSelection} from './administrative-selection';
-import {mainlandProbe,mainlandFallback,fitMainlandOverview} from './mainland-view';
+import {mainlandProbe,mainlandFallback,fitMainlandOverview,jumpToDestination} from './mainland-view';
 import {installMapRecovery} from './map-recovery';
 import './map-recovery.css';
 
@@ -69,7 +69,7 @@ attachObservedWeather(el('live-feeds'));
 write('sentinel-credit',sentinelDetailInfo.attribution);
 write('sentinel-detail-note',sentinelDetailInfo.notice);
 void mountSocioeconomic(el('economy'));
-attachMaritimeStatistics(el('ports'),(lng,lat)=>{if(!navigation)return;navigation.pauseAtMap();map.flyTo({center:[lng,lat],zoom:13,pitch:55});selectPoint({lng,lat});});
+attachMaritimeStatistics(el('ports'),(lng,lat)=>{if(!navigation)return;navigation.pauseAtMap();jumpToDestination(map,lng,lat,13);selectPoint({lng,lat});});
 attachUtilityStatistics(el('utilities'));
 renderBiodiversity(el('biodiversity'));
 attachFisheriesStatistics(el('fisheries'));
@@ -126,7 +126,7 @@ document.addEventListener('keydown',e=>{if(!permitsMovementKey(e.target))return;
 document.addEventListener('keyup',e=>keyset.delete(e.key.toLowerCase()));
 document.querySelectorAll<HTMLButtonElement>('[data-key]').forEach(b=>{b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);if(b.dataset.key)keyset.add(b.dataset.key);});for(const evt of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(evt,()=>{if(b.dataset.key)keyset.delete(b.dataset.key);});b.addEventListener('click',e=>{if(e.detail===0&&b.dataset.key)move(b.dataset.key,.25);});});
 document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(b=>b.addEventListener('click',()=>modeSet(b.dataset.mode as Mode)));
-document.querySelectorAll<HTMLButtonElement>('[data-place]').forEach(b=>b.addEventListener('click',()=>{const [lng,lat,zoom]=b.dataset.place!.split(',').map(Number);if(!navigation||!recovery.state().usable)return;navigation.pauseAtMap();if(zoom<10){modeSet('overview');fitMainlandOverview(map,mainlandFallback,900);selectPoint(initial);}else{map.flyTo({center:[lng,lat],zoom,pitch:55,duration:1400});selectPoint({lng,lat});}}));
+document.querySelectorAll<HTMLButtonElement>('[data-place]').forEach(b=>b.addEventListener('click',()=>{const [lng,lat,zoom]=b.dataset.place!.split(',').map(Number);if(!navigation||!recovery.state().usable)return;navigation.pauseAtMap();if(zoom<10){modeSet('overview');fitMainlandOverview(map,mainlandFallback);selectPoint(initial);}else{jumpToDestination(map,lng,lat,zoom);selectPoint({lng,lat});}}));
 function toggleLayers(id:keyof typeof themes){const visible=el<HTMLInputElement>(id).checked?'visible':'none';for(const layer of map.getStyle().layers??[]){if('source-layer' in layer&&themes[id].includes(layer['source-layer']??''))map.setLayoutProperty(layer.id,'visibility',visible);}}
 for(const id of Object.keys(themes) as (keyof typeof themes)[])el(id).addEventListener('change',()=>{if(map?.isStyleLoaded())toggleLayers(id);});
 el('terrain').addEventListener('change',()=>{navigation?.pauseAtMap();if(map?.getSource('atlas-dem'))map.setTerrain(el<HTMLInputElement>('terrain').checked?{source:'atlas-dem',exaggeration:1}:null);updateProbe();});
