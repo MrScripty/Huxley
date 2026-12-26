@@ -4,6 +4,7 @@ export type RGB=[number,number,number];
 const size=128;
 const tau=2*Math.PI;
 export const WATER_PATTERN='huxley-illustrative-water-surface';
+export const CALM_WATER_PATTERN='huxley-illustrative-calm-water';
 export const WATER_TEXTURE_PREFIX=waterTexturePrefix;
 const clamp=(x:number)=>Math.round(Math.max(0,Math.min(255,x)));
 // Sum integer spatial frequencies on a torus. Their gradients are periodic too,
@@ -19,8 +20,8 @@ export function waterNormal(u:number,v:number):[number,number,number]{
  * Local image axes are east/right, north/up. Normal illumination uses the same
  * clockwise-from-north geometric azimuth as the MapLibre directional light.
  */
-export function waterTexture(color:RGB,elevation:number,azimuth:number):{width:number;height:number;data:Uint8Array}{
- if(!color.every(c=>Number.isFinite(c)&&c>=0&&c<=255)||!Number.isFinite(elevation)||!Number.isFinite(azimuth))throw Error('Invalid water visual settings');
+export function waterTexture(color:RGB,elevation:number,azimuth:number,contrast=1):{width:number;height:number;data:Uint8Array}{
+ if(!color.every(c=>Number.isFinite(c)&&c>=0&&c<=255)||!Number.isFinite(elevation)||!Number.isFinite(azimuth)||!Number.isFinite(contrast)||contrast<0||contrast>1)throw Error('Invalid water visual settings');
  const el=Math.max(0,Math.min(90,elevation))*Math.PI/180,az=azimuth*Math.PI/180,day=Math.min(1,Math.max(0,elevation)/18);
  const light=[Math.sin(az)*Math.cos(el),Math.cos(az)*Math.cos(el),Math.sin(el)];
  const data=new Uint8Array(size*size*4);
@@ -29,7 +30,7 @@ export function waterTexture(color:RGB,elevation:number,azimuth:number):{width:n
   // Contrast remains broad and restrained; no view-dependent specular claim.
   const luminance=(incident-Math.sin(el))*(.17+.8*day)+(n[2]-1)*.13;
   const index=(y*size+x)*4;
-  for(let c=0;c<3;c++)data[index+c]=clamp(color[c]+112*luminance);
+  for(let c=0;c<3;c++)data[index+c]=clamp(color[c]+112*luminance*contrast);
   data[index+3]=255;
  }
  return {width:size,height:size,data};
@@ -41,20 +42,22 @@ export function waterTextureLayer(layer:FillLayerSpecification):FillLayerSpecifi
  // Keep the original water mask; the decoration is attached to precisely its
  // existing geometry, source filter, visibility and zoom envelope.
  return {id:WATER_TEXTURE_PREFIX+layer.id,type:'fill',source:layer.source,'source-layer':layer['source-layer'],filter:layer.filter,
-  minzoom:Math.max(12,layer.minzoom??0),maxzoom:layer.maxzoom,layout:{visibility:layer.layout?.visibility??'visible'},paint:{'fill-pattern':WATER_PATTERN,'fill-opacity':['interpolate',['linear'],['zoom'],12,0,14,.30,17,.38],'fill-antialias':false}};
+  minzoom:Math.max(12,layer.minzoom??0),maxzoom:layer.maxzoom,layout:{visibility:layer.layout?.visibility??'visible'},paint:{'fill-pattern':['match',['get','class'],['lake','river','reservoir'],CALM_WATER_PATTERN,WATER_PATTERN],'fill-pattern-transition':{duration:0,delay:0},'fill-opacity':['interpolate',['linear'],['zoom'],12,0,14,.30,17,.38],'fill-antialias':false}};
 }
 export function installWaterMaterial(map:GLMap){
  const layers=map.getStyle().layers??[];
  const water=layers.filter(isSourceWater);
  const streams=layers.filter(l=>l.type==='line'&&l['source-layer']==='waterway'&&l.source==='openmaptiles');
  let initialized=false;
- // Keep one image (64KiB). No per-frame texture generation or external assets.
+ // Keep two small images (128KiB total). No per-frame texture or external assets.
  return (rgb:RGB,elevation:number,azimuth:number)=>{
   if(!water.length&&!streams.length)return;
   const color=`rgb(${rgb.join(',')})`;
   if(water.length){
-   const texture=waterTexture(rgb,elevation,azimuth);
-   if(map.hasImage(WATER_PATTERN))map.updateImage(WATER_PATTERN,texture);else map.addImage(WATER_PATTERN,texture);
+   for(const [id,contrast] of [[WATER_PATTERN,1],[CALM_WATER_PATTERN,.55]] as const){
+    const texture=waterTexture(rgb,elevation,azimuth,contrast);
+    if(map.hasImage(id))map.updateImage(id,texture);else map.addImage(id,texture,{pixelRatio:1});
+   }
    for(const w of water){
     if(!map.getLayer(w.id))continue;
     // Retain provider colors if it supplies a pattern not owned by us.
