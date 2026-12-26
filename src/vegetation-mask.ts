@@ -6,7 +6,7 @@ type Tile=typeof vegetationMasks[number];
 type Loaded={tile:Tile;packed:Uint8Array};
 const WIDTH=1670,HEIGHT=1977,ORIGIN_X=13024380.422813008,ORIGIN_Y=1288857.1804959085;
 const DEG=Math.PI/180,R=6378137;
-export const forestSourceNotice='Historical fall-back: ESA WorldCover 2021 dominant 100 m projected forest or mangrove classes, CC BY 4.0 (source native 10 m). Tree geometry, spacing and positions are illustrative; current forest boundaries are unverified. No placement in unknown or nonforest cells unless independently mapped OSM woodland/mangrove.';
+export const forestSourceNotice='Historical fall-back: ESA WorldCover 2021 native 10 m forest/mangrove classes where loaded, otherwise dominant 100 m projected classes (CC BY 4.0). Tree geometry, spacing and positions are illustrative; current forest boundaries are unverified. No placement in unknown or nonforest cells unless independently mapped OSM woodland/mangrove.';
 export function maskIndex(p:readonly [number,number]):{id:string;index:number}|null{
  const [x,y]=p;if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(y)>=85)return null;
  const gx=Math.floor((R*x*DEG-ORIGIN_X)/100),gy=Math.floor((ORIGIN_Y-R*Math.log(Math.tan(Math.PI/4+y*DEG/2)))/100);

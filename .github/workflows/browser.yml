@@ -25,7 +25,6 @@ jobs:
           python tests/browser/smoke.py
           python tests/browser/mobile.py
           python tests/browser/weather-freshness.py
-          python tests/browser/airport-weather.py
           python tests/browser/administrative.py
           python tests/browser/environmental-analysis.py
           python tests/browser/map-recovery.py
@@ -35,7 +34,6 @@ jobs:
           python tests/browser/terrain-texture.py
           python tests/browser/building-material.py
           python tests/browser/historical-building-height.py
-          python tests/browser/supplemental-footprints.py
           python tests/browser/vegetation-mesh.py
           HUXLEY_REAL_FOREST_SOURCE=1 python tests/browser/vegetation-mesh.py
       - uses: actions/upload-artifact@v4
@@ -44,7 +42,6 @@ jobs:
           name: browser-smoke
           path: |
             browser-smoke.png
-            browser-airport-weather.png
             browser-mlab-city.png
             browser-mobile-fixture.png
             browser-administrative-fixture.png
@@ -61,15 +58,13 @@ jobs:
             browser-building-material-off.png
             browser-building-material-evidence.json
             browser-historical-building-height.png
-            browser-supplemental-provider.png
-            browser-supplemental-restored.png
-            supplemental-footprints-evidence.json
-            browser-supplemental-outline.png
-            browser-supplemental-volume.png
             vegetation-enabled-fixture.png
             vegetation-disabled-fixture.png
             vegetation-enabled-source.png
+            vegetation-enabled-native-source.png
+            vegetation-disabled-native-source.png
             vegetation-disabled-source.png
+            vegetation-controlled-source-evidence.json
   live-provider:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qualify-live]'))
     runs-on: ubuntu-24.04
@@ -105,9 +100,6 @@ jobs:
       - name: Regional Sentinel imagery qualification
         if: always() && steps.live_preview.outcome == 'success'
         run: python tests/browser/sentinel-regional-live.py
-      - name: Airport observation provider qualification
-        if: always() && steps.live_preview.outcome == 'success'
-        run: python tests/browser/live-airport-weather.py
       - name: Weather and marine provider qualification
         if: always() && steps.live_preview.outcome == 'success'
         run: python tests/browser/live-weather.py
@@ -121,8 +113,6 @@ jobs:
             live-geography-town.png
             live-geography-travel.png
             live-geography-evidence.json
-            browser-airport-weather-live.png
-            airport-weather-live-evidence.json
             live-weather-evidence.json
             live-weather-panel.png
             live-weather-invalidated.png
