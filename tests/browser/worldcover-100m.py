@@ -19,7 +19,8 @@ with sync_playwright() as p:
     page.route('https://s3.amazonaws.com/elevation-tiles-prod/**',lambda route:route.fulfill(status=503,headers={'access-control-allow-origin':'*'}))
     page.goto(BASE)
     expect(page.locator('#travel-status')).to_contain_text('Ready',timeout=30000)
-    page.locator('#terrain').uncheck();page.locator('#buildings').uncheck()
+    page.locator('#terrain').uncheck()
+    expect(page.locator('#buildings')).to_be_disabled() # controlled basemap contains no building source
     page.locator('.places').get_by_role('button',name='Island extent',exact=True).click()
     page.wait_for_timeout(1500)
     canvas=page.locator('canvas.maplibregl-canvas');box=canvas.bounding_box();assert box
