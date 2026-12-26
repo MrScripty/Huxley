@@ -35,6 +35,7 @@ export function installSentinelDetail(map:GLMap,writeStatus:(text:string)=>void=
    map.addLayer({id:SENTINEL_DETAIL_ID,source:SENTINEL_DETAIL_ID,type:'raster',paint:{
     'raster-opacity':['interpolate',['linear'],['zoom'],10,0,11,.78,14,.93,18,.88,22,.83],
     'raster-brightness-max':sceneTextureBrightness(map),
+    'raster-brightness-max-transition':{duration:0,delay:0},
     'raster-fade-duration':150
    }},before);
    repairOverlays(map);
