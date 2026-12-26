@@ -46,7 +46,8 @@ with sync_playwright() as p:
     third=snapshot(hud);assert 2.5<third['camera-agl']<7,third
     assert abs(third['camera-lat']-third['subject-lat'])+abs(third['camera-lng']-third['subject-lng'])>.00002,third
     page.get_by_label('View',exact=True).select_option('first')
-    expect(hud).to_contain_text('First person')
+    expect(hud).to_contain_text('First person',timeout=30000)
+    first_again=snapshot(hud);assert .5<first_again['camera-agl']<4,first_again
     page.get_by_role('button',name='Fly',exact=True).click()
     expect(hud).to_contain_text('fly',timeout=60000)
     fly=snapshot(hud);assert 180<fly['camera-agl']<350,fly

@@ -39,8 +39,8 @@ export class Navigation {
 
   constructor(private map:GLMap,private status:(s:string)=>void,private sample:(p:Point)=>number|null,private report:(pose:Pose|null,actual:ActualPose|null)=>void=()=>{}){}
   invalidatePose(){this.poseDirty=true;this.retryAt=0;this.report(null,null);}
-  setPerspective(value:Perspective){this.perspective=value;this.poseDirty=true;this.retryAt=0;}
-  setPitch(value:number){if(!Number.isFinite(value))return;this.pitch=Math.max(48,Math.min(85,value));this.poseDirty=true;this.retryAt=0;}
+  setPerspective(value:Perspective){this.perspective=value;this.invalidatePose();}
+  setPitch(value:number){if(!Number.isFinite(value))return;this.pitch=Math.max(48,Math.min(85,value));this.invalidatePose();}
   reset(mode:TravelMode):void {
     this.mode=mode;this.position=null;this.driveAnchored=false;this.roadState=null;this.poseDirty=true;this.retryAt=0;this.report(null,null);
     if(mode==='overview')this.map.easeTo({zoom:8,pitch:40,duration:450});
