@@ -1,5 +1,6 @@
 import type {Map as GLMap} from 'maplibre-gl';
 import {overlayBefore,repairOverlays,regionalOverlayPrefix} from './overlay-order.ts';
+import {sceneTextureBrightness} from './scene-texture.ts';
 import {sentinelRegionalTiles,sentinelRegionalCoverage,type RegionalTile} from './sentinel-regional-images.ts';
 
 export const regionalSentinelInfo={
@@ -10,7 +11,7 @@ export const regionalSentinelInfo={
  date:'2021 annual median',
  sourcePixelDegrees:1/1500,
  approximateLandCoverage:sentinelRegionalCoverage,
- notice:'2021 annual median true-colour preview, about 73–74 m overview pixels (10 m underlying source). Eight cropped source tiles cover the approximate mainland bounds, not all offshore islands. The simplified mainland boundary contains 99.9% valid overview cell centres; not authoritative shoreline coverage. Transparent gaps are unobserved source NoData; water and near-shore coverage vary. Historical color-stretched WebP, not live, street-level, survey data or calibrated color. Native geographic source grid is approximately positioned using tile corners.'
+ notice:'2021 annual median true-colour preview, about 73–74 m overview pixels (10 m underlying source). Eight cropped source tiles cover the approximate mainland bounds, not all offshore islands. The simplified mainland boundary contains 99.9% valid overview cell centres; not authoritative shoreline coverage. Transparent gaps are unobserved source NoData; water and near-shore coverage vary. Historical color-stretched WebP, not live, street-level, survey data or calibrated color. Native geographic source grid is approximately positioned using tile corners. This texture is draped on terrain when 3D is enabled; outside the source coverage or in transparent gaps the regular map remains visible. Uncheck this and the Puerto Princesa detail texture to return to the cartographic view.'
 } as const;
 type Rect=[number,number,number,number];
 export function tileIntersects(tile:RegionalTile,b:Rect):boolean{
@@ -44,7 +45,9 @@ export function installRegionalSentinel(map:GLMap,writeStatus:(text:string)=>voi
    map.addSource(id,{type:'image',url:image,coordinates:tileCoordinates(t.bounds)});
    const before=overlayBefore(map.getStyle().layers??[],id as `${typeof regionalOverlayPrefix}${string}`);
    map.addLayer({id,type:'raster',source:id,paint:{
-    'raster-opacity':['interpolate',['linear'],['zoom'],5,.95,12,.9,15,.55,18,.25],
+    'raster-opacity':['interpolate',['linear'],['zoom'],5,.92,12,.88,16,.74,22,.66],
+    'raster-brightness-max':sceneTextureBrightness(map),
+    'raster-brightness-max-transition':{duration:0,delay:0},
     'raster-fade-duration':100
    }},before);
    repairOverlays(map);

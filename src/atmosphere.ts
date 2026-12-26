@@ -1,52 +1,65 @@
-// @ts-ignore Node strip-types tests require the explicit source extension; Vite resolves it.
 import {overlayBefore,repairOverlays} from './overlay-order.ts';
+import {installWaterMaterial,type RGB} from './scene-water.ts';
 import type {Map as GLMap,SkySpecification,LightSpecification} from 'maplibre-gl';
 export const SHADE_ID='huxley-dem-hillshade';
-export const atmosphereNotice='Illustrative daylight and distance haze, driven by the geometric solar position, with locally shaded real DEM terrain. Provider mapped water fills mask terrain hillshade where available; water may still drape over bathymetric DEM geometry rather than a physically flat water surface. No cast shadows, measured atmospheric conditions, volumetric clouds, underwater lighting or physically based material calibration.';
+export const atmosphereNotice='Illustrative daylight, surface textures and distance haze are driven by geometric solar position. Mapped water uses a seamless procedural surface material and real DEM terrain is directionally shaded; water may still drape over bathymetric geometry. Surface detail is decorative, not measured waves. No cast shadows, measured atmospheric conditions, volumetric clouds, underwater lighting or physically based material calibration.';
 type Sun={elevation:number;azimuth:number};
-type RGB=[number,number,number];
-type Palette={sky:RGB;horizon:RGB;fog:RGB;light:RGB;intensity:number;shade:number};
+type Palette={sky:RGB;horizon:RGB;fog:RGB;light:RGB;water:RGB;background:RGB;intensity:number;shade:number;shadowAlpha:number;highlightAlpha:number};
 const palettes:{el:number;p:Palette}[]=[
- {el:-18,p:{sky:[7,15,34],horizon:[23,29,47],fog:[18,29,46],light:[118,145,192],intensity:.10,shade:0}},
- {el:-6,p:{sky:[30,53,95],horizon:[95,66,92],fog:[92,81,110],light:[159,167,212],intensity:.19,shade:0}},
- {el:0,p:{sky:[89,146,196],horizon:[248,158,111],fog:[211,165,147],light:[255,179,113],intensity:.38,shade:.12}},
- {el:15,p:{sky:[94,174,233],horizon:[232,218,188],fog:[208,222,226],light:[255,227,192],intensity:.73,shade:.4}},
- {el:90,p:{sky:[64,153,225],horizon:[211,233,250],fog:[205,227,240],light:[255,249,235],intensity:.84,shade:.26}},
+ {el:-18,p:{sky:[8,18,37],horizon:[34,45,64],fog:[28,45,62],light:[139,163,214],water:[21,45,61],background:[101,108,102],intensity:.18,shade:0,shadowAlpha:0,highlightAlpha:0}},
+ {el:-6,p:{sky:[29,55,96],horizon:[113,87,107],fog:[94,99,126],light:[173,175,213],water:[33,62,80],background:[118,125,116],intensity:.27,shade:0,shadowAlpha:0,highlightAlpha:0}},
+ {el:0,p:{sky:[71,121,174],horizon:[246,153,110],fog:[201,155,141],light:[255,181,116],water:[57,94,106],background:[164,162,143],intensity:.44,shade:0,shadowAlpha:0,highlightAlpha:0}},
+ {el:15,p:{sky:[74,158,220],horizon:[232,216,188],fog:[204,218,219],light:[255,231,202],water:[32,108,133],background:[214,211,190],intensity:.88,shade:.56,shadowAlpha:.55,highlightAlpha:.15}},
+ {el:45,p:{sky:[57,153,218],horizon:[195,224,238],fog:[189,220,232],light:[255,247,230],water:[28,111,139],background:[221,221,201],intensity:.96,shade:.67,shadowAlpha:.57,highlightAlpha:.20}},
+ {el:90,p:{sky:[54,141,210],horizon:[188,224,245],fog:[184,217,235],light:[255,250,240],water:[32,117,145],background:[225,224,204],intensity:.92,shade:.68,shadowAlpha:.55,highlightAlpha:.13}},
 ];
 const lerp=(a:number,b:number,t:number)=>a+(b-a)*t;
 const rgb=(p:RGB)=>'#'+p.map(c=>Math.round(c).toString(16).padStart(2,'0')).join('');
 const mix=(a:RGB,b:RGB,t:number):RGB=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
-export function daylight(sun:Sun):{sky:SkySpecification;light:LightSpecification;shade:number;direction:number;altitude:number}{
+const rgba=(p:RGB,a:number)=>`rgba(${p.join(',')},${a.toFixed(3)})`;
+export function daylight(sun:Sun):{sky:SkySpecification;light:LightSpecification;shade:number;direction:number;altitude:number;water:RGB;background:string;shadowColor:string;highlightColor:string}{
  if(!Number.isFinite(sun.elevation)||!Number.isFinite(sun.azimuth))throw Error('Invalid solar geometry');
  const el=Math.max(-18,Math.min(90,sun.elevation));
  let index=palettes.findIndex(x=>x.el>=el); if(index<1)index=1;
- const a=palettes[index-1],b=palettes[index],t=(el-a.el)/(b.el-a.el),m=(k:'sky'|'horizon'|'fog'|'light')=>rgb(mix(a.p[k],b.p[k],t));
+ const a=palettes[index-1],b=palettes[index],t=(el-a.el)/(b.el-a.el),m=(k:'sky'|'horizon'|'fog'|'light'|'water'|'background')=>mix(a.p[k],b.p[k],t),n=(k:'intensity'|'shade'|'shadowAlpha'|'highlightAlpha')=>lerp(a.p[k],b.p[k],t);
  const azimuth=((sun.azimuth%360)+360)%360;
  return {
-  sky:{'sky-color':m('sky'),'horizon-color':m('horizon'),'fog-color':m('fog'),'fog-ground-blend':.18,'horizon-fog-blend':.57,'sky-horizon-blend':.54,'atmosphere-blend':.8},
-  light:{anchor:'map',position:[1.5,azimuth,Math.max(0,90-Math.max(0,el))],color:m('light'),intensity:lerp(a.p.intensity,b.p.intensity,t)},
-  shade:lerp(a.p.shade,b.p.shade,t),direction:Math.min(359,azimuth),altitude:Math.max(0,el)
+  sky:{'sky-color':rgb(m('sky')),'horizon-color':rgb(m('horizon')),'fog-color':rgb(m('fog')),'fog-ground-blend':.16,'horizon-fog-blend':.60,'sky-horizon-blend':.64,'atmosphere-blend':.8},
+  // Directional illumination, with light at the real solar altitude above the
+  // horizon and only an ambient legibility approximation at night.
+  light:{anchor:'map',position:[1.5,azimuth,90-el],color:rgb(m('light')),intensity:n('intensity')},
+  shade:n('shade'),direction:Math.min(359,azimuth),altitude:Math.max(0,el),water:m('water').map(Math.round) as RGB,background:rgb(m('background')),
+  shadowColor:rgba([31,49,54],n('shadowAlpha')),highlightColor:rgba(m('light').map(Math.round) as RGB,n('highlightAlpha'))
  };
 }
-/** Same map DEM, no additional network endpoint or generated mesh. */
+/** Same map DEM and provider water geometry; no additional network endpoint. */
 export function installAtmosphere(map:GLMap,demSource='atlas-dem'): (sun:Sun,terrainEffects?:boolean)=>void {
  if(!map.getSource(demSource))throw Error('Terrain source required');
  if(!map.getLayer(SHADE_ID)){
   const before=overlayBefore(map.getStyle().layers??[],SHADE_ID);
   map.addLayer({id:SHADE_ID,type:'hillshade',source:demSource,paint:{
-    'hillshade-method':'basic','hillshade-illumination-anchor':'map','hillshade-shadow-color':'#263c46','hillshade-highlight-color':'#fff5dc','hillshade-accent-color':'#354d4c','hillshade-exaggeration':0
+    'hillshade-method':'basic','hillshade-illumination-anchor':'map','hillshade-shadow-color':'rgba(0,0,0,0)','hillshade-highlight-color':'rgba(0,0,0,0)','hillshade-accent-color':'rgba(0,0,0,0)','hillshade-exaggeration':0
   }},before);
   repairOverlays(map);
  }
+ const material=installWaterMaterial(map);
+ const background=map.getStyle().layers?.find(l=>l.type==='background'&&l.id==='background'&&!l.paint?.['background-pattern']);
+ const originalBackground=background?map.getPaintProperty(background.id,'background-color'):undefined;
  let prior='';
  return (sun,terrainEffects=true)=>{
   const p=daylight(sun),next=JSON.stringify([p,terrainEffects]);
   if(prior===next)return;prior=next;
   map.setSky(p.sky);map.setLight(p.light);
+  if(background&&map.getLayer(background.id))map.setPaintProperty(background.id,'background-color',terrainEffects?p.background:originalBackground);
+  material(p.water,sun.elevation,p.direction);
   if(map.getLayer(SHADE_ID)){
     map.setPaintProperty(SHADE_ID,'hillshade-illumination-direction',p.direction);
     map.setPaintProperty(SHADE_ID,'hillshade-illumination-altitude',p.altitude);
     map.setPaintProperty(SHADE_ID,'hillshade-exaggeration',terrainEffects?p.shade:0);
+    // A basic hillshade with exaggeration 0 can still paint flat ground.
+    // Transparent directional colors explicitly turn it off (night/toggle).
+    map.setPaintProperty(SHADE_ID,'hillshade-shadow-color',terrainEffects?p.shadowColor:'rgba(0,0,0,0)');
+    map.setPaintProperty(SHADE_ID,'hillshade-highlight-color',terrainEffects?p.highlightColor:'rgba(0,0,0,0)');
   }
  };
 }
