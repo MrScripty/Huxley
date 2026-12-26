@@ -24,21 +24,13 @@ def checkpoint(stage):
 def capture(page,name):
     checkpoint(name+' screenshot started')
     try:
-        panel=page.locator('#live-feeds')
-        bounds=panel.evaluate("""element => {
-            element.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
-            const r=element.getBoundingClientRect();
-            return {x:r.x,y:r.y,width:r.width,height:r.height};
-        }""",timeout=20000)
-        viewport=page.viewport_size
-        assert bounds and viewport and bounds['width']>0 and bounds['height']>0
-        # Capture a fixed, bounded viewport rectangle, retaining actual displayed panel pixels.
-        x=max(0,math.floor(bounds['x']));y=max(0,math.floor(bounds['y']))
-        width=min(viewport['width']-x,math.ceil(bounds['x']+bounds['width'])-x)
-        height=min(viewport['height']-y,math.ceil(bounds['y']+bounds['height'])-y)
-        assert width>0 and height>0 and width>=bounds['width']-1 and height>=bounds['height']-1,(bounds,viewport)
-        blob=page.screenshot(clip={'x':x,'y':y,'width':width,'height':height},scale='css',timeout=20000)
-        assert blob[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',blob[16:24])==(width,height)
+        # Panel can be taller than the desktop viewport (historical real captures
+        # reached 1775 px). Keep full-panel locator capture rather than silently
+        # cropping away readings. This gate remains independent from provider data.
+        blob=page.locator('#live-feeds').screenshot(timeout=20000,scale='css')
+        assert blob[:8]==b'\x89PNG\r\n\x1a\n'
+        width,height=struct.unpack('>II',blob[16:24])
+        assert width>=300 and height>=180,(width,height)
         Path('live-weather-'+name+'.png').write_bytes(blob)
         report['screenshots'][name]={'width':width,'height':height,'sha256':hashlib.sha256(blob).hexdigest()}
     except Exception as error:
