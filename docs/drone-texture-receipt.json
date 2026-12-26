@@ -1,0 +1,86 @@
+{
+  "license": "CC BY 4.0",
+  "catalogue": "https://api.imagery.hotosm.org/stac",
+  "qualification": "read actual source COG via GDAL vsicurl, automatic overviews at output resolution, bilinear reprojection to EPSG:3857 with original coverage mask. Exact processed WebP hash. No vertical DEM data.",
+  "sources": [
+    {
+      "name": "ppc",
+      "url": "https://oin-hotosm-prod.s3.us-east-1.amazonaws.com/u-c4f5eb9bce41350d/2cb40d6b-cc76-411e-9496-9cabf1402bea/cog-Task-of-2026-11-16T111211197Z-orthophoto.tif",
+      "sourceGeoTransform": [
+        690068.355802979,
+        0.04999485997738692,
+        0.0,
+        1082871.2978668932,
+        0.0,
+        -0.04999706901203141
+      ],
+      "sourceShape": [
+        9630,
+        16957
+      ],
+      "sourceMetadata": {
+        "TIFFTAG_SOFTWARE": "ODX 3.8.6",
+        "TIFFTAG_DATETIME": "2026:11:14 12:37:00+00:00",
+        "AREA_OR_POINT": "Area"
+      },
+      "bounds": [
+        118.73288857355985,
+        9.784015298896872,
+        118.73731906454111,
+        9.791700947003159
+      ],
+      "width": 822,
+      "height": 1447,
+      "previewMercatorPixelMetres": 0.6,
+      "validPixels": 1006562,
+      "alphaSha256": "44fa959cad528aca441c14ffaedaed35c31acc4cf5f39ce29e535f62ca467c72",
+      "sha256": "2984eb0090c427513d8630553fb2ec4f1fcb92b931a7b464796dbf42fb72dd6a",
+      "bytes": 341262,
+      "catalogueItem": "https://api.imagery.hotosm.org/stac/collections/openaerialmap/items/2cb40d6b-cc76-411e-9496-9cabf1402bea",
+      "provider": "Mikko Tamura",
+      "catalogueDate": "2026-11-16",
+      "nativeCataloguePixelMetres": 0.05,
+      "sourceFileBytes": 73085104
+    },
+    {
+      "name": "corong-corong",
+      "url": "https://oin-hotosm-prod.s3.amazonaws.com/5efbe1798fec2a0005992d1f/0/5efbe1798fec2a0005992d20.tif",
+      "sourceGeoTransform": [
+        13290564.730113303,
+        0.05,
+        0.0,
+        1252019.4140541162,
+        0.0,
+        -0.05
+      ],
+      "sourceShape": [
+        19491,
+        45862
+      ],
+      "sourceMetadata": {
+        "acquisitionEndDate": "2020-06-29T08:55:43+00:00",
+        "acquisitionStartDate": "2020-06-29T08:25:43+00:00",
+        "isCalibrated": "False",
+        "AREA_OR_POINT": "Area"
+      },
+      "bounds": [
+        119.39117431640622,
+        11.15533225629463,
+        119.3999275005347,
+        11.175538980197567
+      ],
+      "width": 1218,
+      "height": 2866,
+      "previewMercatorPixelMetres": 0.8,
+      "validPixels": 1039624,
+      "alphaSha256": "dbd07973c57f88dc724dabf7ddc8130965adf4bd6e1466d7bc1b21732ccfbe64",
+      "sha256": "114c249e0fc3ffd16a7ad3d69a69efb3b0d569b5087e1b9855108f02b4158aaf",
+      "bytes": 255264,
+      "catalogueItem": "https://api.imagery.hotosm.org/stac/collections/openaerialmap/items/5efbe2618fec2a0005992d21",
+      "provider": "Engr. Kurt",
+      "catalogueDate": "2020-06-28",
+      "nativeCataloguePixelMetres": 0.05,
+      "sourceFileBytes": 48480032
+    }
+  ]
+}
