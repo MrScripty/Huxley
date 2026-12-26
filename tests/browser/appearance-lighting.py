@@ -57,13 +57,25 @@ with sync_playwright() as p:
         # Block optional live services in the fixture; do not assert external data.
         page.route('https://api.open-meteo.com/**',lambda r:r.fulfill(status=503,headers={'access-control-allow-origin':'*'}))
         page.goto(os.getenv('HUXLEY_BROWSER_URL','http://127.0.0.1:4173/'))
+        expect(page.locator('#map-status')).to_contain_text('Map connected',timeout=60000)
         expect(page.locator('#travel-status')).to_contain_text('Ready',timeout=60000)
-        page.locator('.places').get_by_role('button',name='Puerto Princesa',exact=True).click()
-        page.wait_for_timeout(1600)
-        bounds=page.locator('canvas.maplibregl-canvas').bounding_box(timeout=15000)
-        assert bounds and bounds['width']>=320 and bounds['height']>=240,bounds
+        # Capture the fixed desktop canvas rect before loading the much heavier
+        # local town view. Avoid Playwright locator actionability/stability at
+        # the new zoom; verify actual DOM geometry, never guess a clip.
+        layout=page.evaluate("""()=>{
+          const canvas=document.querySelector('canvas.maplibregl-canvas'),map=document.querySelector('#map');
+          const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};};
+          return {count:document.querySelectorAll('canvas.maplibregl-canvas').length,canvas:canvas&&rect(canvas),
+                  map:map&&rect(map),viewport:{width:innerWidth,height:innerHeight}};
+        }""")
+        bounds=layout['canvas'];assert layout['count']==1 and bounds and layout['map'],layout
+        assert layout['viewport']=={'width':1280,'height':850},layout
+        assert all(abs(bounds[k]-layout['map'][k])<=1 for k in ('x','y','width','height')),layout
+        assert bounds['width']>=320 and bounds['height']>=240,bounds
         clip={k:round(v) for k,v in bounds.items()}
         assert clip['x']>=0 and clip['y']>=0 and clip['x']+clip['width']<=1280 and clip['y']+clip['height']<=850,clip
+        page.locator('.places').get_by_role('button',name='Puerto Princesa',exact=True).click()
+        page.wait_for_timeout(1600)
         return page,clip
     page,clip=create_page()
     # Deliberately artificial all-water tile has no geographic alignment with
