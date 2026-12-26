@@ -1,0 +1,50 @@
+name: Airport weather qualification
+on:
+  pull_request:
+    paths:
+      - 'src/airport-weather.ts'
+      - 'src/observed-weather.ts'
+      - 'tests/airport-weather.test.ts'
+      - 'tests/fixtures/rpvp-iem-*.json'
+      - 'tests/browser/airport-weather.py'
+      - 'tests/browser/live-airport-weather.py'
+      - '.github/workflows/airport-weather.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  airport-observation:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci && npm run check && npm test && npm run build
+      - run: pip install playwright==1.56.0 && python -m playwright install --with-deps chromium
+      - name: Start local production preview
+        id: preview
+        run: |
+          python -m http.server 4173 --bind 127.0.0.1 --directory dist > /tmp/huxley-preview.log 2>&1 &
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Controlled station behavior
+        run: python tests/browser/airport-weather.py
+      - name: Actual IEM station provider (no fixture substitution)
+        if: always() && steps.preview.outcome == 'success'
+        run: python tests/browser/live-airport-weather.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: airport-weather-evidence
+          path: |
+            browser-airport-weather.png
+            browser-airport-weather-live.png
+            airport-weather-live-evidence.json

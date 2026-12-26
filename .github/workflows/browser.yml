@@ -25,6 +25,7 @@ jobs:
           python tests/browser/smoke.py
           python tests/browser/mobile.py
           python tests/browser/weather-freshness.py
+          python tests/browser/airport-weather.py
           python tests/browser/administrative.py
           python tests/browser/environmental-analysis.py
           python tests/browser/map-recovery.py
@@ -42,6 +43,7 @@ jobs:
           name: browser-smoke
           path: |
             browser-smoke.png
+            browser-airport-weather.png
             browser-mlab-city.png
             browser-mobile-fixture.png
             browser-administrative-fixture.png
@@ -97,6 +99,9 @@ jobs:
       - name: Regional Sentinel imagery qualification
         if: always() && steps.live_preview.outcome == 'success'
         run: python tests/browser/sentinel-regional-live.py
+      - name: Airport observation provider qualification
+        if: always() && steps.live_preview.outcome == 'success'
+        run: python tests/browser/live-airport-weather.py
       - name: Weather and marine provider qualification
         if: always() && steps.live_preview.outcome == 'success'
         run: python tests/browser/live-weather.py
@@ -110,6 +115,8 @@ jobs:
             live-geography-town.png
             live-geography-travel.png
             live-geography-evidence.json
+            browser-airport-weather-live.png
+            airport-weather-live-evidence.json
             live-weather-evidence.json
             live-weather-panel.png
             live-weather-invalidated.png
