@@ -51,6 +51,8 @@ jobs:
             browser-terrain-map.png
             browser-terrain-night.png
             browser-building-material-fixture.png
+            browser-building-material-off.png
+            browser-building-material-evidence.json
             vegetation-enabled-fixture.png
             vegetation-disabled-fixture.png
   live-provider:

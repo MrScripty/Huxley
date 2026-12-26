@@ -20,8 +20,10 @@ export function overlayBefore(layers:readonly LayerSpecification[],id:OrderedLay
  const current=rank(id);
  const higher=layers.filter(l=>rank(l.id)>current).sort((a,b)=>rank(a.id)-rank(b.id))[0];
  if(higher)return higher.id;
- return layers.find(l=>'source-layer' in l&&l['source-layer']==='transportation')?.id
-     ??layers.find(l=>l.type==='symbol')?.id;
+ // Keep surface imagery underneath both roads and structure geometry. A
+ // sparse/provider-specific style may not expose a transportation layer.
+ const aboveSurface=(l:LayerSpecification)=>l.type==='symbol'||('source-layer' in l&&['transportation','building'].includes(l['source-layer']??''))||l.id==='huxley-vegetation'||l.id==='huxley-geology'||['huxley-flood-','huxley-rain-depth-','huxley-administrative-','huxley-conservation-'].some(prefix=>l.id.startsWith(prefix));
+ return layers.find(aboveSurface)?.id;
 }
 /** Insert or repair optional overlay order irrespective of toggle order. */
 export function repairOverlays(map:GLMap){
@@ -30,5 +32,9 @@ export function repairOverlays(map:GLMap){
   if(!map.getLayer(id))continue;
   const before=overlayBefore(map.getStyle().layers??[],id as OrderedLayer);
   if(before&&before!==id)map.moveLayer(id,before);
+  // No semantic anchor? Move the highest-ranked owned overlay to the end
+  // so later-added low-ranked imagery cannot paint over it. Descending
+  // rank then positions all lower owned overlays without moving provider layers.
+  else if(!before&&(map.getStyle().layers??[]).at(-1)?.id!==id)map.moveLayer(id);
  }
 }

@@ -7,7 +7,7 @@ const buildMap=(initial:LayerSpecification[])=>{
  let layers=[...initial], moved:string[]=[];
  const map={
   getStyle:()=>({layers}),getLayer:(id:string)=>layers.find(l=>l.id===id),
-  moveLayer:(id:string,before:string)=>{moved.push(id);const moving=layers.find(l=>l.id===id)!;layers=layers.filter(l=>l.id!==id);layers.splice(layers.findIndex(l=>l.id===before),0,moving);}
+  moveLayer:(id:string,before?:string)=>{moved.push(id);const moving=layers.find(l=>l.id===id)!;layers=layers.filter(l=>l.id!==id);if(before===undefined)layers.push(moving);else layers.splice(layers.findIndex(l=>l.id===before),0,moving);}
  } as unknown as GLMap;
  return {map,order:()=>layers.map(l=>l.id),moved};
 };
@@ -55,4 +55,30 @@ test('decorative water sits above imagery but below WorldCover and roads, keepin
  for(const photo of [nasa,regional,detail])assert.ok(ids.indexOf(photo.id)<ids.indexOf(decoration.id));
  for(const analytic of [cover,worldCover,road,label])assert.ok(ids.indexOf(decoration.id)<ids.indexOf(analytic.id));
  assert.ok(!moved.includes(water.id));
+});
+
+test('native and owned building geometry remains above imagery with no road or label anchor',()=>{
+ const bg=layer('background','background'),foot=layer('building','fill','building'),native=layer('building-3d','fill-extrusion','building');
+ const walls=layer('atlas-buildings','fill-extrusion','building'),roof=layer('huxley-building-roofs','fill-extrusion','building');
+ const [shade,nasa,detail,cover]=overlayOrder.map(id=>layer(id,'raster'));
+ const regional=layer('huxley-sentinel-regional-N08E117','raster');
+ const {map,order,moved}=buildMap([bg,foot,native,walls,roof,detail,cover,regional,nasa,shade]);
+ repairOverlays(map);
+ assert.deepEqual(order(),[bg.id,shade.id,nasa.id,regional.id,detail.id,cover.id,foot.id,native.id,walls.id,roof.id]);
+ assert.ok(moved.every(id=>[shade.id,nasa.id,detail.id,cover.id,regional.id].includes(id)));
+ assert.equal(overlayBefore([bg,foot,layer('roads','line','transportation')],detail.id as typeof overlayOrder[number]),foot.id);
+});
+
+test('water-only style orders decoration above late imagery without a semantic layer anchor',()=>{
+ const bg=layer('background','background'),water=layer('water','fill','water'),river=layer('river','line','waterway');
+ const [shade,nasa,detail,cover]=overlayOrder.map(id=>layer(id,'raster'));
+ const regional=layer('huxley-sentinel-regional-N08E117','raster'),decor=layer('huxley-water-texture-water','fill','water');
+ const m=buildMap([bg,water,decor,river,shade,nasa,detail,regional]);repairOverlays(m.map);
+ assert.deepEqual(m.order(),[bg.id,shade.id,water.id,river.id,nasa.id,regional.id,detail.id,decor.id]);
+ assert.ok(!m.moved.includes(water.id));assert.ok(!m.moved.includes(river.id));
+ const hazard=layer('huxley-flood-screen-raster','raster'),admin=layer('huxley-administrative-fill','fill');
+ const withAnalytic=buildMap([bg,water,decor,river,hazard,admin,nasa,cover,detail,regional,shade]);
+ repairOverlays(withAnalytic.map);
+ assert.deepEqual(withAnalytic.order(),[bg.id,shade.id,water.id,river.id,nasa.id,regional.id,detail.id,decor.id,cover.id,hazard.id,admin.id]);
+ assert.ok(!withAnalytic.moved.includes(hazard.id));
 });

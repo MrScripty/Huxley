@@ -1,7 +1,7 @@
 """Native extruded material browser regression with controlled MVT geometry.
 The footprints, heights and colours in this test are synthetic, not a real survey.
 """
-import os, math, re, struct, zlib
+import os, math, re, struct, zlib, json
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
@@ -86,8 +86,9 @@ with sync_playwright() as p:
     if os.getenv('HUXLEY_LOCAL_CHROMIUM'):launch['executable_path']=os.environ['HUXLEY_LOCAL_CHROMIUM']
     browser=p.chromium.launch(**launch)
     page=browser.new_page(viewport={'width':1280,'height':850})
-    pages=[];map_errors=[];tiles=[]
+    pages=[];map_errors=[];tiles=[];image_chunks=[]
     page.on('pageerror',lambda error:pages.append(str(error)))
+    page.on('response',lambda response:image_chunks.append(response.url) if response.status==200 and re.search(r'/assets/N09E118-[^/]+\.js$',response.url) else None)
     page.on('console',lambda msg:map_errors.append(msg.text) if msg.type=='error' and ('huxley-building-' in msg.text or 'fill-extrusion' in msg.text) else None)
     page.route('https://tiles.openfreemap.org/styles/liberty',lambda route:route.fulfill(json=STYLE,headers={'access-control-allow-origin':'*'}))
     page.route('https://s3.amazonaws.com/elevation-tiles-prod/**',lambda route:route.fulfill(status=503,headers={'access-control-allow-origin':'*'}))
@@ -95,24 +96,39 @@ with sync_playwright() as p:
     page.goto(os.getenv('HUXLEY_BROWSER_URL','http://127.0.0.1:4173/'))
     expect(page.locator('#travel-status')).to_contain_text('Ready',timeout=45000)
     page.locator('#terrain').uncheck()
+    # Fixed geometric daytime makes comparison independent of runner clock.
+    page.locator('#sun-date').fill('2026-12-26T11:00')
+    page.locator('#sun-date').dispatch_event('change')
+    expect(page.locator('#sentinel-regional')).to_be_checked()
+    expect(page.locator('#sentinel-detail')).to_be_checked()
+    expect(page.locator('#sentinel-detail-note')).to_contain_text('Historical 2021')
     page.locator('.places').get_by_role('button',name='Puerto Princesa',exact=True).click()
     for _ in range(4):page.get_by_role('button',name='Zoom in').click();page.wait_for_timeout(300)
     expect(page.locator('#buildings').locator('..')).to_contain_text('illustrative wall/roof finishes')
     expect(page.locator('#buildings')).to_be_enabled()
+    # Keep authentic historical imagery enabled in this controlled geometry fixture.
+    # Require the source-derived regional lazy texture JS to load, then wait for paint.
+    for _ in range(30):
+        if image_chunks:break
+        page.wait_for_timeout(200)
+    assert image_chunks,'Puerto Princesa regional source texture not loaded'
     page.wait_for_timeout(1800)
     canvas=page.locator('canvas.maplibregl-canvas')
     box=canvas.bounding_box();assert box
     on=page.screenshot(clip=box)
+    Path('browser-building-material-fixture.png').write_bytes(on)
     colors=sampled(on)
     assert not any(r>220 and b>220 and g<40 for r,g,b in colors),'duplicate magenta provider extrusion visible'
     page.locator('#buildings').uncheck();page.wait_for_timeout(700)
     off=page.screenshot(clip=box)
-    change=changed(on,off);assert change>.006,change
+    Path('browser-building-material-off.png').write_bytes(off)
+    change=changed(on,off)
+    Path('browser-building-material-evidence.json').write_text(json.dumps({'kind':'controlled MVT, actual bundled Sentinel layer','changed_fraction':change,'image_chunks':image_chunks,'tiles':len(tiles),'page_errors':pages,'material_errors':map_errors},indent=2)+'\n')
+    assert change>.006,change
     page.locator('#buildings').check();page.wait_for_timeout(1000)
     restored=page.screenshot(clip=box)
     assert changed(restored,off)>.006
     assert changed(on,restored)<.015
     assert tiles and not pages and not map_errors,(tiles,pages,map_errors)
     print('native styled geometry toggle changed {:.2%} of canvas pixels with >15 RGB-channel difference'.format(change))
-    Path('browser-building-material-fixture.png').write_bytes(on)
     browser.close()
