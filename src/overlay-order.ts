@@ -5,10 +5,11 @@ export const overlayOrder=['huxley-dem-hillshade','huxley-nasa-satellite','huxle
 export const BATHYMETRY_LAYER_ID='huxley-offshore-bathymetry' as const;
 export const WATER_SURFACE_ID='huxley-water-surface-local' as const;
 export const regionalOverlayPrefix='huxley-sentinel-regional-';
+export const sentinelTownDetailPrefix='huxley-sentinel-town-detail-' as const;
 export const droneOverlayPrefix='huxley-drone-photo-';
 export const worldCoverOverlayPrefix='huxley-worldcover-2021-';
-type OrderedLayer=typeof BATHYMETRY_LAYER_ID|typeof WATER_SURFACE_ID|typeof overlayOrder[number]|`${typeof worldCoverOverlayPrefix}${string}`|`${typeof regionalOverlayPrefix}${string}`|`${typeof droneOverlayPrefix}${string}`;
-const rank=(id:string)=>id===BATHYMETRY_LAYER_ID?2.65:id===WATER_SURFACE_ID?2.75:id.startsWith(regionalOverlayPrefix)?1.5:id.startsWith(droneOverlayPrefix)?2.5:id.startsWith(worldCoverOverlayPrefix)?3:overlayOrder.indexOf(id as typeof overlayOrder[number]);
+type OrderedLayer=`${typeof sentinelTownDetailPrefix}${string}`|typeof BATHYMETRY_LAYER_ID|typeof WATER_SURFACE_ID|typeof overlayOrder[number]|`${typeof worldCoverOverlayPrefix}${string}`|`${typeof regionalOverlayPrefix}${string}`|`${typeof droneOverlayPrefix}${string}`;
+const rank=(id:string)=>id===BATHYMETRY_LAYER_ID?2.65:id===WATER_SURFACE_ID?2.75:id.startsWith(regionalOverlayPrefix)?1.5:id.startsWith(sentinelTownDetailPrefix)?2.25:id.startsWith(droneOverlayPrefix)?2.5:id.startsWith(worldCoverOverlayPrefix)?3:overlayOrder.indexOf(id as typeof overlayOrder[number]);
 export function isMappedWaterFill(layer:LayerSpecification): boolean{
  return layer.type==='fill'&&'source-layer' in layer&&layer['source-layer']==='water';
 }
