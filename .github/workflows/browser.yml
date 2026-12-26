@@ -28,6 +28,7 @@ jobs:
           python tests/browser/administrative.py
           python tests/browser/environmental-analysis.py
           python tests/browser/map-recovery.py
+          python tests/browser/immersive-camera.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -38,6 +39,7 @@ jobs:
             browser-administrative-fixture.png
             browser-environmental-fixture.png
             browser-map-recovery-fixture.png
+            browser-immersive-fixture.png
   live-provider:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qualify-live]'))
     runs-on: ubuntu-24.04
@@ -67,6 +69,9 @@ jobs:
       - name: Geographic provider qualification
         if: always() && steps.live_preview.outcome == 'success'
         run: python tests/browser/live-geography.py
+      - name: Immersive terrain camera qualification
+        if: always() && steps.live_preview.outcome == 'success'
+        run: HUXLEY_LIVE_BROWSER=1 python tests/browser/immersive-camera.py
       - name: Weather and marine provider qualification
         if: always() && steps.live_preview.outcome == 'success'
         run: python tests/browser/live-weather.py
@@ -83,3 +88,6 @@ jobs:
             live-weather-evidence.json
             live-weather-panel.png
             live-weather-invalidated.png
+            immersive-live-evidence.json
+            immersive-live-walk.png
+            immersive-live-flight.png
