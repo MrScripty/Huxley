@@ -58,12 +58,15 @@ with sync_playwright() as p:
     expect(page.locator('#travel-status')).to_contain_text('Ready',timeout=60000)
     page.locator('.places').get_by_role('button',name='Puerto Princesa',exact=True).click()
     page.wait_for_timeout(1600)
-    def set_time(value):
-        page.locator('#sun-date').fill(value);page.locator('#sun-date').dispatch_event('change');page.wait_for_timeout(1200)
+    def set_time(value,name):
+        page.locator('#sun-date').fill(value);page.locator('#sun-date').dispatch_event('change');page.wait_for_timeout(1600)
         expect(page.locator('#sun-note')).to_contain_text('Surface detail is decorative')
-        return page.locator('canvas.maplibregl-canvas').screenshot(timeout=40000)
-    morning=set_time('2026-12-25T08:30')
-    night=set_time('2026-12-25T01:00')
+        print(name,'input',page.locator('#sun-date').input_value(),'solar',page.locator('#sun-elev').inner_text(),'azimuth',page.locator('#sun-az').inner_text(),flush=True)
+        pixels=page.locator('canvas.maplibregl-canvas').screenshot(timeout=40000)
+        Path('browser-appearance-'+name+'.png').write_bytes(pixels)
+        return pixels
+    morning=set_time('2026-12-25T08:30','day')
+    night=set_time('2026-12-25T01:00','night')
     day,night_colors=png_colors(morning),png_colors(night)
     # Both actual framebuffer captures render source-masked water and varying
     # solar material. Tolerance does not require exact driver-dependent pixels.
@@ -71,8 +74,8 @@ with sync_playwright() as p:
     assert len(day_water)>len(day)*.12,(len(day_water),len(day))
     assert len(set(day_water))>12,len(set(day_water))
     changed=sum(any(abs(a-b)>15 for a,b in zip(x,y)) for x,y in zip(day,night_colors))/len(day)
+    print('day median',sorted(day)[len(day)//2],'night median',sorted(night_colors)[len(night_colors)//2], 'changed fraction:',changed,flush=True)
     assert changed>.15,changed
-    Path('browser-appearance-day.png').write_bytes(morning);Path('browser-appearance-night.png').write_bytes(night)
     print('Controlled actual framebuffer water pixels:',len(day_water),'unique water colors:',len(set(day_water)),'changed fraction:',changed)
     assert not errors,errors
     browser.close()
