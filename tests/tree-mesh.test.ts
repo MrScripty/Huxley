@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {treeMesh,MAX_TREE_MESH_VERTICES,type TreeInstance} from '../src/tree-mesh.ts';
-import {canopyInstances,buildCanopy,localCanopyBounds} from '../src/world.ts';
+import {canopyInstances,buildCanopy,localCanopyBounds,installVegetation} from '../src/world.ts';
 import {translateProjection} from '../src/tree-renderer.ts';
 import maplibregl from 'maplibre-gl';
 const tree:TreeInstance={x:0,y:0,z:0,radius:3,height:9,scale:1,seed:82,shape:'broadleaf'};
@@ -27,4 +27,19 @@ test('local horizon cap and source-derived elevation convert to conformal mercat
  assert.equal(canopyInstances(data,origin,()=>null).length,0);let sampled=0;const cap=canopyInstances(data,origin,()=>{sampled++;return 5;},5);assert.equal(sampled,5);assert.equal(cap.length,5);
  const grown=canopyInstances(data,origin,()=>125);assert.ok(grown.length>0);assert.ok(grown.every(t=>Math.abs(t.z/t.scale-125)<1e-4&&t.radius>1));
  const m=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];assert.deepEqual([...translateProjection(m,[.1,.2,2])].slice(12),[Math.fround(.1),Math.fround(.2),2,1]);
+});
+
+test('vegetation readiness depends on DEM and mapped polygons, not pending optional imagery',async()=>{
+ let sourceReady=false,enabled=true,elevationQueries=0,unrelated=false;const statuses:Array<[number,number]>=[];
+ const events=new Map<string,Function[]>(),layers=[{id:'wood',type:'fill',source:'openmaptiles','source-layer':'landcover'}];const polygon={geometry:{type:'Polygon',coordinates:[[[118.7,9.7],[118.701,9.7],[118.701,9.701],[118.7,9.701],[118.7,9.7]]]},properties:{class:'wood'}};
+ let custom:any;const map:any={addLayer:(l:any)=>{custom=l;},getStyle:()=>({layers}),getLayer:(id:string)=>id===custom?.id?custom:undefined,isStyleLoaded:()=>unrelated,getZoom:()=>18,getTerrain:()=>({source:'atlas-dem'}),getSource:(id:string)=>id==='atlas-dem'?{}:undefined,isSourceLoaded:()=>sourceReady,getBounds:()=>({getWest:()=>118.7,getSouth:()=>9.7,getEast:()=>118.701,getNorth:()=>9.701}),getCenter:()=>({lng:118.7005,lat:9.7005}),getCanvas:()=>({clientWidth:1000}),queryRenderedFeatures:()=>[polygon],queryTerrainElevation:()=>{elevationQueries++;return 12;},on:(k:string,f:Function)=>events.set(k,[...(events.get(k)??[]),f]),once:(k:string,f:Function)=>events.set(k,[...(events.get(k)??[]),f])}; 
+ const emit=(k:string,e?:unknown)=>{for(const f of events.get(k)??[])f(e);};
+ const wait=()=>new Promise(r=>setTimeout(r,420));
+ const set=installVegetation(map,()=>enabled,(a,b)=>statuses.push([a,b]));
+ await wait();assert.equal(elevationQueries,0);
+ sourceReady=true;emit('sourcedata',{sourceId:'atlas-dem',isSourceLoaded:true});await wait();assert.ok(elevationQueries>0);const n=elevationQueries;
+ // An idle after unrelated lazy raster settles must not trigger a duplicate geometry rebuild.
+ unrelated=true;emit('sourcedata',{sourceId:'satellite-image',isSourceLoaded:true});emit('idle');await wait();assert.equal(elevationQueries,n);
+ enabled=false;set();await wait();assert.deepEqual(statuses.at(-1),[0,0]);
+ emit('remove');
 });

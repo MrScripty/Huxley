@@ -106,11 +106,11 @@ export function canopyInstances(data:TreeCollection,origin:{x:number;y:number;z:
 export function installVegetation(map:GLMap,enabled:()=>boolean,status:(count:number,vertices:number)=>void=()=>{}):()=>void {
  const layer=new VegetationMeshLayer(VEGETATION_ID,status);status(0,0);
  map.addLayer(layer,map.getStyle().layers?.find(l=>l.type==='symbol')?.id);
- let prior='',terrainRevision=0;
+ let prior='',terrainRevision=0,contextLost=false;
  const clear=()=>{if(prior){prior='';layer.update([], [0,0,0],false);}};
  function refresh(){
-   if(!map.isStyleLoaded()||!enabled()||map.getZoom()<14.5||!map.getTerrain()||!map.getSource('atlas-dem')||!map.isSourceLoaded('atlas-dem')){clear();return;}
-   const style=map.getStyle(), cover=layers(style,'landcover');
+   if(contextLost||!enabled()||map.getZoom()<14.5||!map.getTerrain()||!map.getSource('atlas-dem')||!map.isSourceLoaded('atlas-dem')){clear();return;}
+   const style=map.getStyle();if(!style||!map.getLayer(VEGETATION_ID)){clear();return;}const cover=layers(style,'landcover');
    if(!cover.length){clear();return;}
    const excluded=[...layers(style,'building'),...layers(style,'water')];
    const land=map.queryRenderedFeatures({layers:cover});
@@ -133,12 +133,13 @@ export function installVegetation(map:GLMap,enabled:()=>boolean,status:(count:nu
    if(!e.isSourceLoaded)return;
    if(e.sourceId==='atlas-dem'){terrainRevision++;schedule();return;}
    const style=map.getStyle();
-   if(style.layers.some(l=>'source-layer' in l&&['landcover','water','building'].includes(l['source-layer']??'')&&'source' in l&&l.source===e.sourceId))schedule();
+   if(style?.layers.some(l=>'source-layer' in l&&['landcover','water','building'].includes(l['source-layer']??'')&&'source' in l&&l.source===e.sourceId))schedule();
  });
  map.on('terrain',()=>{terrainRevision++;schedule();});
  map.on('resize',schedule);
- map.on('webglcontextlost',()=>{if(timer!==undefined)clearTimeout(timer);timer=undefined;prior='';status(0,0);});
- map.on('webglcontextrestored',()=>{map.once('idle',()=>{if(!map.getLayer(VEGETATION_ID))map.addLayer(layer,map.getStyle().layers?.find(l=>l.type==='symbol')?.id);terrainRevision++;schedule();});});
+ map.on('idle',()=>{if(!prior&&enabled()&&map.getZoom()>=14.5)schedule();});
+ map.on('webglcontextlost',()=>{contextLost=true;if(timer!==undefined)clearTimeout(timer);timer=undefined;prior='';status(0,0);});
+ map.on('webglcontextrestored',()=>{map.once('idle',()=>{contextLost=false;if(!map.getLayer(VEGETATION_ID))map.addLayer(layer,map.getStyle().layers?.find(l=>l.type==='symbol')?.id);terrainRevision++;schedule();});});
  map.on('remove',()=>{if(timer!==undefined)clearTimeout(timer);});
  schedule();
  return schedule;
