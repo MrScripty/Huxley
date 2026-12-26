@@ -2,8 +2,9 @@ import type {Map as GLMap,LayerSpecification} from 'maplibre-gl';
 // Low-to-high: DEM shading, provider mapped water, optional photos/classes, roads/labels.
 // Leave provider water layer in its native position and only move our owned overlays.
 export const overlayOrder=['huxley-dem-hillshade','huxley-nasa-satellite','huxley-sentinel-detail-2021','huxley-worldcover-2021'] as const;
-type OrderedLayer=typeof overlayOrder[number];
-const rank=(id:string)=>overlayOrder.indexOf(id as OrderedLayer);
+export const regionalOverlayPrefix='huxley-sentinel-regional-';
+type OrderedLayer=typeof overlayOrder[number]|`${typeof regionalOverlayPrefix}${string}`;
+const rank=(id:string)=>id.startsWith(regionalOverlayPrefix)?1.5:overlayOrder.indexOf(id as typeof overlayOrder[number]);
 export function isMappedWaterFill(layer:LayerSpecification): boolean{
  return layer.type==='fill'&&'source-layer' in layer&&layer['source-layer']==='water';
 }
@@ -22,9 +23,10 @@ export function overlayBefore(layers:readonly LayerSpecification[],id:OrderedLay
 }
 /** Insert or repair optional overlay order irrespective of toggle order. */
 export function repairOverlays(map:GLMap){
- for(let i=overlayOrder.length-1;i>=0;i--){
-  const id=overlayOrder[i];if(!map.getLayer(id))continue;
-  const before=overlayBefore(map.getStyle().layers??[],id);
+ const owned=(map.getStyle().layers??[]).map(l=>l.id).filter(id=>rank(id)>=0).sort((a,b)=>rank(b)-rank(a));
+ for(const id of owned){
+  if(!map.getLayer(id))continue;
+  const before=overlayBefore(map.getStyle().layers??[],id as OrderedLayer);
   if(before&&before!==id)map.moveLayer(id,before);
  }
 }
