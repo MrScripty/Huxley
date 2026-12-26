@@ -1,3 +1,4 @@
+import {appendMlabCityPerformance} from './mlab-performance.ts'
 import {appendPalecoAreaReliability} from './paleco-reliability.ts'
 // Historical, household-level summary estimates. Public PSA data, CC BY 4.0.
 export const utilitySources={
@@ -30,6 +31,7 @@ export function attachUtilityStatistics(container:HTMLElement){
  const footer=document.createElement('p');footer.className='muted';footer.textContent='Source: Philippine Statistics Authority (CC BY 4.0). No current cell/fiber service maps, grid or water-system uptime, or live availability measurements are integrated.';container.append(footer)
  appendBarangaySignals(container)
  appendConnectivityReports(container)
+ appendMlabCityPerformance(container)
  appendPalecoAreaReliability(container)
 }
 
