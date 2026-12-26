@@ -1,5 +1,6 @@
 export type Source = {name:string,status:'mapped'|'on request'|'dated dataset'|'reference'|'unavailable',detail:string,url?:string};
 export const sources:Source[]=[
+{name:'Puerto Princesa freshwater catchments',status:'dated dataset',detail:'Eleven city catchment-area figures in hectares, 2024 published table; survey year not reported. Area only, not water volume, availability, rights or geometry.',url:'https://doi.org/10.3390/earth5040047'},
 {name:'El Nido modeled canopy height sample',status:'dated dataset',detail:'128×128 bounded historical Meta/WRI modeled source crop (~1.17 m ground sampling), source imagery 2016-12-12. Heights are estimated, not surveyed individual trees or current vegetation.',url:'https://registry.opendata.aws/dataforgood-fb-forests/'},
 {name:'Roads, settlements, waterways, land cover & building footprints',status:'mapped',detail:'OpenFreeMap vector tiles based on OpenStreetMap; volunteer mapping may omit features. Buildings use mapped render heights or provider defaults; trees are land-cover classes, not surveyed individuals.',url:'https://openfreemap.org/'},
 {name:'Terrain elevation',status:'mapped',detail:'AWS Terrain Tiles, Terrarium DEM; variable source dates and resolution. Real terrain with no vertical exaggeration. Surface estimates are not cadastral measurements.',url:'https://registry.opendata.aws/terrain-tiles/'},
