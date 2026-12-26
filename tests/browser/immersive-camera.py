@@ -34,6 +34,12 @@ with sync_playwright() as p:
     assert .5<walk['camera-agl']<4,walk
     assert abs(walk['camera-lat']-walk['subject-lat'])<.00003 and abs(walk['camera-lng']-walk['subject-lng'])<.00003,walk
     assert abs(walk['actual-pitch']-walk['target-pitch'])<1,walk
+    if not live:
+      page.locator('#terrain').uncheck()
+      expect(hud).to_have_text('Waiting for terrain-relative camera',timeout=10000)
+      page.locator('#terrain').check()
+      expect(hud).to_contain_text('First person',timeout=30000)
+      restored=snapshot(hud);assert .5<restored['camera-agl']<4,restored
     if live: page.screenshot(path='immersive-live-walk.png',timeout=40000)
     page.get_by_label('View',exact=True).select_option('third')
     expect(hud).to_contain_text('Third person',timeout=30000)

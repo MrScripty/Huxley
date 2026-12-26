@@ -119,7 +119,7 @@ function selectPoint(p:Point,event?:MapLayerMouseEvent){
 }
 function reportTravel(pose:Pose|null,actual:ActualPose|null){
  const hud=el('travel-hud'),out=el('travel-readout');hud.hidden=mode==='overview';
- if(!pose||!actual){out.textContent='Waiting for terrain-relative camera';delete out.dataset.cameraAgl;delete out.dataset.subjectLat;delete out.dataset.subjectLng;return;}
+ if(!pose||!actual){out.textContent='Waiting for terrain-relative camera';for(const key of Object.keys(out.dataset))delete out.dataset[key];return;}
  const agl=actual.cameraM-pose.groundM;
  out.textContent=`${pose.perspective==='first'?'First':'Third'} person · ${pose.mode} · camera ${agl.toFixed(1)} m above sampled terrain · pitch ${actual.pitch.toFixed(1)}°`;
  out.dataset.cameraAgl=String(agl);out.dataset.subjectLat=String(pose.subject.lat);out.dataset.subjectLng=String(pose.subject.lng);out.dataset.cameraLat=String(actual.camera.lat);out.dataset.cameraLng=String(actual.camera.lng);out.dataset.targetPitch=String(pose.requestedPitch);out.dataset.actualPitch=String(actual.pitch);
@@ -141,7 +141,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(b=>b.addEven
 document.querySelectorAll<HTMLButtonElement>('[data-place]').forEach(b=>b.addEventListener('click',()=>{const [lng,lat,zoom]=b.dataset.place!.split(',').map(Number);if(!navigation||!recovery.state().usable)return;navigation.pauseAtMap();if(zoom<10){modeSet('overview');fitMainlandOverview(map,mainlandFallback);selectPoint(initial);}else{jumpToDestination(map,lng,lat,zoom);selectPoint({lng,lat});}}));
 function toggleLayers(id:keyof typeof themes){const visible=el<HTMLInputElement>(id).checked?'visible':'none';for(const layer of map.getStyle().layers??[]){if('source-layer' in layer&&themes[id].includes(layer['source-layer']??''))map.setLayoutProperty(layer.id,'visibility',visible);}}
 for(const id of Object.keys(themes) as (keyof typeof themes)[])el(id).addEventListener('change',()=>{if(map?.isStyleLoaded())toggleLayers(id);});
-el('terrain').addEventListener('change',()=>{navigation?.pauseAtMap();if(map?.getSource('atlas-dem'))map.setTerrain(el<HTMLInputElement>('terrain').checked?{source:'atlas-dem',exaggeration:1}:null);updateProbe();});
+el('terrain').addEventListener('change',()=>{if(map?.getSource('atlas-dem'))map.setTerrain(el<HTMLInputElement>('terrain').checked?{source:'atlas-dem',exaggeration:1}:null);updateProbe();});
 el('buildings').addEventListener('change',()=>{if(map?.getLayer('atlas-buildings'))map.setLayoutProperty('atlas-buildings','visibility',el<HTMLInputElement>('buildings').checked?'visible':'none');});
 input.addEventListener('change',updateSun);el('flood-level').addEventListener('input',updateProbe);
 let profileStart:Point|undefined,profileEnd:Point|undefined;

@@ -62,7 +62,7 @@ export class Navigation {
       }else map.setBearing(bearing);
       return;
     }
-    if(!map.getTerrain()){this.status('Enable 3D terrain for terrain-relative travel.');this.poseDirty=false;this.report(null,null);return;}
+    if(!map.getTerrain()){this.status('Enable 3D terrain for terrain-relative travel.');this.poseDirty=true;this.report(null,null);return;}
     if(!this.position){const center=map.getCenter();this.position={lng:center.lng,lat:center.lat};this.bearing=map.getBearing();}
     let p=this.position;let roadState=this.roadState;const previous=p;let nextFlyAgl=this.flyAgl;
     if(this.mode==='drive'){
