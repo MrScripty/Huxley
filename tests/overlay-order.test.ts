@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type {Map as GLMap,LayerSpecification} from 'maplibre-gl';
-import {overlayBefore,repairOverlays,overlayOrder,isMappedWaterFill} from '../src/overlay-order.ts';
+import {overlayBefore,repairOverlays,overlayOrder,isMappedWaterFill,WATER_SURFACE_ID} from '../src/overlay-order.ts';
 const layer=(id:string,type:string,sourceLayer?:string):LayerSpecification=>({id,type,source:'test',...(sourceLayer?{'source-layer':sourceLayer}:{})}) as LayerSpecification;
 const buildMap=(initial:LayerSpecification[])=>{
  let layers=[...initial], moved:string[]=[];
@@ -69,4 +69,13 @@ test('water-only style orders late imagery above native water and below analytic
  repairOverlays(withAnalytic.map);
  assert.deepEqual(withAnalytic.order(),[bg.id,shade.id,water.id,river.id,nasa.id,regional.id,detail.id,cover.id,hazard.id,admin.id]);
  assert.ok(!withAnalytic.moved.includes(hazard.id));
+});
+
+test('local mapped-water surface remains above source photos and below analytic classes, roads and buildings',()=>{
+ const water=layer('water','fill','water'),road=layer('road','line','transportation'),building=layer('building','fill','building');
+ const [shade,nasa,detail,cover]=overlayOrder.map(id=>layer(id,'raster'));
+ const ripples=layer(WATER_SURFACE_ID,'raster'),drone=layer('huxley-drone-photo-pilot','raster'),hazard=layer('huxley-flood-screen-raster','raster');
+ const m=buildMap([water,ripples,road,building,hazard,drone,detail,cover,nasa,shade]);repairOverlays(m.map);const order=m.order();
+ assert.ok(order.indexOf(drone.id)<order.indexOf(ripples.id));assert.ok(order.indexOf(detail.id)<order.indexOf(ripples.id));
+ for(const l of [cover,road,building,hazard])assert.ok(order.indexOf(ripples.id)<order.indexOf(l.id));
 });

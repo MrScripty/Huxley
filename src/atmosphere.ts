@@ -1,9 +1,10 @@
 import {overlayBefore,repairOverlays} from './overlay-order.ts';
 import {installWaterMaterial,type RGB} from './scene-water.ts';
 import {groundShadowNotice,installBuildingGroundShadows} from './building-ground-shadow.ts';
+import {installWaterSurface,waterSurfaceNotice} from './water-surface.ts';
 import type {Map as GLMap,SkySpecification,LightSpecification} from 'maplibre-gl';
 export const SHADE_ID='huxley-dem-hillshade';
-export const atmosphereNotice='Illustrative daylight, mapped-water color and distance haze are driven by geometric solar position. Real DEM terrain is directionally shaded; authentic historical image textures may be displayed above native mapped water fills. There is no simulated water-surface detail: water may still drape over bathymetric geometry. No measured waves, measured atmospheric conditions, volumetric clouds, underwater lighting or physically based material calibration. '+groundShadowNotice;
+export const atmosphereNotice='Illustrative daylight, mapped-water color and distance haze are driven by geometric solar position. Real DEM terrain is directionally shaded; authentic historical image textures may be displayed above native mapped water fills. Illustrative water shading may drape over bathymetric geometry. No measured waves, measured atmospheric conditions, volumetric clouds, underwater lighting or physically based material calibration. '+groundShadowNotice+' '+waterSurfaceNotice;
 type Sun={elevation:number;azimuth:number};
 type Palette={sky:RGB;horizon:RGB;fog:RGB;light:RGB;water:RGB;background:RGB;intensity:number;shade:number;shadowAlpha:number;highlightAlpha:number};
 const palettes:{el:number;p:Palette}[]=[
@@ -45,6 +46,7 @@ export function installAtmosphere(map:GLMap,demSource='atlas-dem'): (sun:Sun,ter
  }
  const material=installWaterMaterial(map);
  const shadows=installBuildingGroundShadows(map);
+ const waterSurface=installWaterSurface(map);
  const background=map.getStyle().layers?.find(l=>l.type==='background'&&l.id==='background'&&!l.paint?.['background-pattern']);
  const originalBackground=background?map.getPaintProperty(background.id,'background-color'):undefined;
  let prior='';
@@ -53,7 +55,7 @@ export function installAtmosphere(map:GLMap,demSource='atlas-dem'): (sun:Sun,ter
   if(prior===next)return;prior=next;
   map.setSky(p.sky);map.setLight(p.light);shadows(sun,terrainEffects);
   if(background&&map.getLayer(background.id)){map.setPaintProperty(background.id,'background-color-transition',{duration:0,delay:0});map.setPaintProperty(background.id,'background-color',terrainEffects?p.background:originalBackground);}
-  material(p.water);
+  material(p.water);waterSurface(sun,terrainEffects);
   if(map.getLayer(SHADE_ID)){
     map.setPaintProperty(SHADE_ID,'hillshade-illumination-direction',p.direction);
     map.setPaintProperty(SHADE_ID,'hillshade-illumination-altitude',p.altitude);

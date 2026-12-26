@@ -85,7 +85,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(1000)
     def set_time(page,clip,value,name):
         page.locator('#sun-date').fill(value);page.locator('#sun-date').dispatch_event('change');page.wait_for_timeout(1600)
-        expect(page.locator('#sun-note')).to_contain_text('There is no simulated water-surface detail')
+        expect(page.locator('#sun-note')).to_contain_text('Illustrative water shading may drape over bathymetric geometry')
         print(name,'input',page.locator('#sun-date').input_value(),'solar',page.locator('#sun-elev').inner_text(),'azimuth',page.locator('#sun-az').inner_text(),flush=True)
         pixels=page.screenshot(clip=clip,scale='css',timeout=40000)
         assert struct.unpack('>II',pixels[16:24])==(clip['width'],clip['height'])
