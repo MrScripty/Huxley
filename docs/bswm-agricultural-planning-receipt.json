@@ -1,0 +1,60 @@
+{
+  "agency": "Department of Agriculture, Bureau of Soils and Water Management (BSWM), 2022 NPAAAD Map Series",
+  "seriesYear": 2022,
+  "reviewed": "2026-12-26",
+  "scope": "Municipality summaries, Palawan province; not current legal boundaries; no parcel-level or mapped-location data copied.",
+  "scale": "1:50,000; PRS92 UTM Zone 51N; source political boundaries non-authoritative",
+  "sheet": "Both sheet 2 of 4; not additive. Narra sheet 3 repeats the quantified total.",
+  "hosting": "URLs sit under 2025/05 publication directories; mapping series attribution is 2022; survey year for each underlying input not established.",
+  "urls": {
+    "Aborlan": "https://www.bswm.da.gov.ph/npaaad%26safdz/wp-content/uploads/2025/05/PALAWAN-NPAAAD_Aborlan-2.pdf#page=1",
+    "Narra": "https://www.bswm.da.gov.ph/npaaad%26safdz/wp-content/uploads/2025/05/PALAWAN-NPAAAD_Narra-2.pdf#page=1"
+  },
+  "program": "https://www.bswm.da.gov.ph/program/updating-npaaad-safdz/",
+  "verification": "Visual inspection of both official rendered PDF pages and their textual tables on 26 December 2026. No PDF/map artwork retained or redistributed. Numeric table values transcribed into independently worded categories and independent layout.",
+  "reuse": "Source map CC BY 4.0 text conflicts with BY-NC-SA icons and prose that restricts commercial use and requires identical derivative terms. No claim of permission for map redistribution; link only. This receipt cites limited published numerical facts, not expressive tables/map or proprietary vector data. Philippine IP Code RA8293 §175 (mere data): https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/4371.",
+  "categories": [
+    "irrigated",
+    "nonIrrigatedAlluvial",
+    "industrialCrops",
+    "fishery",
+    "fundedIrrigable",
+    "highland",
+    "fragile",
+    "forest",
+    "built",
+    "other"
+  ],
+  "values": {
+    "Aborlan": [
+      5402.45,
+      11825.91,
+      6322.61,
+      251.17,
+      0,
+      0,
+      0,
+      null,
+      null,
+      null
+    ],
+    "Narra": [
+      14112.66,
+      11426.2,
+      4036.08,
+      249.1,
+      0,
+      0,
+      0,
+      null,
+      null,
+      null
+    ]
+  },
+  "totals": {
+    "Aborlan": 23802.14,
+    "Narra": 29824.04
+  },
+  "unit": "hectares",
+  "missing": "Source prints dashes for miscellaneous/forest/built area; retained as null. Printed zeros in mapped classes are not absence claims, including visible fragile-class coloring despite printed zero."
+}
