@@ -1,0 +1,22 @@
+{
+  "source": "NASA Langley Research Center Prediction Of Worldwide Energy Resources (POWER), NASA Earth Science Division",
+  "query": "https://power.larc.nasa.gov/api/temporal/climatology/regional?latitude-min=8&latitude-max=13&longitude-min=116.5&longitude-max=121&parameters=ALLSKY_SFC_SW_DWN&community=RE&format=JSON",
+  "retrieved": "2026-12-26",
+  "apiVersion": "v2.10.2",
+  "sourceDataset": "SYN1DEG (CERES)",
+  "sourcePeriod": ["2001-01-01", "2025-12-31"],
+  "timeStandard": "LST",
+  "parameter": "ALLSKY_SFC_SW_DWN",
+  "sourceUnits": "kW-hr/m^2/day",
+  "nativeGridDegrees": [1, 1],
+  "returnedCellCenters": {"longitude": [116.5, 117.5, 118.5, 119.5, 120.5], "latitude": [8.5, 9.5, 10.5, 11.5, 12.5]},
+  "coverage": "Each cell center identifies its containing 1-degree WGS84 cell; west/south inclusive, east/north exclusive. No spatial interpolation, no local elevation adjustment. 25 source cells, 325 monthly/annual mean daily values; no missing in this snapshot.",
+  "fillValue": -999,
+  "sourceResponseSHA256": "f9c18b22d2ec40f84a18cd25c1ca696c796ed9a4433e37999c00007e8ede4a3d",
+  "sourceResponseBytes": 7984,
+  "transform": "None; exact source JSON response retained.",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "terms": "https://registry.opendata.aws/nasa-power/",
+  "citationGuide": "https://power.larc.nasa.gov/docs/referencing/",
+  "methodology": "https://power.larc.nasa.gov/docs/methodology/"
+}
