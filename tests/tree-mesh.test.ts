@@ -37,7 +37,7 @@ test('vegetation readiness depends on DEM and mapped polygons, not pending optio
  const wait=()=>new Promise(r=>setTimeout(r,420));
  const set=installVegetation(map,()=>enabled,(a,b)=>statuses.push([a,b]));
  await wait();assert.equal(elevationQueries,0);
- sourceReady=true;emit('sourcedata',{sourceId:'atlas-dem',isSourceLoaded:true});await wait();assert.ok(elevationQueries>0);const n=elevationQueries;
+ sourceReady=true;emit('sourcedata',{sourceId:'atlas-dem',isSourceLoaded:true});await wait();assert.ok(elevationQueries>0);await wait();const n=elevationQueries;
  // An idle after unrelated lazy raster settles must not trigger a duplicate geometry rebuild.
  unrelated=true;emit('sourcedata',{sourceId:'satellite-image',isSourceLoaded:true});emit('idle');await wait();assert.equal(elevationQueries,n);
  enabled=false;set();await wait();assert.deepEqual(statuses.at(-1),[0,0]);
