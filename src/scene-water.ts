@@ -59,6 +59,7 @@ export function installWaterMaterial(map:GLMap){
     if(!map.getLayer(w.id))continue;
     // Retain provider colors if it supplies a pattern not owned by us.
     if(w.paint?.['fill-pattern'])continue;
+    map.setPaintProperty(w.id,'fill-color-transition',{duration:0,delay:0});
     map.setPaintProperty(w.id,'fill-color',color);
     const overlay=waterTextureLayer(w);
     if(!initialized&&!map.getLayer(overlay.id)){
@@ -67,7 +68,7 @@ export function installWaterMaterial(map:GLMap){
     }
    }
   }
-  for(const stream of streams)if(map.getLayer(stream.id)&&stream.type==='line'&&!stream.paint?.['line-pattern'])map.setPaintProperty(stream.id,'line-color',color);
+  for(const stream of streams)if(map.getLayer(stream.id)&&stream.type==='line'&&!stream.paint?.['line-pattern']){map.setPaintProperty(stream.id,'line-color-transition',{duration:0,delay:0});map.setPaintProperty(stream.id,'line-color',color);}
   initialized=true;
  };
 }
