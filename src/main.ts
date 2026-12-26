@@ -37,6 +37,7 @@ import {attachAirPassengerStatistics} from './air-passenger-statistics';
 import {mountHydrologyPanel} from './hydrology/panel';
 import {mountHydraulicPanel} from './hydrology/hydraulic-panel';
 import {mountHistoricalTidePanel} from './hydrology/tide-panel';
+import {mountCanopyPreview} from './el-nido-canopy';
 import {mountOpportunityContext} from './opportunity-context';
 import {mountDailySolarPanel} from './solar/panel';
 import {samplePath,renderProfile,profileNotice} from './terrain-profile';
@@ -78,6 +79,7 @@ void mountSocioeconomic(el('economy'));
 attachMaritimeStatistics(el('ports'),(lng,lat)=>{if(!navigation)return;navigation.pauseAtMap();jumpToDestination(map,lng,lat,13);selectPoint({lng,lat});});
 attachUtilityStatistics(el('utilities'));
 renderBiodiversity(el('biodiversity'));
+const canopyPreview=mountCanopyPreview(document.querySelector('aside')!,()=>point);
 attachFisheriesStatistics(el('fisheries'));
 void mountResources(el('resources'));
 attachBusinessTourism(el('business-tourism'));
@@ -116,7 +118,7 @@ function updateProbe(){
  const l=Number(el<HTMLInputElement>('flood-level').value);write('level',l+' m');write('flood-result',screening(terrain,l));updateSun();
 }
 function selectPoint(p:Point,event?:MapLayerMouseEvent){
-  point=p;livePanel.pointChanged();geologyPanel.pointChanged();
+  point=p;livePanel.pointChanged();geologyPanel.pointChanged();canopyPreview.pointChanged();
   if(!marker)marker=new maplibregl.Marker({color:'#f2b45d'}).setLngLat([p.lng,p.lat]).addTo(map);else marker.setLngLat([p.lng,p.lat]);
   write('feature','Map point');write('feature-source','No mapped feature selected.');
   if(event){const f=pickFeature(map.queryRenderedFeatures(event.point));if(f){const props=f.properties??{};if(f.sourceLayer==='building'||f.layer.id==='atlas-buildings'){const b=describeBuilding(props);write('feature',b.title);write('feature-source',b.description);}else{write('feature',String(props.name??props.class??props.type));write('feature-source','Mapped feature · '+String(f.sourceLayer??f.layer.id));}}}
