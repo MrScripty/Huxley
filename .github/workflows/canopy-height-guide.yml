@@ -6,6 +6,9 @@ on:
       - 'src/main.ts'
       - 'src/tree-mesh.ts'
       - 'src/canopy-height-guide.ts'
+      - 'src/canopy-placement-guide.ts'
+      - 'src/canopy-obstacles.ts'
+      - 'src/el-nido-canopy-placement-data.ts'
       - 'src/el-nido-canopy-guide-data.ts'
       - 'tests/browser/canopy-guide.py'
       - '.github/workflows/canopy-height-guide.yml'
@@ -16,6 +19,9 @@ on:
       - 'src/main.ts'
       - 'src/tree-mesh.ts'
       - 'src/canopy-height-guide.ts'
+      - 'src/canopy-placement-guide.ts'
+      - 'src/canopy-obstacles.ts'
+      - 'src/el-nido-canopy-placement-data.ts'
       - 'src/el-nido-canopy-guide-data.ts'
       - 'tests/browser/canopy-guide.py'
       - '.github/workflows/canopy-height-guide.yml'
@@ -51,4 +57,5 @@ jobs:
           path: |
             canopy-guide-source.png
             canopy-guide-fallback.png
+            canopy-guide-height-only.png
             canopy-guide-evidence.json
