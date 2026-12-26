@@ -1,3 +1,4 @@
+import {mountAirportWeather} from './airport-weather.ts';
 // Official public WMO-core station snapshot; browser requests only own static artifact.
 export const stationPolicy='https://wmo.int/wmo-unified-data-policy';
 const fields={air_temperature:{label:'Air temperature',unit:'Celsius',min:-273.15,max:80},dewpoint_temperature:{label:'Dew point',unit:'Celsius',min:-273.15,max:80},relative_humidity:{label:'Relative humidity',unit:'%',min:0,max:100},pressure_reduced_to_mean_sea_level:{label:'Sea-level pressure',unit:'hPa',min:800,max:1100},horizontal_visibility:{label:'Visibility',unit:'m',min:0,max:100000}} as const;
@@ -29,8 +30,9 @@ export function attachObservedWeather(container:HTMLElement){
  const output=document.createElement('div');output.setAttribute('role','status');output.textContent='Loading dated station snapshot…';
  const policy=document.createElement('a');policy.href=stationPolicy;policy.textContent='WMO core data policy';policy.rel='noopener noreferrer';policy.target='_blank';
  section.append(title,note,output,policy);container.append(section);
+ const disposeAirport=mountAirportWeather(container);
  let current:StationSnapshot|undefined,timer:ReturnType<typeof setInterval>|undefined;const controller=new AbortController();
  function render(){if(!current)return;const s=current;output.replaceChildren();const p=document.createElement('p');p.textContent=stationAgeLabel(s)+' • observed '+s.observedAt+' • retrieved '+s.retrievedAt+' • station '+s.latitude+', '+s.longitude;output.append(p);const list=document.createElement('ul');for(const r of s.readings){const li=document.createElement('li');li.textContent=r.label+': '+r.value.toLocaleString()+' '+r.unit;list.append(li)}output.append(list);const a=document.createElement('a');a.href=s.source;a.textContent='Official PAGASA WIS2 source and date query';a.target='_blank';a.rel='noopener noreferrer';output.append(a)}
  fetch(new URL('./data/pagasa-station-observation.json',document.baseURI),{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(5000)])}).then(response=>{if(!response.ok)throw Error('HTTP '+response.status);return response.json()}).then(raw=>{if(controller.signal.aborted)return;current=parseStationSnapshot(raw);render();timer=setInterval(render,60000)}).catch(()=>{if(!controller.signal.aborted)output.textContent='Dated station snapshot unavailable; no observed current conditions inferred.'});
- return ()=>{controller.abort();if(timer!==undefined)clearInterval(timer);section.remove()};
+ return ()=>{disposeAirport();controller.abort();if(timer!==undefined)clearInterval(timer);section.remove()};
 }
