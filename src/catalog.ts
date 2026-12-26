@@ -15,6 +15,7 @@ export const sources:Source[]=[
 {name:'Household internet and utility statistics',status:'dated dataset',detail:'2020 household service indicators. Not live fiber or cell coverage.'},
 {name:'Public Wi-Fi programme availability',status:'dated dataset',detail:'DICT programme snapshots reported by government PIA in February and July 2026; aggregate site counts and public-school launch, not coverage or uptime.',url:'https://pia.gov.ph/news/dict-launches-digital-bayanihan-caravan-in-palawan/'},
 {name:'Power connection statistics',status:'dated dataset',detail:'NEA 2024 annual electrification totals for local cooperatives. Connections are not reliability, uptime or a wiring map.',url:'https://nea.gov.ph/wp-content/uploads/2025/09/NEA-2024-Annual-Report_compressed-2.pdf#page=57'},
+{name:'Historical PALECO interruption indices',status:'dated dataset',detail:'2025 provider-reported SAIFI, SAIDI and MAIFI by five reporting areas and three categories. No live uptime or municipality-level decomposition; SAIDI unit omitted in area table.',url:'https://paleco.net/paleco/wp-content/uploads/2026/05/PALECOs-44th-AGMA-Souvenir-Program.pdf#page=26'},
 {name:'Utility infrastructure & reliability',status:'unavailable',detail:'No verified current grid, water, cell/fiber coverage or reliability feed.'},
 {name:'Historical tax zonal values',status:'dated dataset',detail:'Selected BIR 2017 values, not current market price or appraisal.'},
 {name:'Market property values',status:'unavailable',detail:'No verified comprehensive sale or appraisal dataset.'},
