@@ -42,6 +42,7 @@ jobs:
           name: browser-smoke
           path: |
             browser-smoke.png
+            browser-mlab-city.png
             browser-mobile-fixture.png
             browser-administrative-fixture.png
             browser-environmental-fixture.png
