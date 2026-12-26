@@ -26,3 +26,11 @@ export function fitMainlandOverview(map:GLMap,bounds:Bounds=mainlandFallback,dur
  const canvas=map.getCanvas(),pad=Math.max(24,Math.min(70,Math.floor(Math.min(canvas.clientWidth,canvas.clientHeight)*.08)));
  map.fitBounds(bounds,{padding:pad,bearing:0,pitch:0,duration,maxZoom:9});
 }
+
+/** Explicit destination selection jumps directly to the target. It avoids loading every intermediate
+ * zoom/pitch level across a far flight and does not alter continuous manual navigation. */
+export function jumpToDestination(map:GLMap,lng:number,lat:number,zoom:number){
+ if(![lng,lat,zoom].every(Number.isFinite)||Math.abs(lng)>180||Math.abs(lat)>85||zoom<0||zoom>22)throw Error('Invalid destination');
+ map.stop();
+ map.jumpTo({center:[lng,lat],zoom,pitch:42});
+}
