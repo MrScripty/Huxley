@@ -2,7 +2,7 @@ import {overlayBefore,repairOverlays} from './overlay-order.ts';
 import {installWaterMaterial,type RGB} from './scene-water.ts';
 import type {Map as GLMap,SkySpecification,LightSpecification} from 'maplibre-gl';
 export const SHADE_ID='huxley-dem-hillshade';
-export const atmosphereNotice='Illustrative daylight, surface textures and distance haze are driven by geometric solar position. Mapped water uses a seamless procedural surface material and real DEM terrain is directionally shaded; water may still drape over bathymetric geometry. Surface detail is decorative, not measured waves. No cast shadows, measured atmospheric conditions, volumetric clouds, underwater lighting or physically based material calibration.';
+export const atmosphereNotice='Illustrative daylight, mapped-water color and distance haze are driven by geometric solar position. Real DEM terrain is directionally shaded; authentic historical image textures may be displayed above native mapped water fills. There is no simulated water-surface detail: water may still drape over bathymetric geometry. No measured waves, cast shadows, measured atmospheric conditions, volumetric clouds, underwater lighting or physically based material calibration.';
 type Sun={elevation:number;azimuth:number};
 type Palette={sky:RGB;horizon:RGB;fog:RGB;light:RGB;water:RGB;background:RGB;intensity:number;shade:number;shadowAlpha:number;highlightAlpha:number};
 const palettes:{el:number;p:Palette}[]=[
@@ -51,7 +51,7 @@ export function installAtmosphere(map:GLMap,demSource='atlas-dem'): (sun:Sun,ter
   if(prior===next)return;prior=next;
   map.setSky(p.sky);map.setLight(p.light);
   if(background&&map.getLayer(background.id)){map.setPaintProperty(background.id,'background-color-transition',{duration:0,delay:0});map.setPaintProperty(background.id,'background-color',terrainEffects?p.background:originalBackground);}
-  material(p.water,sun.elevation,p.direction);
+  material(p.water);
   if(map.getLayer(SHADE_ID)){
     map.setPaintProperty(SHADE_ID,'hillshade-illumination-direction',p.direction);
     map.setPaintProperty(SHADE_ID,'hillshade-illumination-altitude',p.altitude);
