@@ -20,7 +20,7 @@ export const sources:Source[]=[
 {name:'Utility infrastructure & reliability',status:'unavailable',detail:'No verified current grid, water, cell/fiber coverage or reliability feed.'},
 {name:'Historical tax zonal values',status:'dated dataset',detail:'Selected BIR 2017 values, not current market price or appraisal.'},
 {name:'Market property values',status:'unavailable',detail:'No verified comprehensive sale or appraisal dataset.'},
-{name:'Satellite land cover',status:'dated dataset',detail:'ESA WorldCover 2021 bounded regional preview, generalized to 500m; not current or full-island coverage.',url:'https://zenodo.org/records/7254221'},
+{name:'Satellite land cover',status:'dated dataset',detail:'ESA WorldCover 2021 bounded mainland preview, native 10 m land-cover classes aggregated to 100 m projected cells. Not current, not complete offshore coverage or a vegetation survey.',url:'https://zenodo.org/records/7254221'},
 {name:'Port activity',status:'dated dataset',detail:'PPA January–June 2025 cargo, passenger movements and ship call office totals for selected ports; not live positions.',url:'https://ppa.com.ph/'},
 {name:'Historical air passenger movements',status:'dated dataset',detail:'CAAP annual commercial passenger movements at three airports, 2024–2025; not passenger identities or flight tracks.',url:'https://caap.gov.ph/'},
 {name:'Live vessel tracking',status:'unavailable',detail:'No integrated reusable live AIS provider; do not mistake port locations for current ship tracks.'},
