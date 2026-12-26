@@ -30,6 +30,7 @@ import {installSatellite,defaultSatelliteDate,satelliteDetails} from './satellit
 import {installSentinelDetail,sentinelDetailInfo} from './sentinel-detail';
 import {updateSceneTextureBrightness} from './scene-texture';
 import {installRegionalSentinel,regionalSentinelInfo} from './sentinel-regional';
+import {installDroneTexture,droneTextures,droneTextureNotice,droneTextureCredit,droneItemUrl} from './drone-texture';
 import {attachObservedWeather} from './observed-weather';
 import {attachElectricConnections} from './electric-connections';
 import {mountClimatePanel} from './climate/normals';
@@ -83,6 +84,9 @@ attachObservedWeather(el('live-feeds'));
 write('sentinel-credit',sentinelDetailInfo.attribution);
 write('sentinel-regional-credit',regionalSentinelInfo.attribution);write('sentinel-regional-note',regionalSentinelInfo.notice);
 write('sentinel-detail-note',sentinelDetailInfo.notice);
+const droneControl=document.createElement('div');droneControl.innerHTML='<label class="toggle"><input id="drone-texture" type="checkbox" checked/>Local drone photography · ~0.6–0.8 m preview</label><div id="drone-places"></div><p id="drone-texture-status" class="muted" role="status">Preparing local imagery.</p><p class="muted" id="drone-texture-note"></p><div id="drone-credits" class="muted"></div>';el('sentinel-credit').after(droneControl);write('drone-texture-note',droneTextureNotice);
+for(const tile of droneTextures){const button=document.createElement('button');button.type='button';button.id='drone-place-'+tile.id;button.textContent='Visit '+tile.name;el('drone-places').append(button);button.addEventListener('click',()=>{if(!navigation||!recovery.state().usable)return;modeSet('overview');navigation.pauseAtMap();jumpToDestination(map,tile.center.lng,tile.center.lat,17);selectPoint(tile.center);});const credit=document.createElement('p'),link=document.createElement('a');link.href=droneItemUrl(tile);link.target='_blank';link.rel='noopener noreferrer';link.textContent=tile.name+' source record';credit.append(document.createTextNode(droneTextureCredit(tile)+' '),link);el('drone-credits').append(credit);}
+
 void mountSocioeconomic(el('economy'));
 attachMaritimeStatistics(el('ports'),(lng,lat)=>{if(!navigation)return;navigation.pauseAtMap();jumpToDestination(map,lng,lat,13);selectPoint({lng,lat});});
 attachUtilityStatistics(el('utilities'));
@@ -196,6 +200,7 @@ map.on('load',()=>{
  const detailBox=el<HTMLInputElement>('sentinel-detail'),detail=installSentinelDetail(map,message=>write('sentinel-detail-note',message));
  const changeDetail=()=>{try{detail(detailBox.checked);}catch(e){write('sentinel-detail-note','Sentinel-2 sample unavailable: '+String(e));}};
  detailBox.addEventListener('change',changeDetail);if(detailBox.checked)changeDetail();
+ const droneBox=el<HTMLInputElement>('drone-texture'),drone=installDroneTexture(map,message=>write('drone-texture-status',message));droneBox.addEventListener('change',()=>drone(droneBox.checked));if(droneBox.checked)drone(true);
  satBox.addEventListener('change',changeSatellite);satDate.addEventListener('change',changeSatellite);if(satBox.checked)changeSatellite();
  mountConservationPanel(document.querySelector('aside')!,map);mountPoiExplorer(map,document.querySelector('aside')!);
  const wc=installWorldCover(map,message=>write('worldcover-status',message));

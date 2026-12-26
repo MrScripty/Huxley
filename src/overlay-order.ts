@@ -3,9 +3,10 @@ import type {Map as GLMap,LayerSpecification} from 'maplibre-gl';
 // Leave provider water layer in its native position and only move our owned overlays.
 export const overlayOrder=['huxley-dem-hillshade','huxley-nasa-satellite','huxley-sentinel-detail-2021','huxley-worldcover-2021'] as const;
 export const regionalOverlayPrefix='huxley-sentinel-regional-';
+export const droneOverlayPrefix='huxley-drone-photo-';
 export const worldCoverOverlayPrefix='huxley-worldcover-2021-';
-type OrderedLayer=typeof overlayOrder[number]|`${typeof worldCoverOverlayPrefix}${string}`|`${typeof regionalOverlayPrefix}${string}`;
-const rank=(id:string)=>id.startsWith(regionalOverlayPrefix)?1.5:id.startsWith(worldCoverOverlayPrefix)?3:overlayOrder.indexOf(id as typeof overlayOrder[number]);
+type OrderedLayer=typeof overlayOrder[number]|`${typeof worldCoverOverlayPrefix}${string}`|`${typeof regionalOverlayPrefix}${string}`|`${typeof droneOverlayPrefix}${string}`;
+const rank=(id:string)=>id.startsWith(regionalOverlayPrefix)?1.5:id.startsWith(droneOverlayPrefix)?2.5:id.startsWith(worldCoverOverlayPrefix)?3:overlayOrder.indexOf(id as typeof overlayOrder[number]);
 export function isMappedWaterFill(layer:LayerSpecification): boolean{
  return layer.type==='fill'&&'source-layer' in layer&&layer['source-layer']==='water';
 }
@@ -21,7 +22,7 @@ export function overlayBefore(layers:readonly LayerSpecification[],id:OrderedLay
  if(higher)return higher.id;
  // Keep surface imagery underneath both roads and structure geometry. A
  // sparse/provider-specific style may not expose a transportation layer.
- const aboveSurface=(l:LayerSpecification)=>l.type==='symbol'||('source-layer' in l&&['transportation','building'].includes(l['source-layer']??''))||l.id==='huxley-vegetation'||l.id==='huxley-geology'||['huxley-flood-','huxley-rain-depth-','huxley-administrative-','huxley-conservation-'].some(prefix=>l.id.startsWith(prefix));
+ const aboveSurface=(l:LayerSpecification)=>l.type==='symbol'||('source-layer' in l&&['transportation','building'].includes(l['source-layer']??''))||l.id==='huxley-vegetation'||l.id==='huxley-building-ground-shadow'||l.id==='huxley-historical-building-height'||l.id==='huxley-geology'||['huxley-flood-','huxley-rain-depth-','huxley-administrative-','huxley-conservation-'].some(prefix=>l.id.startsWith(prefix));
  return layers.find(aboveSurface)?.id;
 }
 /** Insert or repair optional overlay order irrespective of toggle order. */
