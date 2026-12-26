@@ -1,3 +1,4 @@
+import {landDensity,landDensitySource,landAreaBasis,densityDate} from './land-resource-snapshot.ts';
 import type {ResourceData} from './opportunity-context';
 type Source={id:string;title:string;url:string;release:string;license:string};
 type Population={id:string;name:string;level:string;value:number;sourceId:string};
@@ -41,6 +42,8 @@ export function compareAreas(d:AreaDataset,resources:ResourceData|undefined,firs
  const pair=(label:string,metric:(a:Population)=>Value|null):Row=>({label,first:metric(first),second:metric(second)});
  const rows=[
  pair('Population (2024 census)',a=>value(a.value,'persons',d.population.asOf,'official census',unique(d.sources,s=>s.id===a.sourceId))),
+ pair('Land area (official 2019 denominator)',a=>{const row=landDensity(a.id,a.value,d.population.asOf);return row?value(row.areaKm2,'km²','2019',landAreaBasis,landDensitySource):null;}),
+ pair('Population density (2024 census)',a=>{const row=landDensity(a.id,a.value,d.population.asOf);return row?value(row.peoplePerKm2,'persons/km²',densityDate,'PSA published rounded value using 2019 land masterlist',landDensitySource):null;}),
  pair('Real GDP',a=>econMetric(d,a,'realGdpPhp')),
  pair('Real GDP per capita',a=>econMetric(d,a,'gdpPerCapitaPhp')),
  pair('Agriculture, forestry and fisheries',a=>share(d,a,'agriculture_forestry_fishing')),
