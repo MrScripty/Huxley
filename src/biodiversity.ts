@@ -26,6 +26,41 @@ export const habitatGuide=[
  {class:'Mangroves',context:'Coastal woody wetlands can support juvenile fish and shoreline protection. A mapped class does not establish condition, species or legal zoning.'},
  {class:'Permanent water',context:'Water cover alone cannot distinguish coral, seagrass, deep ocean or ecosystem quality.'}
 ] as const;
+/** Dated public aggregate only. No individual records, map points, sensitive species or observer metadata. */
+export const birdObservationSnapshot={
+ source:'Cornell Lab of Ornithology, EOD – eBird Observation Dataset (Imani et al., 2026), via GBIF',
+ doi:'https://doi.org/10.15468/aomfnb',
+ license:'CC BY 4.0',
+ licenseUrl:'https://creativecommons.org/licenses/by/4.0/',
+ retrieved:'2026-12-26',
+ scope:'Philippines records with publisher-supplied state/province = Palawan, not boundary-filtered; Puerto Princesa inclusion is not independently resolved.',
+ unit:'bird occurrence records',
+ query:'https://api.gbif.org/v1/occurrence/search?limit=0&country=PH&stateProvince=Palawan&license=CC_BY_4_0&year=2020,2026&occurrenceStatus=PRESENT&datasetKey=4fa7b334-ce0d-4e88-aaae-2e0c138d049e&facet=year&facet=basisOfRecord&facet=classKey&facetLimit=20',
+ total:60001,
+} as const;
+export const birdObservationYears:readonly {year:number;records:number|null}[]=[
+ {year:2020,records:5701},{year:2021,records:3049},{year:2022,records:5649},
+ {year:2023,records:12434},{year:2024,records:15561},{year:2025,records:17607},
+ {year:2026,records:null},
+];
+export const birdObservationNotice='Counts reflect indexed human-observation occurrence records, influenced by reporting effort and database updates. They are not unique birds, census abundance, species richness, or evidence of wildlife population change. 2026 was not indexed under this filter at retrieval; this does not mean zero sightings.';
+export function renderBirdObservations(container:HTMLElement,doc:Document=container.ownerDocument){
+ const section=doc.createElement('section');section.id='bird-observation-effort';
+ const heading=doc.createElement('h3');heading.textContent='Bird observation coverage';section.append(heading);
+ const scope=doc.createElement('p');scope.textContent=birdObservationSnapshot.scope;section.append(scope);
+ const total=doc.createElement('p');total.textContent=birdObservationSnapshot.total.toLocaleString('en-PH')+' indexed bird occurrence records (2020–25).';section.append(total);
+ const table=doc.createElement('table');table.setAttribute('aria-label','Annual indexed bird occurrence records');table.style.width='100%';
+ const header=table.createTHead().insertRow();
+ for(const label of ['Year','Indexed records']){const th=doc.createElement('th');th.scope='col';th.textContent=label;header.append(th);}
+ const body=table.createTBody();
+ for(const item of birdObservationYears){const row=body.insertRow();const th=doc.createElement('th');th.scope='row';th.textContent=String(item.year);row.append(th);const td=row.insertCell();td.textContent=item.records===null?'Not indexed':item.records.toLocaleString('en-PH');}
+ section.append(table);
+ const notice=doc.createElement('p');notice.textContent=birdObservationNotice;section.append(notice);
+ const credit=doc.createElement('p');credit.textContent=birdObservationSnapshot.source+'. Retrieved '+birdObservationSnapshot.retrieved+'. ';
+ for(const [title,url] of [['Dataset DOI',birdObservationSnapshot.doi],[birdObservationSnapshot.license,birdObservationSnapshot.licenseUrl],['Aggregate query',birdObservationSnapshot.query]]){const link=doc.createElement('a');link.textContent=title;link.href=url;link.target='_blank';link.rel='noopener noreferrer';credit.append(link,doc.createTextNode(' · '));}
+ section.append(credit);container.append(section);
+}
+
 export function renderBiodiversity(container:HTMLElement,doc:Document=container.ownerDocument){
  container.replaceChildren();
  const intro=doc.createElement('p');intro.textContent=biodiversityNotice;container.append(intro);
@@ -38,4 +73,5 @@ export function renderBiodiversity(container:HTMLElement,doc:Document=container.
   dl.append(dt,dd);
  }
  container.append(dl);
+ renderBirdObservations(container,doc);
 }
