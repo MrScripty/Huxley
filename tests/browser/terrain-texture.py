@@ -56,7 +56,8 @@ if __name__=='__main__':
         page.locator('#sentinel-regional').check();page.locator('#sentinel-detail').check()
         date.fill('2026-06-21T00:00');date.dispatch_event('change')
         page.wait_for_function("Number(document.querySelector('#sun-elev').textContent.replace('°',''))<-18",timeout=30000)
-        page.wait_for_timeout(1000)
+        # Terrain's render-to-texture cache applies zero-transition paint on style update.
+        page.wait_for_timeout(1400)
         night=page.screenshot(clip=box);Path('browser-terrain-night.png').write_bytes(night)
         night_change=difference(rgb_samples(day),rgb_samples(night));assert night_change>=.05,night_change
         assert not errors,errors
