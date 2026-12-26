@@ -1,0 +1,66 @@
+{
+  "retrieved": "2026-12-26",
+  "source": "Cornell Lab of Ornithology",
+  "citation": "Imani J, Audette C, Auer T, Barker S, Barry J, Charnoky M, Crowley C, Curtis J, Davies I, Davis C, Diaz R, Feinberg S, Fink D, Ganger J, Garrett J, Hanks C, Hayes M, Hochachka W, Iliff M, Jordan A, Long T, Morris W, Morrow S, Oldham L, Padilla Obregon F, Robinson O, Rodewald A, Schloss M, Sims B, Smith A, Smith J, Smith M, Stillman A, Stokowski M, Strimas-Mackey M, Sullivan B, Tedeschi A, Weber D, Wolf H, Wood C (2026). EOD – eBird Observation Dataset. Cornell Lab of Ornithology. Sampling event dataset https://doi.org/10.15468/aomfnb accessed via GBIF.org on 2026-12-26.",
+  "datasetId": "4fa7b334-ce0d-4e88-aaae-2e0c138d049e",
+  "datasetMetadataUrl": "https://api.gbif.org/v1/dataset/4fa7b334-ce0d-4e88-aaae-2e0c138d049e",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "query": "https://api.gbif.org/v1/occurrence/search?limit=0&country=PH&stateProvince=Palawan&license=CC_BY_4_0&year=2020,2026&occurrenceStatus=PRESENT&datasetKey=4fa7b334-ce0d-4e88-aaae-2e0c138d049e&facet=year&facet=basisOfRecord&facet=classKey&facetLimit=20",
+  "response": {
+    "offset": 0,
+    "limit": 0,
+    "endOfRecords": false,
+    "count": 60001,
+    "results": [],
+    "facets": [
+      {
+        "field": "BASIS_OF_RECORD",
+        "counts": [
+          {
+            "name": "HUMAN_OBSERVATION",
+            "count": 60001
+          }
+        ]
+      },
+      {
+        "field": "YEAR",
+        "counts": [
+          {
+            "name": "2025",
+            "count": 17607
+          },
+          {
+            "name": "2024",
+            "count": 15561
+          },
+          {
+            "name": "2023",
+            "count": 12434
+          },
+          {
+            "name": "2020",
+            "count": 5701
+          },
+          {
+            "name": "2022",
+            "count": 5649
+          },
+          {
+            "name": "2021",
+            "count": 3049
+          }
+        ]
+      },
+      {
+        "field": "CLASS_KEY",
+        "counts": [
+          {
+            "name": "212",
+            "count": 60001
+          }
+        ]
+      }
+    ]
+  },
+  "transform": "Reorder YEAR facet ascending; retain missing 2026 as null. All matches are HUMAN_OBSERVATION and class key 212 (Aves). No record-level data collected."
+}
