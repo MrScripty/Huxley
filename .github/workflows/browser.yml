@@ -61,6 +61,8 @@ jobs:
             vegetation-enabled-fixture.png
             vegetation-disabled-fixture.png
             vegetation-enabled-source.png
+            vegetation-enabled-native-source.png
+            vegetation-disabled-native-source.png
             vegetation-disabled-source.png
             vegetation-controlled-source-evidence.json
   live-provider:
