@@ -1,0 +1,35 @@
+{
+  "report": "Simpson et al. (2024), Nearshore Marine Benthic Features of Palawan Municipalities, The Philippines; University of Sydney / PCSD; ISBN 978-971-0475-43-8",
+  "reportUrl": "https://pkp-new.pcsd.gov.ph/wp-content/uploads/2025/02/Palawan_SDB_report_2024_FINAL-3.pdf#page=96",
+  "methodsUrl": "https://pkp-new.pcsd.gov.ph/wp-content/uploads/2025/02/Palawan_SDB_report_2024_FINAL-3.pdf#page=6",
+  "catalogUrl": "https://pcsd-geonode.org/",
+  "page": 96,
+  "table": 64,
+  "studyYear": 2024,
+  "sourceDate": null,
+  "verticalReference": "mean sea level",
+  "totalAreaHa": 23360.6,
+  "medianModeledElevationM": -4.8,
+  "classes": [
+    {
+      "id": "coral",
+      "areaHa": 8283.1
+    },
+    {
+      "id": "mixedRock",
+      "areaHa": 5392.5
+    },
+    {
+      "id": "denseSeagrass",
+      "areaHa": 1.5
+    },
+    {
+      "id": "sediment",
+      "areaHa": 9683.5
+    }
+  ],
+  "retrieved": "2026-12-26",
+  "verification": "Independently checked indexed text of official report pages 2, 4, 6, 7 and 96; Table 64 rows reproduced as limited factual numeric summary, not map or report prose. Source catalog direct browser failed HTTP2; local raster, source acquisition dates, coverage extent and redistribution rights not verified. No geometry or imagery copied or synthesized.",
+  "scope": "Optically shallow model coverage within the study's geographically broad Puerto Princesa City municipal-water analysis; not complete bay, legal marine boundaries, or measured sounding survey.",
+  "method": "Processed multispectral Sentinel-2 reflectance with radiative-transfer inversion and tidal correction; habitat classification combines reflectance and depth with manual supervision. Coverage depends on turbidity; habitat minimum mapping unit 900 m² does not establish raster pixel size."
+}
