@@ -1,0 +1,50 @@
+name: Local mapped-water surface appearance
+on:
+  pull_request:
+    paths:
+      - 'src/water-surface.ts'
+      - 'src/atmosphere.ts'
+      - 'src/overlay-order.ts'
+      - 'tests/browser/water-surface.py'
+      - '.github/workflows/water-surface.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  water-surface:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci && npm run build
+      - run: pip install playwright==1.56.0 && python -m playwright install --with-deps chromium
+      # Read two small, authorized public ODbL source tiles from the pinned
+      # provider snapshot. Hashes are checked in the test before browser launch.
+      - run: |
+          mkdir -p /tmp/huxley-water-fixture
+          for x in 13595 13596; do
+            curl --fail --silent --show-error --max-time 25 'https://tiles.openfreemap.org/planet/20261220_080001_pt/14/'"$x"'/7746.pbf' -o /tmp/huxley-water-fixture/"$x"'-7746.pbf'
+          done
+          python -m http.server 4173 --bind 127.0.0.1 --directory dist > /tmp/huxley-preview-water-ripples.log 2>&1 &
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          python tests/browser/water-surface.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mapped-water-ripple-comparison
+          path: |
+            browser-water-ripples-photo-enabled.png
+            browser-water-ripples-mask-enabled.png
+            browser-water-ripples-photo-disabled.png
+            browser-water-ripples-mask-disabled.png
+            browser-water-ripples-receipt.json
