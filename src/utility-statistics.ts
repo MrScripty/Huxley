@@ -1,3 +1,4 @@
+import {appendPalecoAreaReliability} from './paleco-reliability.ts'
 // Historical, household-level summary estimates. Public PSA data, CC BY 4.0.
 export const utilitySources={
  internet:{ref:'2024-SR-39',released:'2024-05-13',url:'https://rssomimaropa.psa.gov.ph/statistics/cph/node/1684057501'},
@@ -29,6 +30,7 @@ export function attachUtilityStatistics(container:HTMLElement){
  const footer=document.createElement('p');footer.className='muted';footer.textContent='Source: Philippine Statistics Authority (CC BY 4.0). No current cell/fiber service maps, grid or water-system uptime, or live availability measurements are integrated.';container.append(footer)
  appendBarangaySignals(container)
  appendConnectivityReports(container)
+ appendPalecoAreaReliability(container)
 }
 
 // Public government DICT figures reported by PIA; dated administrative programme snapshots.

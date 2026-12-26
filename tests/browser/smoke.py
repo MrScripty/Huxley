@@ -29,6 +29,22 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Refresh land weather').click()
     if not live:
         expect(page.get_by_text('Model unavailable:',exact=False)).to_be_visible(timeout=30000)
+    # Provider-reported historical interruption indices; fixture does not prove live uptime.
+    utilities=page.locator('#utilities')
+    utilities.get_by_text('PALECO electricity interruption indices · 2025',exact=True).click()
+    reliability=utilities.locator('details').filter(has_text='PALECO electricity interruption indices · 2025')
+    expect(reliability.get_by_text('The area table omits the SAIDI unit',exact=False)).to_be_visible()
+    expect(reliability.get_by_text('Unlisted places (e.g. Coron) are unknown',exact=False)).to_be_visible()
+    table=reliability.get_by_role('table')
+    expect(table.get_by_role('row')).to_have_count(6)
+    city=table.get_by_role('row').filter(has_text='Puerto Princesa City')
+    expect(city.get_by_role('cell')).to_have_text(['3.71','290.76','16.04'])
+    reliability.get_by_label('PALECO reported interruption category').select_option('2')
+    expect(city.get_by_role('cell')).to_have_text(['18.87','2078.68','0.62'])
+    expect(table.get_by_role('row').filter(has_text='Aborlan – Narra – Quezon')).to_have_count(1)
+    expect(table.get_by_role('row').filter(has_text='Coron')).to_have_count(0)
+    expect(table.get_by_role('row').filter(has_text='Total')).to_have_count(0)
+    expect(reliability.get_by_role('link',name='PALECO 44th AGMA · Annual Reliability Report (printed p24)')).to_have_attribute('href','https://paleco.net/paleco/wp-content/uploads/2026/05/PALECOs-44th-AGMA-Souvenir-Program.pdf#page=26')
     page.screenshot(path='browser-smoke.png')
     assert not errors, errors
     browser.close()
