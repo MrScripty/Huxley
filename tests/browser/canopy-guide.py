@@ -52,13 +52,24 @@ with sync_playwright() as p:
  page.locator('#canopy-guide-place').click()
  note=page.locator('#tree-note');guide=page.locator('#canopy-guide-status');expect(page.locator('#canopy-guide')).to_be_checked()
  expect(guide).to_have_attribute('data-modeled-trees',re.compile(r'^[1-9]\d*$'),timeout=90000)
+ expect(guide).to_have_attribute('data-refined-trees',re.compile(r'^[1-9]\d*$'),timeout=90000)
+ expect(page.locator('#canopy-placement-guide')).to_be_checked()
  expect(note).to_have_attribute('data-tree-state','geometry-available',timeout=30000)
  expect(guide).to_contain_text('rendered illustrative trees')
  expect(page.locator('#canopy-guide-note')).to_contain_text('12 Dec 2016')
- count=int(note.get_attribute('data-tree-count'));vertices=int(note.get_attribute('data-tree-vertices'));modeled=int(guide.get_attribute('data-modeled-trees'));maxh=int(guide.get_attribute('data-max-modeled-height'));assert 0<modeled<=count<=590 and 0<vertices<=420000 and maxh>=20,(count,vertices,modeled,maxh)
+ count=int(note.get_attribute('data-tree-count'));vertices=int(note.get_attribute('data-tree-vertices'));modeled=int(guide.get_attribute('data-modeled-trees'));maxh=int(guide.get_attribute('data-max-modeled-height'));refined=int(guide.get_attribute('data-refined-trees'));assert 0<refined<=modeled;assert 0<modeled<=count<=590 and 0<vertices<=420000 and maxh>=20,(count,vertices,modeled,maxh)
  canvas=page.locator('canvas.maplibregl-canvas');box=canvas.bounding_box();assert box
  page.wait_for_timeout(1200);before=page.screenshot(clip=box,timeout=45000);Path('canopy-guide-source.png').write_bytes(before)
- page.locator('#canopy-guide').uncheck();expect(guide).to_have_attribute('data-modeled-trees','0',timeout=30000);expect(guide).to_contain_text('disabled')
+ # Compare the same source-backed scene with historical heights still enabled, only placement refining off.
+ page.locator('#canopy-placement-guide').evaluate('(x)=>{x.checked=false;x.dispatchEvent(new Event("change"));}')
+ expect(guide).to_have_attribute('data-refined-trees','0',timeout=30000)
+ expect(guide).to_have_attribute('data-modeled-trees',re.compile(r'^[1-9]\d*$'))
+ expect(note).to_have_attribute('data-tree-count',str(count));expect(note).to_have_attribute('data-tree-vertices',str(vertices));page.wait_for_timeout(800)
+ heights=page.screenshot(clip=box,timeout=45000);Path('canopy-guide-height-only.png').write_bytes(heights)
+ placement_delta=rgb_diff(before,heights);assert placement_delta>.001,placement_delta
+ page.locator('#canopy-placement-guide').evaluate('(x)=>{x.checked=true;x.dispatchEvent(new Event("change"));}')
+ expect(guide).to_have_attribute('data-refined-trees',str(refined),timeout=30000)
+ page.locator('#canopy-guide').uncheck();expect(guide).to_have_attribute('data-modeled-trees','0',timeout=30000);expect(guide).to_have_attribute('data-refined-trees','0');expect(guide).to_contain_text('disabled')
  expect(note).to_have_attribute('data-tree-count',str(count));expect(note).to_have_attribute('data-tree-vertices',str(vertices));page.wait_for_timeout(800);after=page.screenshot(clip=box,timeout=45000);Path('canopy-guide-fallback.png').write_bytes(after)
  delta=rgb_diff(before,after);print('Source-backed CHMv2 trees:',modeled,'of',count,'max scale',maxh,'vertices',vertices,'changed pixels',delta,flush=True)
  assert delta>.001,delta
@@ -66,5 +77,5 @@ with sync_playwright() as p:
  page.locator('.places').get_by_role('button',name='Puerto Princesa',exact=True).click();expect(guide).to_have_attribute('data-modeled-trees','0',timeout=30000)
  assert not errors,errors
  import json
- Path('canopy-guide-evidence.json').write_text(json.dumps({'renderedTrees':count,'modeledTrees':modeled,'maximumModeledScaleM':maxh,'vertices':vertices,'changedSampleFraction':delta,'controlledBasemapAndDem':True,'realBundledWorldCoverAndCHMv2':True,'pageErrors':errors},indent=2)+'\n')
+ Path('canopy-guide-evidence.json').write_text(json.dumps({'renderedTrees':count,'modeledTrees':modeled,'refinedTrees':refined,'placementChangedSampleFraction':placement_delta,'maximumModeledScaleM':maxh,'vertices':vertices,'changedSampleFraction':delta,'controlledBasemapAndDem':True,'realBundledWorldCoverAndCHMv2':True,'pageErrors':errors},indent=2)+'\n')
  browser.close()
