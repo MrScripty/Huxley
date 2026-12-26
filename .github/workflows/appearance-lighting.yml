@@ -34,3 +34,6 @@ jobs:
           path: |
             browser-appearance-day.png
             browser-appearance-night.png
+            browser-appearance-photo-water.png
+            browser-appearance-photo-control.png
+            browser-appearance-receipt.json
