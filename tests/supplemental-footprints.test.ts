@@ -1,5 +1,17 @@
 import assert from 'node:assert/strict';import test from 'node:test';import {readFileSync} from 'node:fs';import {gunzipSync} from 'node:zlib';
-import {parseSupplementalFootprints,supplementOutlineLayer,supplementVolumeLayer,assumedHeightM} from '../src/supplemental-footprints.ts';
+import {parseSupplementalFootprints,supplementOutlineLayer,supplementVolumeLayer,assumedHeightM,installSupplementalFootprints,supplementalSource,supplementalOutline,supplementalVolume} from '../src/supplemental-footprints.ts';
 const load=()=>JSON.parse(gunzipSync(readFileSync(new URL('../public/data/ppc-supplemental-footprints.geojson.gz',import.meta.url))).toString());
 test('actual 1857 Overture additional candidates retain source, bounds and overlap receipts',()=>{const d=parseSupplementalFootprints(load());assert.equal(d.features.length,1857);assert.equal(d.metadata?.areaM2,143273.44);assert.equal(d.features.filter(f=>f.properties.source==='Google Open Buildings').length,1211);assert.equal(d.features.filter(f=>f.properties.source==='Microsoft ML Buildings').length,646);assert.equal(supplementOutlineLayer().type,'line');assert.equal(supplementVolumeLayer().paint?.['fill-extrusion-height'],assumedHeightM);assert.equal(assumedHeightM,4);});
 test('invalid bounds/provenance, duplicate and excessive overlap fail closed',()=>{for(const mutate of [(x:any)=>x.features[0].properties.maxOsmOverlap=.1,(x:any)=>x.features[0].properties.source='unknown',(x:any)=>x.features[1].id=x.features[0].id,(x:any)=>x.features[0].geometry.coordinates[0][0]=[0,0]]){const d=load();mutate(d);assert.throws(()=>parseSupplementalFootprints(d));}});
+
+test('optional installer removes only supplemental layers and source, restoring the native building definitions',async()=>{
+ const provider={type:'vector',tiles:['fixture/{z}/{x}/{y}.pbf']},footprint={id:'building',type:'fill',source:'openmaptiles'},native={id:'atlas-buildings',type:'fill-extrusion',source:'openmaptiles'},roof={id:'huxley-building-roofs',type:'fill-extrusion',source:'openmaptiles'};
+ const baseline=[footprint,native,roof];const layers=new Map<string,unknown>(baseline.map(l=>[l.id,l]));const sources=new Map<string,unknown>([['openmaptiles',provider]]);
+ const mock={getLayer:(id:string)=>layers.get(id),getSource:(id:string)=>sources.get(id),getStyle:()=>({layers:[...layers.values()]}),addLayer:(l:{id:string})=>{assert(!layers.has(l.id));layers.set(l.id,l)},removeLayer:(id:string)=>{assert(layers.delete(id))},addSource:(id:string,s:unknown)=>{assert(!sources.has(id));sources.set(id,s)},removeSource:(id:string)=>{assert(![...layers.values()].some(l=>(l as {source:string}).source===id));assert(sources.delete(id))}};
+ let requests=0;const statuses:string[]=[];const installer=installSupplementalFootprints(mock as unknown as import('maplibre-gl').Map,m=>statuses.push(m),async()=>{requests++;return load()});
+ function providerUnchanged(){assert.equal(sources.get('openmaptiles'),provider);for(const l of baseline)assert.equal(layers.get(l.id),l);}
+ await installer.set(false,false);providerUnchanged();assert.equal(requests,0);
+ await installer.set(true,false);providerUnchanged();assert(layers.has(supplementalOutline));assert(!layers.has(supplementalVolume));assert(sources.has(supplementalSource));
+ await installer.set(true,true);providerUnchanged();assert(layers.has(supplementalOutline));assert(layers.has(supplementalVolume));
+ await installer.set(false,true);providerUnchanged();assert.deepEqual([...layers.keys()],baseline.map(l=>l.id));assert.deepEqual([...sources.keys()],['openmaptiles']);assert.equal(requests,1);assert.match(statuses.at(-1)!,/off \(default\)/);
+});
