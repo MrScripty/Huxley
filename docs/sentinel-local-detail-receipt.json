@@ -1,0 +1,130 @@
+{
+  "source": "ESA WorldCover Sentinel-2 RGBNIR 2021 v200 annual median, CC BY 4.0",
+  "attribution": "\u00a9 ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium",
+  "sourcePage": "https://registry.opendata.aws/esa-worldcover-vito-composites/",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "retrieved": "2026-12-26",
+  "method": "GDAL HTTP range windows on the 12000\u00b2 EPSG:4326 native 1/12000 degree grid; require all RGB source values >0, transparent otherwise; gamma2.2 display stretch DN/3000, lossy WebP quality78. The native alpha mask was preserved exactly on decoding. Window hashes are band-major little-endian uint16 RGB, alpha hashes decoded row-major uint8. Source positions are approximate drape; no elevation/3D geometry inferred. ETags are previous verified object IDs, not SHA256.",
+  "sites": [
+    {
+      "id": "villa-libertad",
+      "name": "Villa Libertad, El Nido",
+      "center": {
+        "lng": 119.4241,
+        "lat": 11.1981
+      },
+      "tile": "N11E119",
+      "url": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N11/ESA_WorldCover_10m_2021_v200_N11E119_S2RGBNIR.tif",
+      "window": [
+        4549,
+        9083,
+        1080,
+        1080
+      ],
+      "bounds": [
+        119.37908333333333,
+        11.153083333333333,
+        119.46908333333333,
+        11.243083333333333
+      ],
+      "width": 1080,
+      "height": 1080,
+      "validPixels": 1166400,
+      "sourceWindowSHA256": "c73409e105c848094f88f1da0871cb0e84d3e3ec409223e9b2613a248bdf6962",
+      "imageSHA256": "ad9aa14c8d4135c8e4622ef106e516ebd0f203aa2cb31501b12277174453d8ac",
+      "bytes": 72076,
+      "alphaSHA256": "2428cd8f50d25b78e14cb80955b459218443dcbd2652c1a4deab809f50df44d9",
+      "previousVerifiedSourceETag": "d04b23fe60a17ac84df75f08e32d3dbb-21"
+    },
+    {
+      "id": "roxas",
+      "name": "Roxas",
+      "center": {
+        "lng": 119.343,
+        "lat": 10.3196
+      },
+      "tile": "N10E119",
+      "url": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "window": [
+        3576,
+        7625,
+        1080,
+        1080
+      ],
+      "bounds": [
+        119.298,
+        10.274583333333334,
+        119.388,
+        10.364583333333334
+      ],
+      "width": 1080,
+      "height": 1080,
+      "validPixels": 1166400,
+      "sourceWindowSHA256": "d57827a3798d63e364d0da63a1e8438f5b5fe5f69036d9177ec923d5af20e153",
+      "imageSHA256": "6758ef43dbeca20e422b3406f7affdcf52ffce731087b7f64eb2042c88674620",
+      "bytes": 60240,
+      "alphaSHA256": "2428cd8f50d25b78e14cb80955b459218443dcbd2652c1a4deab809f50df44d9",
+      "previousVerifiedSourceETag": "76e3c2749b7f253b1f2101af4d9014d5-41"
+    },
+    {
+      "id": "aborlan",
+      "name": "Aborlan",
+      "center": {
+        "lng": 118.5484,
+        "lat": 9.4371
+      },
+      "tile": "N09E118",
+      "url": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N09/ESA_WorldCover_10m_2021_v200_N09E118_S2RGBNIR.tif",
+      "window": [
+        6041,
+        6215,
+        1080,
+        1080
+      ],
+      "bounds": [
+        118.50341666666667,
+        9.392083333333334,
+        118.59341666666667,
+        9.482083333333334
+      ],
+      "width": 1080,
+      "height": 1080,
+      "validPixels": 1166400,
+      "sourceWindowSHA256": "e81844b4279c5118c32061fd404540fdb85294d5ab5d4ae4adba0ce91e87005a",
+      "imageSHA256": "961d4a309fd715fffbb26cb015274708b7f5e08d7f3a02bdcf3ae20fd97d3338",
+      "bytes": 86038,
+      "alphaSHA256": "2428cd8f50d25b78e14cb80955b459218443dcbd2652c1a4deab809f50df44d9",
+      "previousVerifiedSourceETag": "66349762d212a205c58a25db20167ea0-35"
+    },
+    {
+      "id": "brookes-point",
+      "name": "Brooke's Point",
+      "center": {
+        "lng": 117.8361,
+        "lat": 8.7737
+      },
+      "tile": "N08E117",
+      "url": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N08/ESA_WorldCover_10m_2021_v200_N08E117_S2RGBNIR.tif",
+      "window": [
+        9493,
+        2176,
+        1080,
+        1080
+      ],
+      "bounds": [
+        117.79108333333333,
+        8.728666666666667,
+        117.88108333333334,
+        8.818666666666667
+      ],
+      "width": 1080,
+      "height": 1080,
+      "validPixels": 921293,
+      "sourceWindowSHA256": "00ffce1c5c33d7be23806dba85a80358889c3cbe95dc6a569d1f48b742cf9abb",
+      "imageSHA256": "fef7362c6a7a5b3493d43cea915721c8488fdaec1d6cf27867a21ed9e365b6ce",
+      "bytes": 53056,
+      "alphaSHA256": "bed2133e419d99c848868b2e4dc7f97f587f35df9cd456bdfd09b4460a2ce5f2",
+      "previousVerifiedSourceETag": "d9da13caec4bc02fb1466a90372ca9e6-31"
+    }
+  ]
+}
