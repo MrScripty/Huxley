@@ -44,3 +44,15 @@ test('regional imagery below detail and classification, above water and historic
  }
  assert.ok(ids.indexOf(detail.id)<ids.indexOf(cover.id));assert.ok(ids.indexOf(cover.id)<ids.indexOf(road.id));
 });
+
+test('decorative water sits above imagery but below WorldCover and roads, keeping the native mask stationary',()=>{
+ const water=layer('water','fill','water'),road=layer('road','line','transportation'),label=layer('label','symbol');
+ const [shade,nasa,detail,cover]=overlayOrder.map(id=>layer(id,'raster'));
+ const regional=layer('huxley-sentinel-regional-N08E117','raster'),decoration=layer('huxley-water-texture-water','fill','water'),worldCover=layer('huxley-worldcover-2021-0-0','raster');
+ assert.equal(isMappedWaterFill(decoration),false);
+ const {map,order,moved}=buildMap([worldCover,regional,decoration,water,cover,shade,detail,nasa,road,label]);repairOverlays(map);
+ const ids=order();assert.ok(ids.indexOf(shade.id)<ids.indexOf(water.id));
+ for(const photo of [nasa,regional,detail])assert.ok(ids.indexOf(photo.id)<ids.indexOf(decoration.id));
+ for(const analytic of [cover,worldCover,road,label])assert.ok(ids.indexOf(decoration.id)<ids.indexOf(analytic.id));
+ assert.ok(!moved.includes(water.id));
+});
