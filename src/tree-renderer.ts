@@ -1,4 +1,5 @@
 import type {CustomLayerInterface,Map as GLMap,CustomRenderMethodInput} from 'maplibre-gl';
+import {solarVisualBrightness} from './solar-light.ts';
 import {treeMesh,type TreeInstance} from './tree-mesh.ts';
 const VERTEX='#version 300 es\nprecision highp float;\nin vec3 a_position; in vec3 a_normal; in vec3 a_color; uniform mat4 u_matrix; uniform vec3 u_sun; uniform float u_light; uniform vec3 u_tint; out vec3 v_color; void main(){gl_Position=u_matrix*vec4(a_position,1.); float light=(.45+.55*max(0.,dot(a_normal,u_sun)))*u_light; v_color=a_color*(.22+.78*light)*u_tint;}';
 const FRAGMENT='#version 300 es\nprecision mediump float; in vec3 v_color; out vec4 color; void main(){color=vec4(v_color,1.);}';
@@ -42,7 +43,7 @@ export class VegetationMeshLayer implements CustomLayerInterface{
   gl.useProgram(g.program);
   gl.uniformMatrix4fv(g.matrix,false,translateProjection(input.defaultProjectionData.mainMatrix,this.origin));
   gl.uniform3f(g.sun,Math.sin(zen)*Math.sin(az),-Math.sin(zen)*Math.cos(az),Math.cos(zen));
-  gl.uniform1f(g.light,Math.min(1,Math.max(.1,typeof l?.intensity==='number'?l.intensity:.8)));gl.uniform3f(g.tint,tint[0],tint[1],tint[2]);
+  gl.uniform1f(g.light,Math.min(1,Math.max(.1,l?solarVisualBrightness(90-position[2]):.8)));gl.uniform3f(g.tint,tint[0],tint[1],tint[2]);
   gl.drawArrays(gl.TRIANGLES,0,this.mesh.length/9);gl.bindVertexArray(null);gl.bindBuffer(gl.ARRAY_BUFFER,null);
  }
  onRemove(){if(this.gpu&&this.gl){this.gl.deleteVertexArray(this.gpu.vao);this.gl.deleteBuffer(this.gpu.buffer);this.gl.deleteProgram(this.gpu.program);}this.gpu=undefined;this.gl=undefined;this.map=undefined;this.available=false;this.mesh=new Float32Array(0);this.count=0;this.status(0,0);}
