@@ -93,6 +93,8 @@ with sync_playwright() as p:
     expect(rain.locator('[data-status]')).to_contain_text('Confirm the dry and sealed-domain assumption')
     rain.locator('[data-accept]').check()
     rain.locator('[data-duration]').fill('30')
+    map_overlay=rain.get_by_label('Show current modeled rainfall depth on the geographic map')
+    map_overlay.check()
     rain.get_by_role('button',name='Run local rain scenario').click()
     result=rain.locator('[data-status]')
     expect(result).to_contain_text('Completed numerical scenario',timeout=30000)
@@ -102,6 +104,13 @@ with sync_playwright() as p:
     volume=extract(r'rain volume ≈ (\d+) m³',text)[0]
     final=extract(r'final volume ≈ (\d+) m³',text)[0]
     assert 1_200_000<area<1_700_000 and abs(volume-final)<=1 and abs(volume-area*.05)<2,(area,volume,final)
+    map_preview=rain.locator('[data-rain-map-status]')
+    expect(map_preview).to_contain_text('Map-aligned completed rainfall model at 30.00 of 30.00 min')
+    expect(map_preview).to_contain_text('outside this crop is unmodeled')
+    map_overlay.uncheck()
+    expect(map_preview).to_have_text('')
+    map_overlay.check()
+    expect(map_preview).to_contain_text('Map-aligned completed rainfall model')
     reading=rain.locator('[data-depth-reading]')
     depth_row=rain.get_by_label('Depth grid row')
     depth_col=rain.get_by_label('Depth grid column')
@@ -128,6 +137,7 @@ with sync_playwright() as p:
     expect(reading).to_contain_text('Row 25, column 25; source cell centre')
     expect(reading).to_have_text(keyboard_reading)
     rain.locator('[data-rain]').fill('150')
+    expect(map_preview).to_have_text('')
     expect(depth_row).to_be_disabled()
     expect(reading).to_have_text('No current scenario to inspect.')
     expect(result).to_contain_text('Scenario changed; run again')
@@ -142,6 +152,7 @@ with sync_playwright() as p:
         try: pending.abort()
         except Exception: pass
     expect(result).to_contain_text('Scenario cancelled; no result retained')
+    expect(map_preview).to_have_text('')
     expect(depth_row).to_be_disabled()
     expect(reading).to_have_text('No current scenario to inspect.')
     tides=page.locator('section').filter(has=page.get_by_role('heading',name='Historical coastal gauge record',exact=True))
