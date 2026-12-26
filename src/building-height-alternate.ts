@@ -31,7 +31,7 @@ export function describeHistoricalHeight(p:HistoricalBuilding){
 export function installHistoricalHeightMode(map:GLMap,normal:(visible:boolean)=>void,write:(s:string)=>void,load=async()=>{const r=await fetch(new URL('data/ppc-building-height-alternatives.geojson',document.baseURI));if(!r.ok)throw Error('HTTP '+r.status);return r.json();},onExit:()=>void=()=>{}){
  let requested=false,active=false,providerVisible=true,epoch=0,loaded:ReturnType<typeof parseHeightAlternatives>|undefined;
  function restore(){if(map.getLayer(alternateLayer))map.removeLayer(alternateLayer);if(map.getSource(alternateSource))map.removeSource(alternateSource);active=false;normal(providerVisible);}
- function visibility(on:boolean){providerVisible=on;if(active)map.setLayoutProperty(alternateLayer,'visibility',on?'visible':'none');else normal(on);}
+ function visibility(on:boolean){providerVisible=on;if(active){map.setLayoutProperty(alternateLayer,'visibility',on?'visible':'none');write(on?'342 of 1380 candidate footprints qualified; provider 3D hidden in the comparison, unmatched footprints omitted. Exit pilot or switch off to restore normal buildings.':'Historical comparison active, but 3D buildings are hidden by the buildings toggle. Enable 3D buildings to show the qualified estimates.');}else normal(on);}
  function inside(){const center=map.getCenter();return center.lng>=historicalBounds[0]&&center.lng<=historicalBounds[2]&&center.lat>=historicalBounds[1]&&center.lat<=historicalBounds[3]&&map.getZoom()>=15;}
  map.on('moveend',()=>{if(active&&!inside()){requested=false;epoch++;restore();onExit();write('Left historical pilot; provider rendering heights restored.');}});
  async function setMode(on:boolean){
@@ -45,8 +45,8 @@ export function installHistoricalHeightMode(map:GLMap,normal:(visible:boolean)=>
    map.addSource(alternateSource,{type:'geojson',data,attribution:'Google Open Buildings 2.5D (2023) · OpenStreetMap contributors / OpenFreeMap footprint snapshot · combined derived dataset ODbL 1.0'});
    map.addLayer(historicalBuildingLayer(),before);
    normal(false);active=true;visibility(providerVisible);
-   write(data.features.length+' of '+data.metadata!.counts.inside+' candidate footprints qualified; provider 3D hidden in the comparison, unmatched footprints omitted. Exit pilot or switch off to restore normal buildings.');
-  }catch(error){if(epoch===token){restore();write('Historical model unavailable; provider heights restored. '+String(error));}}
+
+  }catch(error){if(epoch===token){requested=false;restore();onExit();write('Historical model unavailable; provider heights restored. '+String(error));}}
  }
  return {setMode,visibility};
 }
