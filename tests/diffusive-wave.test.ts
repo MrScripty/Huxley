@@ -32,3 +32,15 @@ test('native crop preserves sample identity, dry beds, and unknown barriers at t
  const source=Float64Array.from([1,2,3,4,5,6,7,8,NaN]);const c=cropHydraulicGrid(source,3,3,10,10,2,2,2);
  assert.deepEqual([c.x0,c.y0],[1,1]);assert.deepEqual([...c.grid.bedM],[5,6,8,NaN]);assert.deepEqual([...c.initialDepthM],[0,0,0,NaN]);
 });
+
+test('rectangular-grid transpose symmetry, steep dry cells and unknown-rain accounting',()=>{
+ // Transposing swaps face width and normal spacing; outcome must transpose too.
+ const bed=[5,0,NaN,3,0,1],h=[.3,0,NaN,.1,.2,0];
+ const transpose=(a:number[]|Float64Array,w:number,h:number)=>Array.from({length:w*h},(_,i)=>a[(i%h)*w+Math.floor(i/h)]);
+ const options={durationS:90,maxStepS:15,rainMmPerHour:80,roughness:.025};
+ const a=runHydraulicScenario(grid(3,2,bed,5,20),scenario(h,options));
+ const b=runHydraulicScenario(grid(2,3,transpose(bed,3,2),20,5),scenario(transpose(h,3,2),options));
+ assert.ok(a.complete&&b.complete);assert.equal(a.unknownCells,1);assert.equal(b.unknownCells,1);
+ for(const [i,x] of transpose(a.depthM,3,2).entries())if(Number.isNaN(x))assert.ok(Number.isNaN(b.depthM[i]));else{assert.ok(x>=0&&b.depthM[i]>=0);approx(x,b.depthM[i],1e-9);}
+ const expectedRain=80/3.6e6*90*5*100;approx(a.rainVolumeM3,expectedRain);approx(a.massResidualM3,0,1e-8);approx(b.massResidualM3,0,1e-8);
+});
