@@ -1,6 +1,7 @@
 import {type Map as GLMap} from 'maplibre-gl';
 import {constrainRoad,destination,type Point} from './geo';
 import {mapGroundStep} from './wayfinding';
+import {mapWalkSpawn} from './walk-spawn';
 import {anchorRoad,advanceRoad,loadedRoadGraph,type RoadState} from './road-network';
 import {resolveMovement,type MovementIntent} from './movement-input';
 import {altitudeKey,changeFlightAltitude,planFlightCamera,flightDefaults} from './flight-camera';
@@ -30,6 +31,9 @@ export class Navigation {
   private bearing=0;
  private flyAgl:number=flightDefaults.defaultAglM;
   private driveAnchored=false;
+  private walkAnchored=false;
+  private walkStartNote='';
+  private walkRetryDeadline=0;
  private roadState:RoadState|null=null;
  private graph:ReturnType<typeof loadedRoadGraph>=null;
  private perspective:Perspective='first';
@@ -43,17 +47,17 @@ export class Navigation {
   setPitch(value:number){if(!Number.isFinite(value))return;this.pitch=Math.max(48,Math.min(85,value));this.invalidatePose();}
   reset(mode:TravelMode):void {
     const previous=this.mode==='overview'?null:this.position;
-    this.mode=mode;this.position=null;this.driveAnchored=false;this.roadState=null;this.poseDirty=true;this.retryAt=0;this.report(null,null);
+    this.mode=mode;this.position=null;this.driveAnchored=false;this.walkAnchored=false;this.walkStartNote='';this.walkRetryDeadline=0;this.roadState=null;this.poseDirty=true;this.retryAt=0;this.report(null,null);
     if(mode==='overview')this.map.easeTo({zoom:8,pitch:40,duration:450});
     else {this.position=previous??{lng:this.map.getCenter().lng,lat:this.map.getCenter().lat};this.bearing=this.map.getBearing();this.pitch=mode==='fly'?65:82;}
-    this.status(mode==='overview'?'Free map overview.':mode==='drive'?'Choose a point near a mapped road. Drive anchors to loaded road geometry on first movement.':'Move across loaded DEM terrain. Movement pauses when elevation is unavailable.');
+    this.status(mode==='overview'?'Free map overview.':mode==='drive'?'Choose a point near a mapped road. Drive anchors to loaded road geometry on first movement.':mode==='walk'?'Finding an eligible mapped road near the virtual walking start. The location probe stays unchanged.':'Move across loaded DEM terrain. Movement pauses when elevation is unavailable.');
   }
-  pauseAtMap():void {this.position=null;this.driveAnchored=false;this.roadState=null;this.poseDirty=true;this.retryAt=0;this.report(null,null);}
+  pauseAtMap():void {this.position=null;this.driveAnchored=false;this.walkAnchored=false;this.walkStartNote='';this.walkRetryDeadline=0;this.roadState=null;this.poseDirty=true;this.retryAt=0;this.report(null,null);}
   step(key:string,dt:number):void {this.stepIntent(resolveMovement(new Set([key])),dt,altitudeKey(new Set([key])));}
   stepIntent(intent:MovementIntent,dt:number,vertical=0):void {
     const active=intent.moving||!!intent.turn||(this.mode==='fly'&&!!vertical);
     if(dt<=0||(!active&&this.mode==='overview')||(!active&&!this.poseDirty))return;
-    if(!active&&performance.now()<this.retryAt)return;
+    if((!active||this.mode==='walk'&&!this.walkAnchored)&&performance.now()<this.retryAt)return;
     this.retryAt=performance.now()+250;
     const map=this.map;
     if(this.mode==='overview'){
@@ -66,7 +70,21 @@ export class Navigation {
     }
     if(!map.getTerrain()){this.status('Enable 3D terrain for terrain-relative travel.');this.poseDirty=true;this.report(null,null);return;}
     if(!this.position){const center=map.getCenter();this.position={lng:center.lng,lat:center.lat};this.bearing=map.getBearing();}
-    let p=this.position;let roadState=this.roadState;const previous=p;let nextFlyAgl=this.flyAgl;
+    let p=this.position;let roadState=this.roadState;let nextFlyAgl=this.flyAgl;
+    let startBearing=this.bearing,walkStartNote=this.walkStartNote;
+    if(this.mode==='walk'&&!this.walkAnchored){
+      if(!this.walkRetryDeadline)this.walkRetryDeadline=performance.now()+30000;
+      if(performance.now()>this.walkRetryDeadline){
+        if(!active){this.poseDirty=false;return;}
+        this.walkRetryDeadline=performance.now()+30000;
+      }
+      if(map.getZoom()<16){map.jumpTo({center:[p.lng,p.lat],zoom:17,pitch:45});this.status('Loading detailed local geography for virtual walking.');this.poseDirty=true;return;}
+      const result=mapWalkSpawn(map,p,startBearing);
+      if(result.status!=='ready'){this.status(result.reason+(result.status==='unknown'?' If loading stalls, choose the destination again.':'') );this.poseDirty=true;return;}
+      p=result.spawn.point;startBearing=result.spawn.bearing;
+      walkStartNote=`Virtual start ${result.spawn.distanceM.toFixed(0)} m from previous position on mapped road geometry; location probe unchanged. `;
+    }
+    const previous=p;
     if(this.mode==='drive'){
       this.graph=loadedRoadGraph(map);
       if(!this.graph){if(!active&&this.position&&map.getZoom()<14){map.jumpTo({center:[p.lng,p.lat],zoom:17,pitch:55});}this.status('Mapped road topology not loaded.');this.poseDirty=true;return;}
@@ -76,7 +94,7 @@ export class Navigation {
         p=roadState.point;
       }
     }
-    const bearing=this.bearing+intent.turn*70*dt;
+    const bearing=startBearing+intent.turn*70*dt;
     if(intent.moving) {
       const heading=bearing+intent.offsetDegrees;
       p=destination(p,heading,speeds[this.mode]*dt);
@@ -99,7 +117,8 @@ export class Navigation {
     if(!actual){this.status('Requested pose outside renderer limits; adjust look angle.');this.poseDirty=true;return;}
     this.position=p;this.bearing=bearing;this.poseDirty=false;this.flyAgl=nextFlyAgl;
     if(this.mode==='drive'){this.roadState=roadState;this.driveAnchored=true;}
+    if(this.mode==='walk'){this.walkAnchored=true;this.walkStartNote=walkStartNote;}
     this.report(pose,actual);
-    this.status(`${this.mode==='drive'?'Mapped road':this.mode==='fly'?'Virtual flight':'Ground'} · ${this.perspective==='first'?'first person':'third person'} · ${(speeds[this.mode]*3.6).toFixed(1)} km/h movement rate. Approximate terrain, no safety guarantee.`);
+    this.status(`${this.mode==='walk'?this.walkStartNote:''}${this.mode==='drive'?'Mapped road':this.mode==='fly'?'Virtual flight':'Ground'} · ${this.perspective==='first'?'first person':'third person'} · ${(speeds[this.mode]*3.6).toFixed(1)} km/h movement rate. Approximate terrain, no safety guarantee.`);
   }
 }
