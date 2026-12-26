@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - 'src/biodiversity.ts'
+      - 'src/nearshore-habitat.ts'
+      - 'tests/nearshore-habitat.test.ts'
+      - 'docs/pcsd-nearshore-summary-receipt.json'
       - 'src/main.ts'
       - 'tests/biodiversity.test.ts'
       - 'tests/browser/bird-observations.py'
@@ -37,4 +40,6 @@ jobs:
         if: always()
         with:
           name: ebird-palawan-observations
-          path: browser-bird-observations.png
+          path: |
+            browser-bird-observations.png
+            browser-nearshore-summary.png
