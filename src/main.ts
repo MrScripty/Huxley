@@ -45,6 +45,7 @@ import {createHydraulicMapOverlay} from './hydrology/hydraulic-map-overlay';
 import {mountHistoricalTidePanel} from './hydrology/tide-panel';
 import {mountCanopyPreview} from './el-nido-canopy';
 import {mountOpportunityContext} from './opportunity-context';
+import {mountSolarResourcePanel} from './solar/resource-panel';
 import {mountDailySolarPanel} from './solar/panel';
 import {samplePath,renderProfile,profileNotice} from './terrain-profile';
 import {attachPlanningZones} from './planning-zones';
@@ -118,6 +119,7 @@ const themes={landcover:['landcover','landuse'], roads:['transportation','transp
 function mapStatus(v:string){write('map-status',v);}
 const input=el<HTMLInputElement>('sun-date');
 input.value=new Date(Date.now()+8*3600000).toISOString().slice(0,16);
+const solarResource=mountSolarResourcePanel(input.closest('section')!,()=>point,input);
 mountHazardsPanel(document.querySelector('aside')!,()=>point,()=>new Date(input.value+'+08:00'),createFloodMapOverlay(()=>map));
 sampler=new DemSampler(updateProbe,12);
 const highRes=new DemSampler(()=>{},14);
@@ -135,7 +137,7 @@ function updateProbe(){
  const l=Number(el<HTMLInputElement>('flood-level').value);write('level',l+' m');write('flood-result',screening(terrain,l));updateSun();
 }
 function selectPoint(p:Point,event?:MapLayerMouseEvent){
-  point=p;livePanel.pointChanged();geologyPanel.pointChanged();bathymetryPanel.pointChanged();modeledCatchments.pointChanged();canopyPreview.pointChanged();
+  point=p;livePanel.pointChanged();geologyPanel.pointChanged();bathymetryPanel.pointChanged();modeledCatchments.pointChanged();solarResource.pointChanged();canopyPreview.pointChanged();
   if(!marker)marker=new maplibregl.Marker({color:'#f2b45d'}).setLngLat([p.lng,p.lat]).addTo(map);else marker.setLngLat([p.lng,p.lat]);
   write('feature','Map point');write('feature-source','No mapped feature selected.');
   if(event){const f=(map.getLayer(alternateLayer)?map.queryRenderedFeatures(event.point,{layers:[alternateLayer]})[0]:undefined)??pickFeature(map.queryRenderedFeatures(event.point));if(f){const props=f.properties??{};if(f.layer.id===alternateLayer){write('feature','Historical modeled building');write('feature-source',describeHistoricalHeight(props as HistoricalBuilding));}else if(f.sourceLayer==='building'||f.layer.id==='atlas-buildings'){const b=describeBuilding(props);write('feature',b.title);write('feature-source',b.description);}else{write('feature',String(props.name??props.class??props.type));write('feature-source','Mapped feature · '+String(f.sourceLayer??f.layer.id));}}}
