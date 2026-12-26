@@ -2,6 +2,39 @@
 import os
 from pathlib import Path
 import hashlib,base64,re
+import struct,zlib
+
+def rgb_samples(blob):
+    # Read 8-bit RGB(A) screenshot samples, not DOM screenshot metadata.
+    cursor=8;compressed=[]
+    while cursor+12<=len(blob):
+        size=struct.unpack('>I',blob[cursor:cursor+4])[0];kind=blob[cursor+4:cursor+8];body=blob[cursor+8:cursor+8+size]
+        if kind==b'IHDR':w,h,depth,color,*_=struct.unpack('>IIBBBBB',body)
+        if kind==b'IDAT':compressed.append(body)
+        cursor+=size+12
+    assert depth==8 and color in (2,6)
+    bpp=3 if color==2 else 4;stride=w*bpp;raw=zlib.decompress(b''.join(compressed));previous=bytearray(stride);result=[]
+    for y in range(h):
+        idx=y*(stride+1);kind=raw[idx];row=bytearray(raw[idx+1:idx+stride+1])
+        for j,v in enumerate(row):
+            a=row[j-bpp] if j>=bpp else 0;b=previous[j];c=previous[j-bpp] if j>=bpp else 0
+            if kind==1:q=a
+            elif kind==2:q=b
+            elif kind==3:q=(a+b)//2
+            elif kind==4:
+                p=a+b-c;pa,pb,pc=abs(p-a),abs(p-b),abs(p-c);q=a if pa<=pb and pa<=pc else b if pb<=pc else c
+            else:
+                assert kind==0;q=0
+            row[j]=(v+q)&255
+        if h//4<=y<3*h//4 and y%8==0:
+            result.extend(tuple(row[x*bpp:x*bpp+3]) for x in range(w//4,3*w//4,8))
+        previous=row
+    return result
+
+def difference(a,b):
+    assert len(a)==len(b)
+    return sum(max(abs(x-y) for x,y in zip(p,q))>=20 for p,q in zip(a,b))/len(a)
+
 from playwright.sync_api import sync_playwright, expect
 
 BASE=os.getenv('HUXLEY_BROWSER_URL','http://127.0.0.1:4173/')
@@ -39,10 +72,13 @@ with sync_playwright() as p:
         encoded=re.search(rb'data:image/png;base64,([A-Za-z0-9+/=]+)',r.body());assert encoded
         assert hashlib.sha256(base64.b64decode(encoded.group(1))).hexdigest()==EXPECTED[ident]
     page.wait_for_timeout(1600)
-    after=page.screenshot(clip=box);assert before!=after
+    after=page.screenshot(clip=box)
+    fraction=difference(rgb_samples(before),rgb_samples(after));assert fraction>=.03,fraction
     Path('browser-worldcover-source.png').write_bytes(after)
     page.locator('#worldcover').uncheck()
     page.wait_for_timeout(500)
-    restored=page.screenshot(clip=box);assert restored!=after
+    restored=page.screenshot(clip=box)
+    reverse=difference(rgb_samples(restored),rgb_samples(after));assert reverse>=.03,reverse
+    print(f'Visible central pixel change: {fraction:.3%}; reverse: {reverse:.3%}')
     assert not errors,errors
     browser.close()
