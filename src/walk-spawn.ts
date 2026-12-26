@@ -1,6 +1,6 @@
 import type {Map as GLMap} from 'maplibre-gl';
 import {destination,nearestSegmentPoint,type Point} from './geo.ts';
-import {segmentBlocked,loadedGroundObstacles,type GroundObstacle} from './wayfinding.ts';
+import {segmentBlocked,loadedGroundObstacles,GroundObstacleIndex,type GroundObstacle} from './wayfinding.ts';
 export const WALK_SPAWN_RADIUS_M=120;
 const classes=new Set(['primary','secondary','tertiary','minor','service','track','path','pedestrian']);
 const permitted=(value:unknown)=>value!=='private'&&value!=='no';
@@ -13,7 +13,7 @@ type SpawnResult={status:'ready';spawn:WalkSpawn}|{status:'unknown'|'unavailable
 const rad=Math.PI/180;
 function bearing(a:Point,b:Point){return Math.atan2((b.lng-a.lng)*Math.cos((a.lat+b.lat)*rad/2),b.lat-a.lat)/rad;}
 const angleDiff=(a:number,b:number)=>Math.abs(((a-b+540)%360)-180);
-function clear(p:Point,b:number,obstacles:readonly GroundObstacle[]){
+function clear(p:Point,b:number,obstacles:GroundObstacleIndex){
  if(segmentBlocked(p,p,obstacles))return false;
  // Check an approximate camera corridor in addition to the point: 5 m behind the
  // subject for the third-person camera and 25 m ahead to avoid staring at a wall.
@@ -31,7 +31,8 @@ function clear(p:Point,b:number,obstacles:readonly GroundObstacle[]){
 }
 /** Nearest sampled eligible road-centre candidate with mapped footprint clearance.
  * The bounded sample is not a legal pedestrian route or proof of complete coverage. */
-export function findWalkSpawn(origin:Point,preferredBearing:number,lines:readonly Line[],obstacles:readonly GroundObstacle[]):WalkSpawn|null{
+export function findWalkSpawn(origin:Point,preferredBearing:number,lines:readonly Line[],obstacles:readonly GroundObstacle[]|GroundObstacleIndex):WalkSpawn|null{
+ const index=obstacles instanceof GroundObstacleIndex?obstacles:new GroundObstacleIndex(obstacles);
  let best:WalkSpawn|null=null;
  for(const line of lines)for(let i=1;i<line.length;i++){
   const a={lng:line[i-1][0],lat:line[i-1][1]},b={lng:line[i][0],lat:line[i][1]};
@@ -44,7 +45,7 @@ export function findWalkSpawn(origin:Point,preferredBearing:number,lines:readonl
    if(distanceM>WALK_SPAWN_RADIUS_M||best&&distanceM>best.distanceM+.001)continue;
    const directions=[heading,heading+180].sort((x,y)=>angleDiff(x,preferredBearing)-angleDiff(y,preferredBearing));
    for(const direction of directions){
-    if(!clear(candidate,direction,obstacles))continue;
+    if(!clear(candidate,direction,index))continue;
     if(!best||distanceM<best.distanceM-.001||angleDiff(direction,preferredBearing)<angleDiff(best.bearing,preferredBearing))best={point:candidate,bearing:direction,distanceM};
     break;
    }
