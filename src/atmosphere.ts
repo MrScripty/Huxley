@@ -38,7 +38,7 @@ export function installAtmosphere(map:GLMap,demSource='atlas-dem'): (sun:Sun,ter
  if(!map.getLayer(SHADE_ID)){
   const before=overlayBefore(map.getStyle().layers??[],SHADE_ID);
   map.addLayer({id:SHADE_ID,type:'hillshade',source:demSource,paint:{
-    'hillshade-method':'basic','hillshade-illumination-anchor':'map','hillshade-shadow-color':'rgba(0,0,0,0)','hillshade-highlight-color':'rgba(0,0,0,0)','hillshade-accent-color':'rgba(0,0,0,0)','hillshade-exaggeration':0
+    'hillshade-method':'basic','hillshade-illumination-anchor':'map','hillshade-shadow-color-transition':{duration:0,delay:0},'hillshade-highlight-color-transition':{duration:0,delay:0},'hillshade-exaggeration-transition':{duration:0,delay:0},'hillshade-shadow-color':'rgba(0,0,0,0)','hillshade-highlight-color':'rgba(0,0,0,0)','hillshade-accent-color':'rgba(0,0,0,0)','hillshade-exaggeration':0
   }},before);
   repairOverlays(map);
  }
@@ -50,7 +50,7 @@ export function installAtmosphere(map:GLMap,demSource='atlas-dem'): (sun:Sun,ter
   const p=daylight(sun),next=JSON.stringify([p,terrainEffects]);
   if(prior===next)return;prior=next;
   map.setSky(p.sky);map.setLight(p.light);
-  if(background&&map.getLayer(background.id))map.setPaintProperty(background.id,'background-color',terrainEffects?p.background:originalBackground);
+  if(background&&map.getLayer(background.id)){map.setPaintProperty(background.id,'background-color-transition',{duration:0,delay:0});map.setPaintProperty(background.id,'background-color',terrainEffects?p.background:originalBackground);}
   material(p.water,sun.elevation,p.direction);
   if(map.getLayer(SHADE_ID)){
     map.setPaintProperty(SHADE_ID,'hillshade-illumination-direction',p.direction);
