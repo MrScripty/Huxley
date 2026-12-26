@@ -27,4 +27,31 @@ export function attachUtilityStatistics(container:HTMLElement){
  function render(){panel.replaceChildren();const metric=picker.value as UtilityMetric;for(const row of utilityComparison(metric))appendRate(row.area,row.percent,row.source);if(metric==='internet'){const sub=document.createElement('h3');sub.textContent='Selected municipality estimates';panel.append(sub);for(const row of selectedInternetRates)appendRate(row.name,row.percent)}}
  picker.addEventListener('change',render);render()
  const footer=document.createElement('p');footer.className='muted';footer.textContent='Source: Philippine Statistics Authority (CC BY 4.0). No current cell/fiber service maps, grid or water-system uptime, or live availability measurements are integrated.';container.append(footer)
+ appendConnectivityReports(container)
+}
+
+// Public government DICT figures reported by PIA; dated administrative programme snapshots.
+export const dictConnectivityReports = [
+ {date:'2026-07-17',scope:'Palawan (DICT programme reporting; administrative breakdown not supplied)',operationalSites:639,existingSites:null,downSites:null,schoolsLaunched:207,url:'https://pia.gov.ph/news/dict-launches-digital-bayanihan-caravan-in-palawan/'},
+ {date:'2026-02-27',scope:'Palawan (DICT provincial programme reporting)',operationalSites:null,existingSites:345,downSites:115,schoolsLaunched:null,url:'https://pia.gov.ph/news/dict-backs-sanggunian-push-to-assess-connectivity-in-palawan/'}
+] as const
+export const paleCoReliabilityReference='https://paleco.net/paleco/wp-content/uploads/2026/05/PALECOs-44th-AGMA-Souvenir-Program.pdf#page=14'
+export function connectivityRows(report:typeof dictConnectivityReports[number]){
+ return [
+  {label:'Operational Free Wi-Fi sites',count:report.operationalSites},
+  {label:'Existing programme sites',count:report.existingSites},
+  {label:'Programme sites down at reporting',count:report.downSites},
+  {label:'Public schools included in Wi-Fi launch',count:report.schoolsLaunched}
+ ].filter(row=>row.count!==null)
+}
+function appendConnectivityReports(container:HTMLElement){
+ const title=document.createElement('h3');title.textContent='Public Wi-Fi programme availability • dated';container.append(title)
+ const caveat=document.createElement('p');caveat.className='muted';caveat.textContent='DICT programme figures reported by the Philippine Information Agency (PIA). Different reporting snapshots, not a comparable uptime series. Coverage areas, network speeds, cell/fiber reach and current availability are unknown.';container.append(caveat)
+ for(const report of dictConnectivityReports){
+  const card=document.createElement('article');card.className='source';const heading=document.createElement('strong');heading.textContent='Reported '+report.date;const scope=document.createElement('p');scope.className='muted';scope.textContent=report.scope;card.append(heading,scope)
+  for(const row of connectivityRows(report)){const entry=document.createElement('p');entry.textContent=(row.count??'—').toLocaleString()+' '+row.label;card.append(entry)}
+  const link=document.createElement('a');link.href=report.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Official DICT report via PIA • public domain';card.append(link);container.append(card)
+ }
+ const power=document.createElement('p');power.className='muted';power.textContent='For published historical PALECO cooperative system-reliability indices, see the provider’s 2025 report (published May 2026). It is not a Palawan-wide measured uptime feed.'
+ const link=document.createElement('a');link.href=paleCoReliabilityReference;link.rel='noopener noreferrer';link.target='_blank';link.textContent='PALECO 44th annual meeting report • system reliability';container.append(power,link)
 }
