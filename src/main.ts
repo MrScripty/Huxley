@@ -111,7 +111,7 @@ function updateSun(){
  const time=new Date(input.value+'+08:00');if(Number.isNaN(time.getTime()))return;
  const sun=solarPosition(time,point);write('sun-elev',sun.elevation.toFixed(1)+'°');write('sun-az',sun.azimuth.toFixed(1)+'°');
  write('sun-note',(sun.elevation<=0?'Sun below horizon. ':'')+atmosphereNotice);
- const lightKey=input.value+'|'+point.lat+'|'+point.lng+'|'+el<HTMLInputElement>('terrain').checked;if(map?.isStyleLoaded()&&lastLight!==lightKey&&updateAtmosphere){lastLight=lightKey;updateAtmosphere(sun,el<HTMLInputElement>('terrain').checked);}
+ const lightKey=input.value+'|'+point.lat+'|'+point.lng+'|'+el<HTMLInputElement>('terrain').checked;if(map&&lastLight!==lightKey&&updateAtmosphere){updateAtmosphere(sun,el<HTMLInputElement>('terrain').checked);lastLight=lightKey;}
 }
 function updateProbe(){
  write('lat',point.lat.toFixed(5)+'°');write('lng',point.lng.toFixed(5)+'°');
