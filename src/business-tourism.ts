@@ -1,3 +1,4 @@
+import {appendTourlista} from './tourlista-history.ts';
 import {attachMarketInflation} from './market-inflation.ts';
 // Historical tourism counts from PSA Countryside in Figures, table 2.12, underlying source DOT.
 // Operating establishment counts from PSA 2023 List of Establishments, 2025-SR-58.
@@ -18,8 +19,8 @@ export function establishmentSizeBreakdown(row:typeof establishments[number]){
  return row.size.map(([count,workers],i)=>({label:establishmentSizeBands[i],count,workers,establishmentShare:count/row.establishments,employmentShare:workers/row.employment}))
 }
 export function attachBusinessTourism(container:HTMLElement){
- const h=document.createElement('h2');h.textContent='Tourism & operating establishments';container.append(h);attachMarketInflation(container)
- const info=document.createElement('p');info.className='muted';info.textContent='Historical recorded visitor arrivals and operating-establishment totals. Arrivals may include repeat visitors; not accommodation occupancy, spending or economic profit. Tourism table says Palawan without separately defining city coverage. Establishment records use the separate province and city reporting units.';container.append(info)
+ const h=document.createElement('h2');h.textContent='Tourism & operating establishments';container.append(h);attachMarketInflation(container);appendTourlista(container)
+ const info=document.createElement('p');info.className='muted';info.textContent='Earlier PSA/DOT tourism series (2021–23) and operating-establishment totals. Arrivals may include repeat visitors; not accommodation occupancy, spending or economic profit. Tourism table says Palawan without separately defining city coverage. Establishment records use the separate province and city reporting units.';container.append(info)
  const selector=document.createElement('select');selector.setAttribute('aria-label','Tourism year');for(const y of [2023,2022,2021]){const o=document.createElement('option');o.value=String(y);o.textContent=String(y);selector.append(o)}container.append(selector)
  const panel=document.createElement('div');container.append(panel)
  function appendRow(parent:HTMLElement,title:string,detail:string,share?:number){const row=document.createElement('article');row.className='source';const name=document.createElement('strong');name.textContent=title;const p=document.createElement('p');p.textContent=detail;row.append(name,p);if(share!==undefined){const bar=document.createElement('progress');bar.max=1;bar.value=share;bar.setAttribute('aria-label',title+' share of foreign arrivals');row.append(bar)}parent.append(row)}
