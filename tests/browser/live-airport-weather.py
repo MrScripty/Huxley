@@ -4,6 +4,10 @@ endpoint='https://mesonet.agron.iastate.edu/json/current.py?station=RPVP&network
 with sync_playwright() as p:
     browser=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     page=browser.new_page(viewport={'width':1280,'height':850})
+    # The station is a real direct browser GET. Isolate unrelated map/weather providers.
+    page.route('https://tiles.openfreemap.org/styles/liberty',lambda route:route.fulfill(json={'version':8,'sources':{},'layers':[{'id':'background','type':'background'}]},headers={'access-control-allow-origin':'*'}))
+    page.route('https://s3.amazonaws.com/elevation-tiles-prod/**',lambda route:route.fulfill(status=503,headers={'access-control-allow-origin':'*'}))
+    page.route('https://api.open-meteo.com/**',lambda route:route.fulfill(status=503,headers={'access-control-allow-origin':'*'}))
     page.goto('http://127.0.0.1:4173/')
     with page.expect_response(lambda r:r.url==endpoint,timeout=45000) as receipt:
         page.locator('[data-source="iem-rpvp"]').get_by_role('button',name='Refresh airport observation').click()

@@ -26,12 +26,15 @@ with sync_playwright() as p:
     expect(output).to_contain_text('Altimeter setting (QNH): 1012 hPa')
     expect(output).not_to_contain_text('Measured sea-level pressure')
     page.screenshot(path='browser-airport-weather.png')
-    page.clock.fast_forward(60*60*1000)
+    # A single large clock jump may trigger the regular refresh; wait for its
+    # response before advancing to the next scheduled request. Do not click a
+    # manually rate-limited button whose cooldown depends on the virtual clock.
+    with page.expect_response(lambda r:r.url==endpoint):
+        page.clock.fast_forward(60*60*1000)
     expect(output).to_contain_text('Stale station observation')
     response['status']=503
-    button=section.get_by_role('button',name='Refresh airport observation')
-    page.clock.fast_forward(61*1000)
-    button.click()
+    with page.expect_response(lambda r:r.url==endpoint):
+        page.clock.fast_forward(15*60*1000)
     expect(output).to_contain_text('Refresh unavailable')
     expect(output).to_contain_text('Air temperature: 28.0 °C')
     response.update(status=200,data={**fixture,'id':'RPLL'})
