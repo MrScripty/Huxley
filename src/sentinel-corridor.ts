@@ -1,11 +1,12 @@
 import type {Map as GLMap} from 'maplibre-gl';
+import {southTiles} from './sentinel-south-data.ts';
 import {northTiles} from './sentinel-north-data.ts';
 import {corridorTiles} from './sentinel-corridor-data.ts';
 import {sentinelCorridorPrefix,overlayBefore,repairOverlays} from './overlay-order.ts';
 import {sceneTextureBrightness} from './scene-texture.ts';
 import {tileCoordinates} from './sentinel-regional.ts';
-type Tile=typeof corridorTiles[number]|typeof northTiles[number];
-const allNativeTiles:readonly Tile[]=[...corridorTiles,...northTiles];
+type Tile=typeof corridorTiles[number]|typeof northTiles[number]|typeof southTiles[number];
+const allNativeTiles:readonly Tile[]=[...corridorTiles,...northTiles,...southTiles];
 type Rect=readonly [number,number,number,number];
 // Degree-cell buckets avoid checking every native tile for every local viewport.
 const tilesByDegree=new Map<string,Tile[]>();
@@ -17,7 +18,7 @@ export function visibleCorridorTiles(view:Rect,zoom:number):Tile[]{
  if(!Number.isFinite(zoom)||zoom<corridorMinZoom)return [];
  if(!view.every(Number.isFinite)||view[0]>view[2]||view[1]>view[3])return [];
  const candidates=new Set<Tile>();
- for(let lng=Math.max(117,Math.floor(view[0]));lng<=Math.min(120,Math.floor(view[2]));lng++)for(let lat=Math.max(9,Math.floor(view[1]));lat<=Math.min(12,Math.floor(view[3]));lat++)for(const tile of tilesByDegree.get(lng+','+lat)??[])candidates.add(tile);
+ for(let lng=Math.max(117,Math.floor(view[0]));lng<=Math.min(120,Math.floor(view[2]));lng++)for(let lat=Math.max(8,Math.floor(view[1]));lat<=Math.min(12,Math.floor(view[3]));lat++)for(const tile of tilesByDegree.get(lng+','+lat)??[])candidates.add(tile);
  return [...candidates].filter(t=>{const [w,s,e,n]=t.bounds;return w<=view[2]&&e>=view[0]&&s<=view[3]&&n>=view[1];});
 }
 export function installSentinelCorridor(map:GLMap,writeStatus:(text:string)=>void){
@@ -38,7 +39,7 @@ export function installSentinelCorridor(map:GLMap,writeStatus:(text:string)=>voi
    const key=id(tile);
    if(map.getSource(key)||failed.has(tile.id))continue;
    try{
-    map.addSource(key,{type:'image',url:new URL(('sourceTile' in tile?'data/sentinel-north/':'data/sentinel-corridor/')+tile.id+'.webp',document.baseURI).href,coordinates:tileCoordinates([...tile.bounds])});
+    map.addSource(key,{type:'image',url:new URL(('sourceTile' in tile?(tile.sourceTile.startsWith('N10')||tile.sourceTile.startsWith('N11')?'data/sentinel-north/':'data/sentinel-south/'):'data/sentinel-corridor/')+tile.id+'.webp',document.baseURI).href,coordinates:tileCoordinates([...tile.bounds])});
     map.addLayer({id:key,source:key,type:'raster',minzoom:corridorMinZoom,paint:{'raster-opacity':['interpolate',['linear'],['zoom'],12,.88,14,.93,18,.88,22,.83],'raster-brightness-max':sceneTextureBrightness(map),'raster-brightness-max-transition':{duration:0,delay:0},'raster-fade-duration':0}},overlayBefore(map.getStyle().layers??[],key as `${typeof sentinelCorridorPrefix}${string}`));
     active.set(tile.id,tile);changed=true;
    }catch{failed.add(tile.id);detach(tile);}

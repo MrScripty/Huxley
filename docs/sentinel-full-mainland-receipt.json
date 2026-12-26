@@ -1,0 +1,174 @@
+{
+  "adminBoundarySHA256": "4e36e0b80fdf1efce61bfe8128f1b482f069f60037c3a3465bb6a9d0a9a70e0e",
+  "definition": "Union of 12 largest simplified mainland municipal polygon components; independently rasterized directly on complete eight native source degree grids (pixel centers), no source downloads for denominator. Not province or offshore islets. Source valid iff all three RGB values positive, alpha255; no infill.",
+  "degreeCounts": {
+    "N08E117": {
+      "mainlandPixels": 29471304,
+      "validMainlandPixels": 29383253,
+      "blocks": 44
+    },
+    "N08E118": {
+      "mainlandPixels": 556439,
+      "validMainlandPixels": 556439,
+      "blocks": 2
+    },
+    "N09E117": {
+      "mainlandPixels": 8993222,
+      "validMainlandPixels": 8993222,
+      "blocks": 15
+    },
+    "N09E118": {
+      "mainlandPixels": 40618739,
+      "validMainlandPixels": 40613474,
+      "blocks": 61
+    },
+    "N09E119": {
+      "mainlandPixels": 7963,
+      "validMainlandPixels": 7963,
+      "blocks": 1
+    },
+    "N10E118": {
+      "mainlandPixels": 7277927,
+      "validMainlandPixels": 7277927,
+      "blocks": 16
+    },
+    "N10E119": {
+      "mainlandPixels": 36734238,
+      "validMainlandPixels": 36734122,
+      "blocks": 59
+    },
+    "N11E119": {
+      "mainlandPixels": 7364059,
+      "validMainlandPixels": 7364059,
+      "blocks": 18
+    }
+  },
+  "independentFullDegreeDenominator": {
+    "N08E117": 29471304,
+    "N08E118": 556439,
+    "N09E117": 8993222,
+    "N09E118": 40618739,
+    "N09E119": 7963,
+    "N10E118": 7277927,
+    "N10E119": 36734238,
+    "N11E119": 7364059
+  },
+  "corridorExistingAlphaCounts": {
+    "tiles": [
+      {
+        "id": "r2c7",
+        "mainlandPixels": 1048576,
+        "validMainlandPixels": 1048576
+      },
+      {
+        "id": "r2c8",
+        "mainlandPixels": 822605,
+        "validMainlandPixels": 822605
+      },
+      {
+        "id": "r2c9",
+        "mainlandPixels": 39464,
+        "validMainlandPixels": 39464
+      },
+      {
+        "id": "r3c6",
+        "mainlandPixels": 1048576,
+        "validMainlandPixels": 1048576
+      },
+      {
+        "id": "r3c7",
+        "mainlandPixels": 1048576,
+        "validMainlandPixels": 1048576
+      },
+      {
+        "id": "r3c8",
+        "mainlandPixels": 592542,
+        "validMainlandPixels": 592526
+      },
+      {
+        "id": "r4c6",
+        "mainlandPixels": 1048576,
+        "validMainlandPixels": 1048576
+      },
+      {
+        "id": "r4c7",
+        "mainlandPixels": 1048547,
+        "validMainlandPixels": 1048547
+      },
+      {
+        "id": "r4c8",
+        "mainlandPixels": 343737,
+        "validMainlandPixels": 343737
+      },
+      {
+        "id": "r5c5",
+        "mainlandPixels": 1048576,
+        "validMainlandPixels": 1048576
+      },
+      {
+        "id": "r5c6",
+        "mainlandPixels": 1037184,
+        "validMainlandPixels": 1037184
+      },
+      {
+        "id": "r5c7",
+        "mainlandPixels": 618775,
+        "validMainlandPixels": 618775
+      },
+      {
+        "id": "r6c5",
+        "mainlandPixels": 1048576,
+        "validMainlandPixels": 1048576
+      },
+      {
+        "id": "r6c6",
+        "mainlandPixels": 814867,
+        "validMainlandPixels": 814867
+      },
+      {
+        "id": "r6c7",
+        "mainlandPixels": 38695,
+        "validMainlandPixels": 38695
+      },
+      {
+        "id": "r7c4",
+        "mainlandPixels": 1048576,
+        "validMainlandPixels": 1048576
+      },
+      {
+        "id": "r7c5",
+        "mainlandPixels": 1026257,
+        "validMainlandPixels": 1026257
+      },
+      {
+        "id": "r7c6",
+        "mainlandPixels": 211718,
+        "validMainlandPixels": 211718
+      },
+      {
+        "id": "r8c3",
+        "mainlandPixels": 1048576,
+        "validMainlandPixels": 1048576
+      },
+      {
+        "id": "r8c4",
+        "mainlandPixels": 964705,
+        "validMainlandPixels": 964705
+      },
+      {
+        "id": "r8c5",
+        "mainlandPixels": 245464,
+        "validMainlandPixels": 245464
+      }
+    ],
+    "mainlandPixels": 16193168,
+    "validMainlandPixels": 16193152,
+    "method": "Re-rasterize exact simplified mainland boundary to original native source windows; valid alpha from existing verified immutable WebPs. No source re-fetch."
+  },
+  "totalBlocks": 216,
+  "totalCompressedBytes": 10797962,
+  "totalMainlandPixels": 131023891,
+  "validMainlandPixels": 130930459,
+  "unknownMainlandPixels": 93432,
+  "coveragePercent": 99.9286908675304
+}

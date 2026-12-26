@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {southTiles} from '../src/sentinel-south-data.ts';
 import {northTiles} from '../src/sentinel-north-data.ts';
 import {corridorTiles} from '../src/sentinel-corridor-data.ts';
 import {visibleCorridorTiles} from '../src/sentinel-corridor.ts';
@@ -28,7 +29,7 @@ test('actual native source assets, known missing mainland centers and range budg
  }
 });
 test('indexed viewport selection equals brute force across source edges and source tile corners',()=>{
- const all=[...corridorTiles,...northTiles];
+ const all=[...corridorTiles,...northTiles,...southTiles];
  // Probe centers and surrounding clipped edge dimensions. Any touching extent is eligible.
  const probes=[...northTiles.map(t=>t.bounds),[118.99,10.0,119.01,10.15],[119.30,10.99,119.42,11.01],[118.99,10.99,119.01,11.01],[117,9,120,12],[115,5,116,6]];
  for(const rect of probes){const view=rect as readonly [number,number,number,number];const brute=all.filter(t=>{const [w,s,e,n]=t.bounds;return w<=view[2]&&e>=view[0]&&s<=view[3]&&n>=view[1];}).map(t=>t.id).sort();assert.deepEqual(visibleCorridorTiles(view,14).map(t=>t.id).sort(),brute);}
