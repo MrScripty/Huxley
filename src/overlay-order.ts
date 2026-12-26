@@ -2,11 +2,12 @@ import type {Map as GLMap,LayerSpecification} from 'maplibre-gl';
 // Low-to-high: DEM shading, provider mapped water, optional photos, classes, roads/labels.
 // Leave provider water layer in its native position and only move our owned overlays.
 export const overlayOrder=['huxley-dem-hillshade','huxley-nasa-satellite','huxley-sentinel-detail-2021','huxley-worldcover-2021'] as const;
+export const WATER_SURFACE_ID='huxley-water-surface-local' as const;
 export const regionalOverlayPrefix='huxley-sentinel-regional-';
 export const droneOverlayPrefix='huxley-drone-photo-';
 export const worldCoverOverlayPrefix='huxley-worldcover-2021-';
-type OrderedLayer=typeof overlayOrder[number]|`${typeof worldCoverOverlayPrefix}${string}`|`${typeof regionalOverlayPrefix}${string}`|`${typeof droneOverlayPrefix}${string}`;
-const rank=(id:string)=>id.startsWith(regionalOverlayPrefix)?1.5:id.startsWith(droneOverlayPrefix)?2.5:id.startsWith(worldCoverOverlayPrefix)?3:overlayOrder.indexOf(id as typeof overlayOrder[number]);
+type OrderedLayer=typeof WATER_SURFACE_ID|typeof overlayOrder[number]|`${typeof worldCoverOverlayPrefix}${string}`|`${typeof regionalOverlayPrefix}${string}`|`${typeof droneOverlayPrefix}${string}`;
+const rank=(id:string)=>id===WATER_SURFACE_ID?2.75:id.startsWith(regionalOverlayPrefix)?1.5:id.startsWith(droneOverlayPrefix)?2.5:id.startsWith(worldCoverOverlayPrefix)?3:overlayOrder.indexOf(id as typeof overlayOrder[number]);
 export function isMappedWaterFill(layer:LayerSpecification): boolean{
  return layer.type==='fill'&&'source-layer' in layer&&layer['source-layer']==='water';
 }
