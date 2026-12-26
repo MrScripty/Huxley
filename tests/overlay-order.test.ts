@@ -1,16 +1,34 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type {Map as GLMap,LayerSpecification} from 'maplibre-gl';
-import {overlayBefore,repairOverlays,overlayOrder} from '../src/overlay-order.ts';
-const layer=(id:string,sourceLayer?:string):LayerSpecification=>({id,type:'raster',source:'test',...(sourceLayer?{'source-layer':sourceLayer}:{})}) as LayerSpecification;
-test('different optional overlay insertion order converges to stable imagery/classification/hillshade under roads',()=>{
- const roads=layer('roads','transportation'),photo=layer(overlayOrder[0]),detail=layer(overlayOrder[1]),cover=layer(overlayOrder[2]),shade=layer(overlayOrder[3]);
- let layers=[shade,cover,photo,detail,roads];const map={
+import {overlayBefore,repairOverlays,overlayOrder,isMappedWaterFill} from '../src/overlay-order.ts';
+const layer=(id:string,type:string,sourceLayer?:string):LayerSpecification=>({id,type,source:'test',...(sourceLayer?{'source-layer':sourceLayer}:{})}) as LayerSpecification;
+const buildMap=(initial:LayerSpecification[])=>{
+ let layers=[...initial], moved:string[]=[];
+ const map={
   getStyle:()=>({layers}),getLayer:(id:string)=>layers.find(l=>l.id===id),
-  moveLayer:(id:string,before:string)=>{const moving=layers.find(l=>l.id===id)!;layers=layers.filter(l=>l.id!==id);layers.splice(layers.findIndex(l=>l.id===before),0,moving);}
+  moveLayer:(id:string,before:string)=>{moved.push(id);const moving=layers.find(l=>l.id===id)!;layers=layers.filter(l=>l.id!==id);layers.splice(layers.findIndex(l=>l.id===before),0,moving);}
  } as unknown as GLMap;
- assert.equal(overlayBefore([shade,roads],overlayOrder[0]),shade.id);
- repairOverlays(map);assert.deepEqual(layers.map(l=>l.id),[photo.id,detail.id,cover.id,shade.id,roads.id]);
- // Date switching replaces the photo layer; ordering must remain invariant.
- layers=[cover,shade,detail,photo,roads];repairOverlays(map);assert.deepEqual(layers.map(l=>l.id),[photo.id,detail.id,cover.id,shade.id,roads.id]);
+ return {map,order:()=>layers.map(l=>l.id),moved};
+};
+test('mapped water masks DEM shading only; optional imagery and semantic layers stay above',()=>{
+ const water=layer('water','fill','water'), river=layer('river','line','waterway'),roads=layer('roads','line','transportation'),label=layer('label','symbol','place');
+ const [shade,photo,detail,cover]=overlayOrder.map(id=>layer(id,'raster'));
+ assert.equal(isMappedWaterFill(water),true);
+ assert.equal(isMappedWaterFill(layer('notPolygon','line','water')),false);
+ assert.equal(isMappedWaterFill(river),false);
+ assert.equal(overlayBefore([water,roads],shade.id as typeof overlayOrder[number]),water.id);
+ const {map,order,moved}=buildMap([photo,river,water,cover,shade,detail,roads,label]);
+ repairOverlays(map);assert.deepEqual(order(),[river.id,shade.id,water.id,photo.id,detail.id,cover.id,roads.id,label.id]);
+ assert.ok(moved.every(x=>overlayOrder.includes(x as typeof overlayOrder[number])));
+ // Date switch / arbitrary insertion: same order; original provider layers never moved.
+ const again=buildMap([river,detail,shade,water,cover,photo,roads,label]);
+ repairOverlays(again.map);assert.deepEqual(again.order(),order());
+});
+test('without any mapped water, no fake mask is installed and existing semantic order is preserved',()=>{
+ const waterway=layer('waterway','line','waterway'), roads=layer('roads','line','transportation'),label=layer('label','symbol','place');
+ const [shade,photo,detail,cover]=overlayOrder.map(id=>layer(id,'raster'));
+ const {map,order}=buildMap([waterway,cover,shade,detail,photo,roads,label]);
+ repairOverlays(map);
+ assert.deepEqual(order(),[waterway.id,shade.id,photo.id,detail.id,cover.id,roads.id,label.id]);
 });
