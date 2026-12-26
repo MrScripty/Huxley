@@ -24,7 +24,12 @@ with sync_playwright() as p:
     page.on('pageerror',lambda err:errors.append(str(err)))
     page.route('https://tiles.openfreemap.org/styles/liberty',lambda route:route.fulfill(json={'version':8,'sources':{},'layers':[{'id':'background','type':'background','paint':{'background-color':'#495b53'}}]},headers={'access-control-allow-origin':'*'}))
     png=flat_png()
-    page.route('https://s3.amazonaws.com/elevation-tiles-prod/**',lambda route:route.fulfill(body=png,content_type='image/png',headers={'access-control-allow-origin':'*'}))
+    delayed_dem=[]
+    hold_dem=False
+    def dem_route(route):
+        if hold_dem: delayed_dem.append(route)
+        else: route.fulfill(body=png,content_type='image/png',headers={'access-control-allow-origin':'*'})
+    page.route('https://s3.amazonaws.com/elevation-tiles-prod/**',dem_route)
     page.goto('http://127.0.0.1:4173/')
     expect(page.locator('#map-status')).to_contain_text('Map connected',timeout=30000)
     expect(page.locator('#elevation')).to_have_text('≈ 0 m',timeout=30000)
@@ -83,6 +88,40 @@ with sync_playwright() as p:
     expect(solar.locator('[data-intervals] span')).to_have_count(0)
     expect(solar.locator('[data-seasonal] tbody tr')).to_have_count(0)
     expect(terrain.locator('[data-info]')).to_contain_text('Selected map point changed',timeout=10000)
+    rain=page.locator('section').filter(has=page.get_by_role('heading',name='Closed rainfall redistribution sandbox',exact=True))
+    rain.get_by_role('button',name='Run local rain scenario').click()
+    expect(rain.locator('[data-status]')).to_contain_text('Confirm the dry and sealed-domain assumption')
+    rain.locator('[data-accept]').check()
+    rain.locator('[data-duration]').fill('30')
+    rain.get_by_role('button',name='Run local rain scenario').click()
+    result=rain.locator('[data-status]')
+    expect(result).to_contain_text('Completed numerical scenario',timeout=30000)
+    expect(result).to_contain_text('max modeled water depth ≈ 0.05 m')
+    text=result.inner_text()
+    area=extract(r'wet area ≈ (\d+) m²',text)[0]
+    volume=extract(r'rain volume ≈ (\d+) m³',text)[0]
+    final=extract(r'final volume ≈ (\d+) m³',text)[0]
+    assert 1_200_000<area<1_700_000 and abs(volume-final)<=1 and abs(volume-area*.05)<2,(area,volume,final)
+    rain.locator('[data-rain]').fill('150')
+    expect(result).to_contain_text('Scenario changed; run again')
+    hold_dem=True
+    rain.get_by_role('button',name='Run local rain scenario').click()
+    expect(result).to_contain_text('Loading local DEM')
+    cancel=rain.get_by_role('button',name='Cancel',exact=True)
+    expect(cancel).to_be_enabled()
+    cancel.click()
+    hold_dem=False
+    for pending in delayed_dem:
+        try: pending.abort()
+        except Exception: pass
+    expect(result).to_contain_text('Scenario cancelled; no result retained')
+    tides=page.locator('section').filter(has=page.get_by_role('heading',name='Historical coastal gauge record',exact=True))
+    tides.get_by_role('button',name='Load archived hourly samples').click()
+    expect(tides.locator('[data-tide-status]')).to_contain_text('101/120 hourly readings; 19 unavailable',timeout=15000)
+    expect(tides.locator('[data-tide-status]')).to_contain_text('1.160–2.910 m relative to station zero')
+    expect(tides.locator('[data-chart] path')).to_have_count(2)
+    page.locator('.places').get_by_role('button',name='Aborlan',exact=True).click()
+    expect(result).not_to_contain_text('Completed numerical scenario')
     page.screenshot(path='browser-environmental-fixture.png')
     assert not errors, errors
     browser.close()
