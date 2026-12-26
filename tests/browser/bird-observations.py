@@ -38,4 +38,5 @@ with sync_playwright() as p:
     expect(coastal.get_by_role('link',name='Published table 64 · page 96')).to_have_attribute('href','https://pkp-new.pcsd.gov.ph/wp-content/uploads/2025/02/Palawan_SDB_report_2024_FINAL-3.pdf#page=96')
     assert not errors,errors
     assert not coastal_requests,coastal_requests
+    coastal.screenshot(path='browser-nearshore-summary.png')
     browser.close()
