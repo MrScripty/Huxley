@@ -1,0 +1,36 @@
+import {hydraulicAssumptions,type HydraulicResult} from './diffusive-wave';
+import {cropHydraulicGrid} from './hydraulic-crop';
+import {loadDemTile,tileCellLngLat,demProvenanceLabel} from '../hazards/dem';
+import {sameProbe} from '../hazards/provenance';
+import type {Point} from '../geo';
+export function mountHydraulicPanel(container:HTMLElement,getPoint:()=>Point){
+ const section=document.createElement('section');section.innerHTML=`<h2>Closed rainfall redistribution sandbox</h2><p>${hydraulicAssumptions} This is a numerical experiment on a roughly 1.2 km, 32×32 native DEM sample window, not a validated Palawan hydraulic model.</p><label>Uniform rainfall (mm/hour) <input type="number" min="0" max="300" step="1" value="100" data-rain></label><label>Duration (minutes) <input type="number" min="1" max="120" step="1" value="30" data-duration></label><label>Assumed Manning roughness (s/m⅓) <input type="number" min="0.01" max="0.3" step="0.01" value="0.05" data-roughness></label><label><input type="checkbox" data-accept>Use deliberately dry initial conditions and sealed outer boundaries for this hypothetical experiment.</label><div><button data-run>Run local rain scenario</button><button data-stop disabled>Cancel</button></div><p role="status" data-status>No scenario run.</p><canvas width="32" height="32" data-depth role="img" aria-label="North-up relative water depth scenario on local DEM crop" style="width:100%;max-width:320px;image-rendering:pixelated"></canvas><p data-legend></p><p><a href="https://www.hec.usace.army.mil/confluence/rasdocs/hecras/latest/technical-reference/hydraulic-equations/diffusive-wave-equation" target="_blank" rel="noopener noreferrer">Hydraulic approximation reference (USACE)</a>. This is a small independent model, not HEC-RAS software or qualification.</p>`;
+ container.append(section);const get=<T extends HTMLElement>(q:string)=>section.querySelector<T>(q)!;
+ const status=get('[data-status]'),legend=get('[data-legend]'),canvas=get<HTMLCanvasElement>('[data-depth]'),stop=get<HTMLButtonElement>('[data-stop]'),ctx=canvas.getContext('2d')!,accept=get<HTMLInputElement>('[data-accept]');
+ const inputs=[get<HTMLInputElement>('[data-rain]'),get<HTMLInputElement>('[data-duration]'),get<HTMLInputElement>('[data-roughness]')];
+ let controller:AbortController|undefined,worker:Worker|undefined,selected:Point|undefined;
+ const cancel=()=>{controller?.abort();controller=undefined;worker?.terminate();worker=undefined;stop.disabled=true;};
+ function clear(message:string){cancel();selected=undefined;ctx.clearRect(0,0,32,32);legend.textContent='';status.textContent=message;}
+ const changed=()=>{if(!selected||sameProbe(selected,getPoint()))return false;clear('Map point changed; run a new scenario.');accept.checked=false;return true;};
+ const timer=window.setInterval(changed,200);
+ for(const field of [...inputs,accept])field.addEventListener('input',()=>clear('Scenario changed; run again.'));
+ stop.addEventListener('click',()=>clear('Scenario cancelled; no result retained.'));
+ get('[data-run]').addEventListener('click',async()=>{
+  clear('Loading local DEM…');if(!accept.checked||inputs.some(x=>x.value===''||!x.checkValidity())){status.textContent='Confirm the dry and sealed-domain assumption and enter valid parameters.';return;}
+  const c=controller=new AbortController(),p=getPoint();selected={lng:p.lng,lat:p.lat};stop.disabled=false;
+  const [rain,duration,roughness]=inputs.map(x=>Number(x.value));
+  try{const t=await loadDemTile(p.lng,p.lat,12,AbortSignal.any([c.signal,AbortSignal.timeout(15000)]));if(controller!==c||changed())return;
+   const crop=cropHydraulicGrid(t.grid.elevationM,t.grid.width,t.grid.height,t.grid.cellWidthM,t.grid.cellHeightM,t.centerCell.col,t.centerCell.row);
+   const nw=tileCellLngLat(t.x,t.y,t.z,crop.x0,crop.y0),se=tileCellLngLat(t.x,t.y,t.z,crop.x0+31,crop.y0+31);
+   worker=new Worker(new URL('./hydraulic.worker.ts',import.meta.url),{type:'module'});const w=worker;status.textContent='Computing bounded rain scenario…';
+   w.onmessage=(event:MessageEvent<{result?:HydraulicResult;error?:string}>)=>{if(worker!==w||controller!==c||changed())return;cancel();const r=event.data.result;if(!r){status.textContent='Scenario unavailable: '+event.data.error;return;}
+    const image=ctx.createImageData(32,32);for(let i=0;i<r.depthM.length;i++){const d=r.depthM[i],f=r.maxDepthM>0?Math.min(1,d/r.maxDepthM):0;image.data.set(!Number.isFinite(d)?[90,90,90,255]:d<=0?[102,93,69,255]:[Math.round(155-120*f),Math.round(220-110*f),Math.round(250-35*f),255],i*4);}ctx.putImageData(image,0,0);
+    legend.textContent='Gray = unknown barrier; brown = dry; blue intensity = modeled water depth relative to this scenario maximum. Scale varies by scenario.';
+    status.textContent=`${r.complete?'Completed numerical scenario':'Incomplete step budget; partial time only'} ${(r.elapsedS/60).toFixed(1)} min / ${duration} min; max modeled water depth ≈ ${r.maxDepthM.toFixed(2)} m, known wet area ≈ ${Math.round(r.wetAreaM2)} m² (any positive modeled depth), rain volume ≈ ${Math.round(r.rainVolumeM3)} m³, final volume ≈ ${Math.round(r.finalVolumeM3)} m³, mass residual ${r.massResidualM3.toExponential(2)} m³ (numerical balance only), ${r.steps} steps, ${r.unknownCells} unknown barriers. Sample centers NW ${nw.lat.toFixed(4)}, ${nw.lng.toFixed(4)}; SE ${se.lat.toFixed(4)}, ${se.lng.toFixed(4)}. DEM z${t.z}/${t.x}/${t.y}, nominal spacing ≈ ${Math.round(t.grid.cellWidthM)} m; ${demProvenanceLabel(t.provenance)}`;
+   };
+   w.onerror=()=>{if(worker===w){cancel();status.textContent='Numerical worker unavailable.';}};
+   w.postMessage({grid:crop.grid,scenario:{durationS:duration*60,maxStepS:10,roughness,rainMmPerHour:rain,initialDepthM:crop.initialDepthM,maxSteps:10000}});
+  }catch(e){if(controller===c){cancel();status.textContent='Scenario unavailable: '+String(e);}}
+ });
+ return ()=>{window.clearInterval(timer);cancel();section.remove();};
+}
