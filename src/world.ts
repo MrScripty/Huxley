@@ -89,11 +89,10 @@ export function localCanopyBounds(bounds:Bounds,center:{lng:number;lat:number},z
  const range=zoom>=17?.004:zoom>=15.5?.007:.010;
  return {west:Math.max(bounds.west,center.lng-range),east:Math.min(bounds.east,center.lng+range),south:Math.max(bounds.south,center.lat-range),north:Math.min(bounds.north,center.lat+range)};
 }
-export function canopyInstances(data:TreeCollection,origin:{x:number;y:number;z:number},elevation:(point:[number,number])=>number|null):TreeInstance[]{
+export function canopyInstances(data:TreeCollection,origin:{x:number;y:number;z:number},elevation:(point:[number,number])=>number|null,maxTrees=1000):TreeInstance[]{
  const trees:TreeInstance[]=[];
- for(const f of data.features){
-  const ring=f.geometry.coordinates[0].slice(0,-1),n=ring.length;
-  const center=ring.reduce((p,q)=>[p[0]+q[0]/n,p[1]+q[1]/n],[0,0]) as [number,number];
+ const ranked=data.features.map(f=>{const ring=f.geometry.coordinates[0].slice(0,-1),n=ring.length;const center=ring.reduce((p,q)=>[p[0]+q[0]/n,p[1]+q[1]/n],[0,0]) as [number,number];const coord=maplibregl.MercatorCoordinate.fromLngLat(center,0);return {f,ring,center,distance:Math.hypot(coord.x-origin.x,coord.y-origin.y)};}).sort((a,b)=>a.distance-b.distance).slice(0,maxTrees);
+ for(const {f,ring,center} of ranked){
   const e=elevation(center);if(e===null||!Number.isFinite(e))continue;
   const coord=maplibregl.MercatorCoordinate.fromLngLat(center,e),scale=coord.meterInMercatorCoordinateUnits();
   const radius=Math.hypot(...project(center).map((v,i)=>v-project(ring[0])[i]))*Math.cos(center[1]*DEG);
@@ -105,25 +104,27 @@ export function canopyInstances(data:TreeCollection,origin:{x:number;y:number;z:
 }
 /** Stream only existing visible OSM polygon data; no additional data endpoint. */
 export function installVegetation(map:GLMap,enabled:()=>boolean,status:(count:number,vertices:number)=>void=()=>{}):()=>void {
- const layer=new VegetationMeshLayer(VEGETATION_ID,status);
+ const layer=new VegetationMeshLayer(VEGETATION_ID,status);status(0,0);
  map.addLayer(layer,map.getStyle().layers?.find(l=>l.type==='symbol')?.id);
  let prior='',terrainRevision=0;
  const clear=()=>{if(prior){prior='';layer.update([], [0,0,0],false);}};
  function refresh(){
-   if(!enabled()||map.getZoom()<14.5||!map.getTerrain()||!map.isSourceLoaded('atlas-dem')){clear();return;}
+   if(!map.isStyleLoaded()||!enabled()||map.getZoom()<14.5||!map.getTerrain()||!map.getSource('atlas-dem')||!map.isSourceLoaded('atlas-dem')){clear();return;}
    const style=map.getStyle(), cover=layers(style,'landcover');
    if(!cover.length){clear();return;}
    const excluded=[...layers(style,'building'),...layers(style,'water')];
    const land=map.queryRenderedFeatures({layers:cover});
    const blocked=excluded.length?map.queryRenderedFeatures({layers:excluded}):[];
    const b=map.getBounds(),center=map.getCenter(),zoom=map.getZoom();
+   const small=map.getCanvas().clientWidth<640;
+   const detail=zoom>=17&&!small;
    const data=buildCanopy(localCanopyBounds({west:b.getWest(),south:b.getSouth(),east:b.getEast(),north:b.getNorth()},center,zoom),land,blocked,zoom);
    // Only rebuild for changed placement/LOD/terrain, not continuously for every camera frame.
-   const key=terrainRevision+'|'+(zoom>=17)+'|'+data.features.map(f=>f.id+':'+f.properties.class).sort().join('|');
+   const key=terrainRevision+'|'+detail+'|'+small+'|'+data.features.map(f=>f.id+':'+f.properties.class).sort().join('|');
    if(key===prior)return;prior=key;
    const c=maplibregl.MercatorCoordinate.fromLngLat(center,0);
-   const trees=canopyInstances(data,c,p=>map.queryTerrainElevation(p));
-   layer.update(trees,[c.x,c.y,c.z],zoom>=17);
+   const trees=canopyInstances(data,c,p=>map.queryTerrainElevation(p),small?300:detail?590:900);
+   layer.update(trees,[c.x,c.y,c.z],detail,small?95000:420000);
  }
  let timer:ReturnType<typeof setTimeout>|undefined;
  const schedule=()=>{if(timer!==undefined)return;timer=setTimeout(()=>{timer=undefined;refresh();},350);};
@@ -135,6 +136,9 @@ export function installVegetation(map:GLMap,enabled:()=>boolean,status:(count:nu
    if(style.layers.some(l=>'source-layer' in l&&['landcover','water','building'].includes(l['source-layer']??'')&&'source' in l&&l.source===e.sourceId))schedule();
  });
  map.on('terrain',()=>{terrainRevision++;schedule();});
+ map.on('resize',schedule);
+ map.on('webglcontextlost',()=>{if(timer!==undefined)clearTimeout(timer);timer=undefined;prior='';status(0,0);});
+ map.on('webglcontextrestored',()=>{map.once('idle',()=>{if(!map.getLayer(VEGETATION_ID))map.addLayer(layer,map.getStyle().layers?.find(l=>l.type==='symbol')?.id);terrainRevision++;schedule();});});
  map.on('remove',()=>{if(timer!==undefined)clearTimeout(timer);});
  schedule();
  return schedule;

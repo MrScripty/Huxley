@@ -16,7 +16,7 @@ test('tapered branching foliage is deterministic, real non-flat 3D triangles wit
 });
 test('mesh bounded and count reflects only whole rendered trees',()=>{
  const trees=Array.from({length:1000},(_,i)=>({...tree,x:i,seed:i}));
- const r=treeMesh(trees,true);assert.ok(r.count>100&&r.count<1000);assert.ok(r.vertices.length/9<=MAX_TREE_MESH_VERTICES);assert.equal(r.vertices.length,r.count*treeMesh([tree],true).vertices.length);
+ const r=treeMesh(trees,true);assert.ok(r.count>100&&r.count<1000);assert.ok(r.vertices.length/9<=MAX_TREE_MESH_VERTICES);assert.equal(r.vertices.length,r.count*treeMesh([tree],true).vertices.length);const mobile=treeMesh(trees,false,95000);assert.ok(mobile.count>100&&mobile.vertices.length/9<=95000);
 });
 test('local horizon cap and source-derived elevation convert to conformal mercator metres',()=>{
  const frame=localCanopyBounds({west:110,east:125,south:5,north:20},{lng:118.7,lat:9.7},20);assert.ok(frame.east-frame.west<.009);
@@ -24,7 +24,7 @@ test('local horizon cap and source-derived elevation convert to conformal mercat
  const polygon={type:'Polygon' as const,coordinates:[[[118.7,9.7],[118.701,9.7],[118.701,9.701],[118.7,9.701],[118.7,9.7]]]};
  const data=buildCanopy(bounds,[{geometry:polygon,properties:{class:'wood'}}],[],18);
  const origin=maplibregl.MercatorCoordinate.fromLngLat([118.7,9.7],0);
- assert.equal(canopyInstances(data,origin,()=>null).length,0);
+ assert.equal(canopyInstances(data,origin,()=>null).length,0);let sampled=0;const cap=canopyInstances(data,origin,()=>{sampled++;return 5;},5);assert.equal(sampled,5);assert.equal(cap.length,5);
  const grown=canopyInstances(data,origin,()=>125);assert.ok(grown.length>0);assert.ok(grown.every(t=>Math.abs(t.z/t.scale-125)<1e-4&&t.radius>1));
  const m=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];assert.deepEqual([...translateProjection(m,[.1,.2,2])].slice(12),[Math.fround(.1),Math.fround(.2),2,1]);
 });

@@ -27,7 +27,7 @@ function crown(write:FaceWriter,p:Vec,rx:number,ry:number,rz:number,random:()=>n
  for(let i=0;i<n;i++){const j=(i+1)%n,shade=()=>mixColor(color,.76+.44*random());write(bottom,lower[j],lower[i],shade());write(lower[i],lower[j],upper[j],shade());write(lower[i],upper[j],upper[i],shade());write(upper[i],upper[j],top,shade());}
 }
 export const MAX_TREE_MESH_VERTICES=420000;
-export function treeMesh(instances:readonly TreeInstance[],detailed:boolean):{vertices:Float32Array;count:number}{
+export function treeMesh(instances:readonly TreeInstance[],detailed:boolean,maxVertices=MAX_TREE_MESH_VERTICES):{vertices:Float32Array;count:number}{
  const out:number[]=[];let previous=0,count=0;
  for(const tree of instances){
   const random=rng(tree.seed),h=tree.height,r=tree.radius,s=tree.scale;
@@ -51,7 +51,7 @@ export function treeMesh(instances:readonly TreeInstance[],detailed:boolean):{ve
    crown(write,[lean[0]*.58,lean[1]*.58,h*.88],r*.59,r*.65,h*.12,random,mixColor(foliage,1.1),false);
   }
   // Keep the GPU buffer and JS preparation bounded. Never split a tree.
-  if(out.length/9>MAX_TREE_MESH_VERTICES){out.length-=out.length-previous;break;}
+  if(out.length/9>Math.min(MAX_TREE_MESH_VERTICES,maxVertices)){out.length-=out.length-previous;break;}
   previous=out.length;count++;
  }
  return {vertices:new Float32Array(out),count};
