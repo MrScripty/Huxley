@@ -1,0 +1,2912 @@
+{
+  "source": "ESA WorldCover 2021 v200 annual median Sentinel-2 L2A RGBNIR, CC BY 4.0",
+  "attribution": "\u00a9 ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021), processed by ESA WorldCover consortium",
+  "sourcePage": "https://registry.opendata.aws/esa-worldcover-vito-composites/",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "retrieved": "2026-12-26",
+  "sourceGrid": "EPSG:4326 native 1/12000 degree; 1024 source block plus exact clipped raster edge dimensions",
+  "adminBoundarySHA256": "4e36e0b80fdf1efce61bfe8128f1b482f069f60037c3a3465bb6a9d0a9a70e0e",
+  "selection": "Union of 12 largest simplified mainland municipal polygon components; 0.003 degree buffer, intersect source-aligned rectangles; three selected northern source objects, no overlap with old corridor. The simplified boundary is not authoritative coastline. Mainland centers rasterized to native source windows; denominator includes all rasterized mainland centers in these three selected source tiles.",
+  "method": "HTTP range; bounded native source windows; all RGB DN >0 required, alpha zero otherwise; display gamma2.2 and DN/3000, lossy WebP quality78. Exact decoded alpha verified. Raw source window hash band-major uint16 LE. No infill, no DEM inference.",
+  "tiles": [
+    {
+      "id": "N10E118-r6c11",
+      "sourceTile": "N10E118",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E118_S2RGBNIR.tif",
+      "sourceObjectETag": "5f3ae86f17f023a0470f07fc1f7f1247-9",
+      "sourceObjectBytes": 73418050,
+      "row": 6,
+      "col": 11,
+      "window": [
+        11264,
+        6144,
+        736,
+        1024
+      ],
+      "bounds": [
+        118.93866666666666,
+        10.402666666666667,
+        119.0,
+        10.488
+      ],
+      "width": 736,
+      "height": 1024,
+      "validPixels": 673582,
+      "mainlandPixels": 11408,
+      "validMainlandPixels": 11408,
+      "sourceWindowSHA256": "639d56d9196fbac03314aea2b63a2393609bdd860ce944517101cc67e358ee01",
+      "imageSHA256": "624f0e9473b7b9ba6a86b6f924278891c301d38a19e7e48dae86b505c23e570b",
+      "bytes": 19082,
+      "alphaSHA256": "49193abd5eab1da696e45e1fd5f42f762a8c713c348c6c61f6722be233fc7bec"
+    },
+    {
+      "id": "N10E118-r7c11",
+      "sourceTile": "N10E118",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E118_S2RGBNIR.tif",
+      "sourceObjectETag": "5f3ae86f17f023a0470f07fc1f7f1247-9",
+      "sourceObjectBytes": 73418050,
+      "row": 7,
+      "col": 11,
+      "window": [
+        11264,
+        7168,
+        736,
+        1024
+      ],
+      "bounds": [
+        118.93866666666666,
+        10.317333333333334,
+        119.0,
+        10.402666666666667
+      ],
+      "width": 736,
+      "height": 1024,
+      "validPixels": 753664,
+      "mainlandPixels": 151917,
+      "validMainlandPixels": 151917,
+      "sourceWindowSHA256": "86685d08b5c84ca0422ea767792cd48ea32caf527bca0cddb0b6422e24b1b196",
+      "imageSHA256": "c4f08d9147808678e54aa0d196c1cbf582de346f29cdf99e9048f3fc19f2f12a",
+      "bytes": 28830,
+      "alphaSHA256": "a35274d9d7274c9683a1ceacb425fb4dcb2e2528cb58e89c1ae47cdc8d54f97c"
+    },
+    {
+      "id": "N10E118-r8c10",
+      "sourceTile": "N10E118",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E118_S2RGBNIR.tif",
+      "sourceObjectETag": "5f3ae86f17f023a0470f07fc1f7f1247-9",
+      "sourceObjectBytes": 73418050,
+      "row": 8,
+      "col": 10,
+      "window": [
+        10240,
+        8192,
+        1024,
+        1024
+      ],
+      "bounds": [
+        118.85333333333334,
+        10.232,
+        118.93866666666666,
+        10.317333333333334
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 829319,
+      "mainlandPixels": 2693,
+      "validMainlandPixels": 2693,
+      "sourceWindowSHA256": "1d6f720852ab6d2f9c474ded476e902ee7d38df8d8bdbbaac4d7cba3f9442d80",
+      "imageSHA256": "03c458edaa4bfeab71fe981794afe786f06f6d5d000dad01051ae3b6e20ad040",
+      "bytes": 25200,
+      "alphaSHA256": "e262ad0e9ed55031cb8b82ac3e3b570c12c84704e32242607bd02f01660f0567"
+    },
+    {
+      "id": "N10E118-r8c11",
+      "sourceTile": "N10E118",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E118_S2RGBNIR.tif",
+      "sourceObjectETag": "5f3ae86f17f023a0470f07fc1f7f1247-9",
+      "sourceObjectBytes": 73418050,
+      "row": 8,
+      "col": 11,
+      "window": [
+        11264,
+        8192,
+        736,
+        1024
+      ],
+      "bounds": [
+        118.93866666666666,
+        10.232,
+        119.0,
+        10.317333333333334
+      ],
+      "width": 736,
+      "height": 1024,
+      "validPixels": 753664,
+      "mainlandPixels": 466481,
+      "validMainlandPixels": 466481,
+      "sourceWindowSHA256": "3f4db93106dccfda1180ab7613be3782e0ea42bb2a59a890343f796abca7d0f6",
+      "imageSHA256": "df4ae7a158e3be98a32aef27c586bb66ec7e43f8b0e9445821420ae786fe69e5",
+      "bytes": 36078,
+      "alphaSHA256": "a35274d9d7274c9683a1ceacb425fb4dcb2e2528cb58e89c1ae47cdc8d54f97c"
+    },
+    {
+      "id": "N10E118-r9c9",
+      "sourceTile": "N10E118",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E118_S2RGBNIR.tif",
+      "sourceObjectETag": "5f3ae86f17f023a0470f07fc1f7f1247-9",
+      "sourceObjectBytes": 73418050,
+      "row": 9,
+      "col": 9,
+      "window": [
+        9216,
+        9216,
+        1024,
+        1024
+      ],
+      "bounds": [
+        118.768,
+        10.146666666666667,
+        118.85333333333334,
+        10.232
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 296420,
+      "validMainlandPixels": 296420,
+      "sourceWindowSHA256": "a2221dfaad5a397f93ab9449c987880166750a50fdcd48d9bcfcc2b444190799",
+      "imageSHA256": "a05c12ab05475d7dda994bc2e9d077ada76753e0dc6ff048892b4756fdf363b1",
+      "bytes": 35240,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E118-r9c10",
+      "sourceTile": "N10E118",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E118_S2RGBNIR.tif",
+      "sourceObjectETag": "5f3ae86f17f023a0470f07fc1f7f1247-9",
+      "sourceObjectBytes": 73418050,
+      "row": 9,
+      "col": 10,
+      "window": [
+        10240,
+        9216,
+        1024,
+        1024
+      ],
+      "bounds": [
+        118.85333333333334,
+        10.146666666666667,
+        118.93866666666666,
+        10.232
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 695287,
+      "validMainlandPixels": 695287,
+      "sourceWindowSHA256": "19c2689b580483ce91af702125f21296e54abd3e844fa1387d63593ec3baf747",
+      "imageSHA256": "840b2709c9591b26f3de6b8eb6222c88b2e5efce98ba8461143e5f89b2df1429",
+      "bytes": 48860,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E118-r9c11",
+      "sourceTile": "N10E118",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E118_S2RGBNIR.tif",
+      "sourceObjectETag": "5f3ae86f17f023a0470f07fc1f7f1247-9",
+      "sourceObjectBytes": 73418050,
+      "row": 9,
+      "col": 11,
+      "window": [
+        11264,
+        9216,
+        736,
+        1024
+      ],
+      "bounds": [
+        118.93866666666666,
+        10.146666666666667,
+        119.0,
+        10.232
+      ],
+      "width": 736,
+      "height": 1024,
+      "validPixels": 753664,
+      "mainlandPixels": 741665,
+      "validMainlandPixels": 741665,
+      "sourceWindowSHA256": "5480f768633cd10296bcc7086c1f7d4eca04769bd892da5e9b19a148f2503202",
+      "imageSHA256": "a9589605420b58a873ae4bf1d9dcad3d37a54e8f2db062693ce9044063034fc9",
+      "bytes": 34520,
+      "alphaSHA256": "a35274d9d7274c9683a1ceacb425fb4dcb2e2528cb58e89c1ae47cdc8d54f97c"
+    },
+    {
+      "id": "N10E118-r10c8",
+      "sourceTile": "N10E118",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E118_S2RGBNIR.tif",
+      "sourceObjectETag": "5f3ae86f17f023a0470f07fc1f7f1247-9",
+      "sourceObjectBytes": 73418050,
+      "row": 10,
+      "col": 8,
+      "window": [
+        8192,
+        10240,
+        1024,
+        1024
+      ],
+      "bounds": [
+        118.68266666666666,
+        10.061333333333334,
+        118.768,
+        10.146666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 189193,
+      "validMainlandPixels": 189193,
+      "sourceWindowSHA256": "225fb7280a0d6695def7bcfd42001b87632417583267322ed6f28d04c668f5c5",
+      "imageSHA256": "e71cffa068a9ac073b3aa0e898dba76b7775f15d2620e47f20b9f87bb31d3e6c",
+      "bytes": 30130,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E118-r10c9",
+      "sourceTile": "N10E118",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E118_S2RGBNIR.tif",
+      "sourceObjectETag": "5f3ae86f17f023a0470f07fc1f7f1247-9",
+      "sourceObjectBytes": 73418050,
+      "row": 10,
+      "col": 9,
+      "window": [
+        9216,
+        10240,
+        1024,
+        1024
+      ],
+      "bounds": [
+        118.768,
+        10.061333333333334,
+        118.85333333333334,
+        10.146666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 462256,
+      "validMainlandPixels": 462256,
+      "sourceWindowSHA256": "a8053dad0da1121144da75268f11025bc3d9d8cb7ba982e743504ce0a3f32310",
+      "imageSHA256": "20af66a7be7698277c91bb3255e65b7a58c99243b63754376ea1047a6b2e1d47",
+      "bytes": 45294,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E118-r10c10",
+      "sourceTile": "N10E118",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E118_S2RGBNIR.tif",
+      "sourceObjectETag": "5f3ae86f17f023a0470f07fc1f7f1247-9",
+      "sourceObjectBytes": 73418050,
+      "row": 10,
+      "col": 10,
+      "window": [
+        10240,
+        10240,
+        1024,
+        1024
+      ],
+      "bounds": [
+        118.85333333333334,
+        10.061333333333334,
+        118.93866666666666,
+        10.146666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 1048576,
+      "validMainlandPixels": 1048576,
+      "sourceWindowSHA256": "7021fb021b0c54f661c0f9bb2934166e97174dfb7095966fc21113bdd5074181",
+      "imageSHA256": "be6c4c35096584ea8fdd24b3da52ae548dc4b85a45b334e952d8f40f6205d83d",
+      "bytes": 56058,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E118-r10c11",
+      "sourceTile": "N10E118",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E118_S2RGBNIR.tif",
+      "sourceObjectETag": "5f3ae86f17f023a0470f07fc1f7f1247-9",
+      "sourceObjectBytes": 73418050,
+      "row": 10,
+      "col": 11,
+      "window": [
+        11264,
+        10240,
+        736,
+        1024
+      ],
+      "bounds": [
+        118.93866666666666,
+        10.061333333333334,
+        119.0,
+        10.146666666666667
+      ],
+      "width": 736,
+      "height": 1024,
+      "validPixels": 753664,
+      "mainlandPixels": 753664,
+      "validMainlandPixels": 753664,
+      "sourceWindowSHA256": "09b4add3386beb4d84c35ff91d6153235eb61b5f9ee4fc7b26b0f45594fbe84b",
+      "imageSHA256": "84cf134d58375202e2a060b783a223a5b8a04a4e32391fb0ee444711bd76accf",
+      "bytes": 35766,
+      "alphaSHA256": "a35274d9d7274c9683a1ceacb425fb4dcb2e2528cb58e89c1ae47cdc8d54f97c"
+    },
+    {
+      "id": "N10E118-r11c7",
+      "sourceTile": "N10E118",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E118_S2RGBNIR.tif",
+      "sourceObjectETag": "5f3ae86f17f023a0470f07fc1f7f1247-9",
+      "sourceObjectBytes": 73418050,
+      "row": 11,
+      "col": 7,
+      "window": [
+        7168,
+        11264,
+        1024,
+        736
+      ],
+      "bounds": [
+        118.59733333333334,
+        10.0,
+        118.68266666666666,
+        10.061333333333334
+      ],
+      "width": 1024,
+      "height": 736,
+      "validPixels": 362862,
+      "mainlandPixels": 28700,
+      "validMainlandPixels": 28700,
+      "sourceWindowSHA256": "5131c417a896d1e87854c3b8e47d705ff338c2859901eced98759c9c178eb59b",
+      "imageSHA256": "359b553e9fbaa06e87366bf7652104f202804c1350ffea63137870d631aa6851",
+      "bytes": 11660,
+      "alphaSHA256": "bdb547937b9dac3ed7ef7b35959aa43b4ba576880f32ce62dd367bc4b7b59520"
+    },
+    {
+      "id": "N10E118-r11c8",
+      "sourceTile": "N10E118",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E118_S2RGBNIR.tif",
+      "sourceObjectETag": "5f3ae86f17f023a0470f07fc1f7f1247-9",
+      "sourceObjectBytes": 73418050,
+      "row": 11,
+      "col": 8,
+      "window": [
+        8192,
+        11264,
+        1024,
+        736
+      ],
+      "bounds": [
+        118.68266666666666,
+        10.0,
+        118.768,
+        10.061333333333334
+      ],
+      "width": 1024,
+      "height": 736,
+      "validPixels": 753664,
+      "mainlandPixels": 555370,
+      "validMainlandPixels": 555370,
+      "sourceWindowSHA256": "65cbb11fe1061236a5ecaca2f26ae8f5cb95b43c46037e315361f63a30684f29",
+      "imageSHA256": "e75d5a6fb2e2e412765cf771f85f09de187ad4ab59fc3ccf3da75532988a9f9e",
+      "bytes": 27312,
+      "alphaSHA256": "a35274d9d7274c9683a1ceacb425fb4dcb2e2528cb58e89c1ae47cdc8d54f97c"
+    },
+    {
+      "id": "N10E118-r11c9",
+      "sourceTile": "N10E118",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E118_S2RGBNIR.tif",
+      "sourceObjectETag": "5f3ae86f17f023a0470f07fc1f7f1247-9",
+      "sourceObjectBytes": 73418050,
+      "row": 11,
+      "col": 9,
+      "window": [
+        9216,
+        11264,
+        1024,
+        736
+      ],
+      "bounds": [
+        118.768,
+        10.0,
+        118.85333333333334,
+        10.061333333333334
+      ],
+      "width": 1024,
+      "height": 736,
+      "validPixels": 753664,
+      "mainlandPixels": 578937,
+      "validMainlandPixels": 578937,
+      "sourceWindowSHA256": "577cfe688bd270ddaef4a2fa0ff03dd83619d6b559f7f3bb49bc02076bf3ced8",
+      "imageSHA256": "933c621cb339c1a3cf9a463d6e57bfd8e4913850b2ea933445cf4f6549aa905e",
+      "bytes": 39474,
+      "alphaSHA256": "a35274d9d7274c9683a1ceacb425fb4dcb2e2528cb58e89c1ae47cdc8d54f97c"
+    },
+    {
+      "id": "N10E118-r11c10",
+      "sourceTile": "N10E118",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E118_S2RGBNIR.tif",
+      "sourceObjectETag": "5f3ae86f17f023a0470f07fc1f7f1247-9",
+      "sourceObjectBytes": 73418050,
+      "row": 11,
+      "col": 10,
+      "window": [
+        10240,
+        11264,
+        1024,
+        736
+      ],
+      "bounds": [
+        118.85333333333334,
+        10.0,
+        118.93866666666666,
+        10.061333333333334
+      ],
+      "width": 1024,
+      "height": 736,
+      "validPixels": 753664,
+      "mainlandPixels": 753664,
+      "validMainlandPixels": 753664,
+      "sourceWindowSHA256": "1c9614bd5dae0440048732d278072ef4755875a60cb9404ee8e49e7c3f244c3a",
+      "imageSHA256": "f2992abb6131f6e93b7783d57a8d9f989bfe1e0348b2e5e5b68fa856d2c1366b",
+      "bytes": 40122,
+      "alphaSHA256": "a35274d9d7274c9683a1ceacb425fb4dcb2e2528cb58e89c1ae47cdc8d54f97c"
+    },
+    {
+      "id": "N10E118-r11c11",
+      "sourceTile": "N10E118",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E118_S2RGBNIR.tif",
+      "sourceObjectETag": "5f3ae86f17f023a0470f07fc1f7f1247-9",
+      "sourceObjectBytes": 73418050,
+      "row": 11,
+      "col": 11,
+      "window": [
+        11264,
+        11264,
+        736,
+        736
+      ],
+      "bounds": [
+        118.93866666666666,
+        10.0,
+        119.0,
+        10.061333333333334
+      ],
+      "width": 736,
+      "height": 736,
+      "validPixels": 541696,
+      "mainlandPixels": 541696,
+      "validMainlandPixels": 541696,
+      "sourceWindowSHA256": "72734bdbdbaea4ce4ae2ec29f92b8228c0c13aa32621accc084104b84fdcfebd",
+      "imageSHA256": "9486d20ecdb96911a9ea4bec39104be0ca9247bd380975875ba821600aad104c",
+      "bytes": 23860,
+      "alphaSHA256": "e74a2869d4d036934ab81fd441619a77b1406465d0cfb715a442f43638916bfe"
+    },
+    {
+      "id": "N10E119-r0c2",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 0,
+      "col": 2,
+      "window": [
+        2048,
+        0,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.17066666666666,
+        10.914666666666667,
+        119.256,
+        11.0
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 632609,
+      "mainlandPixels": 97339,
+      "validMainlandPixels": 97339,
+      "sourceWindowSHA256": "345991cc6cc4d39378b2685dca5c1defb44304cccaee2ee662bb586b73fe6f1e",
+      "imageSHA256": "a63b9b909c96d0e4bbb2e0efab145ccecfbdf2cef8cebcde380bd377245c3361",
+      "bytes": 21952,
+      "alphaSHA256": "7d8c2262e0673ebd477c393795493762e11b27536fd28d2d3b61d39f8b82997d"
+    },
+    {
+      "id": "N10E119-r0c3",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 0,
+      "col": 3,
+      "window": [
+        3072,
+        0,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.256,
+        10.914666666666667,
+        119.34133333333334,
+        11.0
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 333745,
+      "validMainlandPixels": 333745,
+      "sourceWindowSHA256": "a0a0f1147e48e829300dd66b0e7d947c26fd17e015cbf3e3b37adf1827f880eb",
+      "imageSHA256": "622486094ada27327ef0feea200da2d4d50f01a19c71a7d7a2d4a64aa78feaf7",
+      "bytes": 46784,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r0c4",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 0,
+      "col": 4,
+      "window": [
+        4096,
+        0,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.34133333333334,
+        10.914666666666667,
+        119.42666666666666,
+        11.0
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 974235,
+      "validMainlandPixels": 974235,
+      "sourceWindowSHA256": "6057c44515e75f683f9dbca99f7c6bc523d91c62c3ca3dce6989abe1bfa9243f",
+      "imageSHA256": "60cc01f90e3dad490f8e557bf86714c60befbef58f8624fd92b4a72ba6bfeee1",
+      "bytes": 53606,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r0c5",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 0,
+      "col": 5,
+      "window": [
+        5120,
+        0,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.42666666666666,
+        10.914666666666667,
+        119.512,
+        11.0
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 839899,
+      "validMainlandPixels": 839899,
+      "sourceWindowSHA256": "3eff0408c102b6240792fb93d5903a7d6a2fd1f513153e87ad44fdd37ae32108",
+      "imageSHA256": "510a4696286542deb9db4f053500bf94cf79c4c6b9fdfe828d5c86951b79776c",
+      "bytes": 56194,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r0c6",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 0,
+      "col": 6,
+      "window": [
+        6144,
+        0,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.512,
+        10.914666666666667,
+        119.59733333333334,
+        11.0
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 2458,
+      "validMainlandPixels": 2458,
+      "sourceWindowSHA256": "5cef3faebd9670edca16aca82599b069fe6e2ea4f3bf7e9ba20c572b2d294aa7",
+      "imageSHA256": "95a33977f44bf775727fac60a40b1c1c639f0a9ece9e49cc3731d8b874861872",
+      "bytes": 31218,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r1c2",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 1,
+      "col": 2,
+      "window": [
+        2048,
+        1024,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.17066666666666,
+        10.829333333333333,
+        119.256,
+        10.914666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 640365,
+      "mainlandPixels": 214078,
+      "validMainlandPixels": 214078,
+      "sourceWindowSHA256": "90492404f24cb55fd6a855ed14109b4f218b66b4ff499fe510bd664a77ad2278",
+      "imageSHA256": "de5e37d4186bf751d88b4671a88ec280cdcfa4434c72a40c0470414f55978494",
+      "bytes": 28790,
+      "alphaSHA256": "b0a97ad1c2ceab119602d58aa5b73d5daef99e021cf3d64ee641aa2869f5da4c"
+    },
+    {
+      "id": "N10E119-r1c3",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 1,
+      "col": 3,
+      "window": [
+        3072,
+        1024,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.256,
+        10.829333333333333,
+        119.34133333333334,
+        10.914666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 421098,
+      "validMainlandPixels": 421098,
+      "sourceWindowSHA256": "96310409c0534b7f7003e3800472b6f4171216198be3fc841a505780912199ca",
+      "imageSHA256": "5480a62137cea229cd857c774dd0bb9002d876be8f596baf9159c24298235d79",
+      "bytes": 39564,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r1c4",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 1,
+      "col": 4,
+      "window": [
+        4096,
+        1024,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.34133333333334,
+        10.829333333333333,
+        119.42666666666666,
+        10.914666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 537521,
+      "validMainlandPixels": 537521,
+      "sourceWindowSHA256": "86b66fa54c1f7c5d6f6df13cfece85c8d2b1292d7a1ff855b008c49b0c6b0878",
+      "imageSHA256": "3b613119c7ab6966a99016b69a39c211db692215424b3f85d5f6f4993c14f769",
+      "bytes": 40900,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r1c5",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 1,
+      "col": 5,
+      "window": [
+        5120,
+        1024,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.42666666666666,
+        10.829333333333333,
+        119.512,
+        10.914666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 817469,
+      "validMainlandPixels": 817469,
+      "sourceWindowSHA256": "772d58887968c2bbe84232a8c3b3e8367ad55f910523ff1ca525eeeed5ff5801",
+      "imageSHA256": "aceb028dc5de67091fc298706936d97eabf4bcf8eca6a76be0f801a81e9fb940",
+      "bytes": 60700,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r1c6",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 1,
+      "col": 6,
+      "window": [
+        6144,
+        1024,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.512,
+        10.829333333333333,
+        119.59733333333334,
+        10.914666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 26164,
+      "validMainlandPixels": 26164,
+      "sourceWindowSHA256": "6782346393ceaa65eae662159d6ac4b1834e350f214e88c58e75298eea8e8e49",
+      "imageSHA256": "512683df56685b6b06368eb1c43432e42c07742978159af4523c1443bb3aef9f",
+      "bytes": 39740,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r2c3",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 2,
+      "col": 3,
+      "window": [
+        3072,
+        2048,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.256,
+        10.744,
+        119.34133333333334,
+        10.829333333333333
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 680514,
+      "validMainlandPixels": 680514,
+      "sourceWindowSHA256": "cf65227ff46a025ba4fbe172df4b6c6641c27d5a23775361e5ce820fa00c448d",
+      "imageSHA256": "b450c56b80e90f7ff473874dd9e5a5d5d3abe48be2acece1a3456d8edc406405",
+      "bytes": 45830,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r2c4",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 2,
+      "col": 4,
+      "window": [
+        4096,
+        2048,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.34133333333334,
+        10.744,
+        119.42666666666666,
+        10.829333333333333
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 486830,
+      "validMainlandPixels": 486830,
+      "sourceWindowSHA256": "6a7a2c6a2d0d6c5dc6eab3d0bc8f1708d8ee2c553130684aed445f5becf09c57",
+      "imageSHA256": "06f3e7ef67b307ae722928d5804f772f65136d325901dba733e10a2bae7ffc00",
+      "bytes": 39472,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r2c5",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 2,
+      "col": 5,
+      "window": [
+        5120,
+        2048,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.42666666666666,
+        10.744,
+        119.512,
+        10.829333333333333
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 843192,
+      "validMainlandPixels": 843192,
+      "sourceWindowSHA256": "2695e6e7b76cc563778959b5ea189a47e56190d7013fa838bce588d3a0c1f56f",
+      "imageSHA256": "eb81f560f9e635c27f5fc01aafd981a59383d76266f680a5e5103de8d9d4af28",
+      "bytes": 61932,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r2c6",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 2,
+      "col": 6,
+      "window": [
+        6144,
+        2048,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.512,
+        10.744,
+        119.59733333333334,
+        10.829333333333333
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 926791,
+      "validMainlandPixels": 926791,
+      "sourceWindowSHA256": "5ac11b76930cb9e3610a14205ce35752a876d6d2d2f41b4e33642302279e23bb",
+      "imageSHA256": "4a22fc10dde97a65e853ecf2a84766f18a1e55354170c511b2606017b32f54e7",
+      "bytes": 68798,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r2c7",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 2,
+      "col": 7,
+      "window": [
+        7168,
+        2048,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.59733333333334,
+        10.744,
+        119.68266666666666,
+        10.829333333333333
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 931410,
+      "mainlandPixels": 574,
+      "validMainlandPixels": 574,
+      "sourceWindowSHA256": "a277a5109a7d5fbaffab323fc25e82d8a1fcd137c963bf3612bd7a636f036d25",
+      "imageSHA256": "a3a04f6e389d643ba8012eff46d2812c879cee3f32e1b524eee6e9daee6bfcc6",
+      "bytes": 36298,
+      "alphaSHA256": "27789395010b6aa226c28abf085ecf13d7b883b771caca26733e9ff1956b0521"
+    },
+    {
+      "id": "N10E119-r3c3",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 3,
+      "col": 3,
+      "window": [
+        3072,
+        3072,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.256,
+        10.658666666666667,
+        119.34133333333334,
+        10.744
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1029555,
+      "mainlandPixels": 49127,
+      "validMainlandPixels": 49127,
+      "sourceWindowSHA256": "103df57e1e65cabb341909c6cadbfbf18178a52142242d979656396aca585273",
+      "imageSHA256": "ecb48bd134a6701a99f2646a0d52b0fb48326064cb410eea719cd76591fcde21",
+      "bytes": 23950,
+      "alphaSHA256": "694a92cd7a2d500845b650b50ef305172c7609f2fc816807e008e7c1657628b2"
+    },
+    {
+      "id": "N10E119-r3c4",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 3,
+      "col": 4,
+      "window": [
+        4096,
+        3072,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.34133333333334,
+        10.658666666666667,
+        119.42666666666666,
+        10.744
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 1040307,
+      "validMainlandPixels": 1040307,
+      "sourceWindowSHA256": "df0d8a25c9659e5390c1b702967d1600eb31254854c79816139642ac6b9e9f83",
+      "imageSHA256": "9d8215e9ac61e8ad160cec53c1f53138bf87b17f69192ad81d2b5d4593aa5647",
+      "bytes": 62724,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r3c5",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 3,
+      "col": 5,
+      "window": [
+        5120,
+        3072,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.42666666666666,
+        10.658666666666667,
+        119.512,
+        10.744
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 944880,
+      "validMainlandPixels": 944880,
+      "sourceWindowSHA256": "e9526841704cab94486d54e827d8bec01823e355adbad207aa454eb5bd162452",
+      "imageSHA256": "b0d9488ed775146880dee4ea31bfec6660ffb4a44948208c6922e6f8fb172cfb",
+      "bytes": 76252,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r3c6",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 3,
+      "col": 6,
+      "window": [
+        6144,
+        3072,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.512,
+        10.658666666666667,
+        119.59733333333334,
+        10.744
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 928473,
+      "validMainlandPixels": 928473,
+      "sourceWindowSHA256": "61c84ed4d9e826dc84811b249b3135ed29c55bf0e95664e015e1534390fbe1da",
+      "imageSHA256": "787ff26ea18150c8015b4610db101cf91642739b884d833694f462835d58c397",
+      "bytes": 70358,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r3c7",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 3,
+      "col": 7,
+      "window": [
+        7168,
+        3072,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.59733333333334,
+        10.658666666666667,
+        119.68266666666666,
+        10.744
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 145298,
+      "validMainlandPixels": 145298,
+      "sourceWindowSHA256": "ddf912a3d390c37b14ff0e765b055b6fdecfd0f11d1f299fdfd905e7e8d6e721",
+      "imageSHA256": "07d31889991da57ae0774f739c55aacfa03e1502ba874aeeb441dc97f7a78c85",
+      "bytes": 44128,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r4c3",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 4,
+      "col": 3,
+      "window": [
+        3072,
+        4096,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.256,
+        10.573333333333334,
+        119.34133333333334,
+        10.658666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 562221,
+      "mainlandPixels": 246759,
+      "validMainlandPixels": 246759,
+      "sourceWindowSHA256": "aae295e6b52af087bf010f689acb92e0ab5dc90a95445dde88eef5dbc89c2f61",
+      "imageSHA256": "6de2032f63fd8ae18368fb0dda0d998ad8b794f578a71aa2d2ca611b6f73b573",
+      "bytes": 27628,
+      "alphaSHA256": "68422fc999dd7a92018877a947753aca56eeefee3f5372031073bc16956b2b59"
+    },
+    {
+      "id": "N10E119-r4c4",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 4,
+      "col": 4,
+      "window": [
+        4096,
+        4096,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.34133333333334,
+        10.573333333333334,
+        119.42666666666666,
+        10.658666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 1045636,
+      "validMainlandPixels": 1045636,
+      "sourceWindowSHA256": "69a8ea660ef8b51fe6f9c584b5697129af36ebd2d1433fc6918046fa235273fc",
+      "imageSHA256": "580fcc8d32e0294e2b4b5a24e9dcd8d1631a291b8a1fd53b23e0302e40cd16e1",
+      "bytes": 57012,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r4c5",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 4,
+      "col": 5,
+      "window": [
+        5120,
+        4096,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.42666666666666,
+        10.573333333333334,
+        119.512,
+        10.658666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 1048576,
+      "validMainlandPixels": 1048576,
+      "sourceWindowSHA256": "4e5320cb422a916e8e7acb223c04eb2acb218fa8518e5cc3c52eaca22f228803",
+      "imageSHA256": "6b052e8fb20bdbbfc68cfd65e9929a0c0240ab1a483ecda8ce2498b8f1430d41",
+      "bytes": 68852,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r4c6",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 4,
+      "col": 6,
+      "window": [
+        6144,
+        4096,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.512,
+        10.573333333333334,
+        119.59733333333334,
+        10.658666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 592964,
+      "validMainlandPixels": 592964,
+      "sourceWindowSHA256": "3a1466f301be881f1ae5bd40de921ef9c21b3fed3aa6e532ff83606c1e0d12b0",
+      "imageSHA256": "6eab4d1d8f595ac2d5ef7989a914083088eb32efe18caf8b066e2cd09d97aee0",
+      "bytes": 76696,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r4c7",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 4,
+      "col": 7,
+      "window": [
+        7168,
+        4096,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.59733333333334,
+        10.573333333333334,
+        119.68266666666666,
+        10.658666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 55717,
+      "validMainlandPixels": 55717,
+      "sourceWindowSHA256": "a1637c4f188d5c52d6d0c4b5f95883c67d92bac0f81831e66d498b63ab1ba381",
+      "imageSHA256": "ba7bbf3301043af71c9943cff83a22bc4875e56e735f135925df5f72ed5a3eae",
+      "bytes": 62302,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r5c2",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 5,
+      "col": 2,
+      "window": [
+        2048,
+        5120,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.17066666666666,
+        10.488,
+        119.256,
+        10.573333333333334
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1020717,
+      "mainlandPixels": 42937,
+      "validMainlandPixels": 42937,
+      "sourceWindowSHA256": "9c398398af8d85866ea998b71911e680524fa03750f44d50ace1eaf98b909324",
+      "imageSHA256": "9f1c090b205acbbde68c2cb3e2b9945d8b9803dd394cfafced19ada6527a147c",
+      "bytes": 26646,
+      "alphaSHA256": "967410b87b9001ee1b60dadfb6865fc4d91b28cdb3a82d43c086e2e2b775b6e1"
+    },
+    {
+      "id": "N10E119-r5c3",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 5,
+      "col": 3,
+      "window": [
+        3072,
+        5120,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.256,
+        10.488,
+        119.34133333333334,
+        10.573333333333334
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1026566,
+      "mainlandPixels": 836207,
+      "validMainlandPixels": 836207,
+      "sourceWindowSHA256": "a8cbe5b978c31386cd1b918612328c97a89ab7d9ad001be3a6ac30825092c3cc",
+      "imageSHA256": "7f8eb732685dde3bfc6d381bdb23b6366c613d30a8f25f685368766a842ce830",
+      "bytes": 68654,
+      "alphaSHA256": "2e6ef80118c873b3683dc3657521b962d6c41c2e7e99097ce11e92d162165b74"
+    },
+    {
+      "id": "N10E119-r5c4",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 5,
+      "col": 4,
+      "window": [
+        4096,
+        5120,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.34133333333334,
+        10.488,
+        119.42666666666666,
+        10.573333333333334
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 1047404,
+      "validMainlandPixels": 1047404,
+      "sourceWindowSHA256": "2eef6e2cd0b3b71bbbc1f455a05a1e4299b902edbf7ac4cf69b0ad8c4368a37e",
+      "imageSHA256": "027ee6be41fcdf1639397588615993e6b589cb25b90d9da776e25c94f2f74d8f",
+      "bytes": 61684,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r5c5",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 5,
+      "col": 5,
+      "window": [
+        5120,
+        5120,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.42666666666666,
+        10.488,
+        119.512,
+        10.573333333333334
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 620536,
+      "validMainlandPixels": 620536,
+      "sourceWindowSHA256": "354380e281dd3a784610644692d779e91d6cb89338ce6fa9e71452ce96d4a0d4",
+      "imageSHA256": "53b4d907fe2ce82b27f8da3381e20aebab9da4fd4e2fede4f461d59621319560",
+      "bytes": 58550,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r5c6",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 5,
+      "col": 6,
+      "window": [
+        6144,
+        5120,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.512,
+        10.488,
+        119.59733333333334,
+        10.573333333333334
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 100048,
+      "validMainlandPixels": 100048,
+      "sourceWindowSHA256": "f8e263cc8662575232a0cd376c5d85aa87a8458e830ca571e05e810b537c679e",
+      "imageSHA256": "8e27d99617b7d4fe6bbd0c227b24989e2e982b2d7a724ffc2cd8bad1269d5d29",
+      "bytes": 67358,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r6c0",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 6,
+      "col": 0,
+      "window": [
+        0,
+        6144,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.0,
+        10.402666666666667,
+        119.08533333333334,
+        10.488
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1029749,
+      "mainlandPixels": 75759,
+      "validMainlandPixels": 75759,
+      "sourceWindowSHA256": "be519900f73bf1432a93c5192f378dca1ad34fc1d99589296aa6e06e2dfede11",
+      "imageSHA256": "425850cc6608517f25efe2949f43dcf8fa4d0e4e1c78a0e5ea08a00439ab3f79",
+      "bytes": 31812,
+      "alphaSHA256": "9d136fb5710fc8513d7d21006d3c3c4ef6ba1107bd0cfa12a1c0c0cc48096343"
+    },
+    {
+      "id": "N10E119-r6c1",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 6,
+      "col": 1,
+      "window": [
+        1024,
+        6144,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.08533333333334,
+        10.402666666666667,
+        119.17066666666666,
+        10.488
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 281045,
+      "validMainlandPixels": 281045,
+      "sourceWindowSHA256": "950d8b1f74cb03fc6e23e4950d1e52af4a18146af539ebca3d56a86e0385003a",
+      "imageSHA256": "3d3eb1f57282cef3409b76a390016d3516f1cb56c79087f6df96fc3f5480858a",
+      "bytes": 41806,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r6c2",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 6,
+      "col": 2,
+      "window": [
+        2048,
+        6144,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.17066666666666,
+        10.402666666666667,
+        119.256,
+        10.488
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 729352,
+      "validMainlandPixels": 729352,
+      "sourceWindowSHA256": "f7e6fdfbcae4e8426466373436de01943ca46d2eead4c837b26f4b4e2a0017af",
+      "imageSHA256": "b2a2d75db9039564902d631c26b6fa121fbba1e3381f9dc6e33c728f74f05bae",
+      "bytes": 56394,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r6c3",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 6,
+      "col": 3,
+      "window": [
+        3072,
+        6144,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.256,
+        10.402666666666667,
+        119.34133333333334,
+        10.488
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 1048077,
+      "validMainlandPixels": 1048077,
+      "sourceWindowSHA256": "b663e4cb5f6d5b59d30c9a94a857a269dfe46653cdb87ebc5ddcd5cccdc3362c",
+      "imageSHA256": "868282dd6cf11db20f937bc00c50e076db517d9f09e28c1771ba22ce4a68e46e",
+      "bytes": 56326,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r6c4",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 6,
+      "col": 4,
+      "window": [
+        4096,
+        6144,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.34133333333334,
+        10.402666666666667,
+        119.42666666666666,
+        10.488
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 1048576,
+      "validMainlandPixels": 1048576,
+      "sourceWindowSHA256": "3737a9848fc6e4e72346dee8c6f1fdd7f01457fcad22cd121b48d37399189516",
+      "imageSHA256": "b63ad8a9e9d4cd803b49540e849a1573b62c6082a3703b45d6d2ba671d419d68",
+      "bytes": 79638,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r6c5",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 6,
+      "col": 5,
+      "window": [
+        5120,
+        6144,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.42666666666666,
+        10.402666666666667,
+        119.512,
+        10.488
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 1042647,
+      "validMainlandPixels": 1042647,
+      "sourceWindowSHA256": "393e1a65bc8fe01454ac86603e6efb72f5f175a77eaa72b642ebec23a9eeffbe",
+      "imageSHA256": "6f4d76cbcf49dd830ffe586bcafa5e0e9b6886385a08c92e84096706c11ee06b",
+      "bytes": 60480,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r6c6",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 6,
+      "col": 6,
+      "window": [
+        6144,
+        6144,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.512,
+        10.402666666666667,
+        119.59733333333334,
+        10.488
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 681641,
+      "validMainlandPixels": 681641,
+      "sourceWindowSHA256": "7dfb7ac1504d2dbded6ce0c7e7492b0486a82fb0e6a960c10db710a674d2f40a",
+      "imageSHA256": "e096a9b272610b3f28696aaa0e1ffd47e6dc3dc672ee60c22d412891c619ee30",
+      "bytes": 59350,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r7c0",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 7,
+      "col": 0,
+      "window": [
+        0,
+        7168,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.0,
+        10.317333333333334,
+        119.08533333333334,
+        10.402666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 902414,
+      "validMainlandPixels": 902414,
+      "sourceWindowSHA256": "afe298f847301ed2cf62b1ad68a6fd1b6e0f7d79729870a9160e7c9b649d2105",
+      "imageSHA256": "d5ed3f186b64c96f785bca9ab1dd4c5c838901bc8237fc1494e8878fbaff1fca",
+      "bytes": 45612,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r7c1",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 7,
+      "col": 1,
+      "window": [
+        1024,
+        7168,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.08533333333334,
+        10.317333333333334,
+        119.17066666666666,
+        10.402666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 984734,
+      "validMainlandPixels": 984734,
+      "sourceWindowSHA256": "46f48289c812051e629798a3be108a49da81827e2abf56a87cb0d5dba532f39b",
+      "imageSHA256": "00343ea3b6426b223c20f35dda2ada2d2408909426876f71aeeb6d823e21229e",
+      "bytes": 56542,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r7c2",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 7,
+      "col": 2,
+      "window": [
+        2048,
+        7168,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.17066666666666,
+        10.317333333333334,
+        119.256,
+        10.402666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 1048576,
+      "validMainlandPixels": 1048576,
+      "sourceWindowSHA256": "4d4b4d294ab1dc5d33cf47ebb2dffec1c9c830e460d052402b882479c72e552d",
+      "imageSHA256": "15b160687101e9c08460878b020ea97f40c7bb3ee4b1f954d6065a1b773fbcc8",
+      "bytes": 58752,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r7c3",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 7,
+      "col": 3,
+      "window": [
+        3072,
+        7168,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.256,
+        10.317333333333334,
+        119.34133333333334,
+        10.402666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 1048576,
+      "validMainlandPixels": 1048576,
+      "sourceWindowSHA256": "44f81d8718ebcadd7b0d1ce352d089486a58f46438e4179109fe732bfd0dcc87",
+      "imageSHA256": "24c926ba020187fbdf470167927ace9f6a4d06d0d5c9e291835d6d0d59637f12",
+      "bytes": 70314,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r7c4",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 7,
+      "col": 4,
+      "window": [
+        4096,
+        7168,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.34133333333334,
+        10.317333333333334,
+        119.42666666666666,
+        10.402666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 742130,
+      "validMainlandPixels": 742130,
+      "sourceWindowSHA256": "6fb5b8327627097d6414b46f1a6794cac738974f90b5da75c0e649af94630422",
+      "imageSHA256": "c9cd0abaa31c91f45017e7b8a26c8a66dfaa858ae90f635237bc68a6c6372c34",
+      "bytes": 71560,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r7c5",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 7,
+      "col": 5,
+      "window": [
+        5120,
+        7168,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.42666666666666,
+        10.317333333333334,
+        119.512,
+        10.402666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 425099,
+      "validMainlandPixels": 425099,
+      "sourceWindowSHA256": "4050ac27d267aa1ac483b73d81c4511126b2b1365b2ca971153a5379200c53d9",
+      "imageSHA256": "272068127bab984486b7b1b6195298fae46209594dc29f8894a9ae09e7618a67",
+      "bytes": 40016,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r7c6",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 7,
+      "col": 6,
+      "window": [
+        6144,
+        7168,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.512,
+        10.317333333333334,
+        119.59733333333334,
+        10.402666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 831197,
+      "mainlandPixels": 249061,
+      "validMainlandPixels": 249061,
+      "sourceWindowSHA256": "0dea7d316aca64819c3aea0875a597c85308f3ec92a2b7096dda2e764df96171",
+      "imageSHA256": "16962f56b3cc3534f454e9993052e5739690130b0b4b28033364db455d8eb576",
+      "bytes": 28464,
+      "alphaSHA256": "57460ed609eaac9bbf123eff763a8c5435cc456d7e3e957ed9b778fa345201ad"
+    },
+    {
+      "id": "N10E119-r8c0",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 8,
+      "col": 0,
+      "window": [
+        0,
+        8192,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.0,
+        10.232,
+        119.08533333333334,
+        10.317333333333334
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 1042993,
+      "validMainlandPixels": 1042993,
+      "sourceWindowSHA256": "d9f32069f1eba837d31d66eb47876a9468ba89a46319a3dd0f1b9e6b1e13b017",
+      "imageSHA256": "f1493473b75e174277a4dd29c48d4ab06116148d77c5fd80ebbe723a0121d118",
+      "bytes": 49772,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r8c1",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 8,
+      "col": 1,
+      "window": [
+        1024,
+        8192,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.08533333333334,
+        10.232,
+        119.17066666666666,
+        10.317333333333334
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 1048576,
+      "validMainlandPixels": 1048576,
+      "sourceWindowSHA256": "de4678d16e34f86870abc1601de2ef135fcac3f25d283ebbc45a10271992a015",
+      "imageSHA256": "7e3fe700d8bdce5e664fb9204162539a4309d3447f235d83608e6b8f639ff876",
+      "bytes": 50316,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r8c2",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 8,
+      "col": 2,
+      "window": [
+        2048,
+        8192,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.17066666666666,
+        10.232,
+        119.256,
+        10.317333333333334
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 1048576,
+      "validMainlandPixels": 1048576,
+      "sourceWindowSHA256": "af37b33f818865af690472734305e9412d95ed246968886ed298c187eb8464ba",
+      "imageSHA256": "21f2993395a395de16f09466c8813a2d5682eb31ef6b8430e4e0ff6f938090da",
+      "bytes": 73348,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r8c3",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 8,
+      "col": 3,
+      "window": [
+        3072,
+        8192,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.256,
+        10.232,
+        119.34133333333334,
+        10.317333333333334
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 472875,
+      "validMainlandPixels": 472875,
+      "sourceWindowSHA256": "fea82c74cc11437e4e1e84614d6b7bff888bdcf16dd6de167ece1926b52ab28e",
+      "imageSHA256": "0d720222c8e2e72dca6a2ffde100b815ed365e77ef2f3a3d215327a175785c25",
+      "bytes": 47436,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r8c4",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 8,
+      "col": 4,
+      "window": [
+        4096,
+        8192,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.34133333333334,
+        10.232,
+        119.42666666666666,
+        10.317333333333334
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 2543,
+      "validMainlandPixels": 2543,
+      "sourceWindowSHA256": "cd7b724261dbb68fef300f0f12fedd077d03aea3d73b88c1827cf7cffef9c8dc",
+      "imageSHA256": "16c685d6cb22a5417ed67f9bd40621b9d445f209bc4f3bedaa133447a64e5c29",
+      "bytes": 22432,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r9c0",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 9,
+      "col": 0,
+      "window": [
+        0,
+        9216,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.0,
+        10.146666666666667,
+        119.08533333333334,
+        10.232
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 1048512,
+      "validMainlandPixels": 1048512,
+      "sourceWindowSHA256": "db53d0d1ac373ea29e5f352688b4c8ad108cc85ab013fd657bb4508fca9daf90",
+      "imageSHA256": "f2ec413b23b7fcbc16d51c7930994687112f899ae742cbd7156d1811b23e2381",
+      "bytes": 50154,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r9c1",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 9,
+      "col": 1,
+      "window": [
+        1024,
+        9216,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.08533333333334,
+        10.146666666666667,
+        119.17066666666666,
+        10.232
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 1048576,
+      "validMainlandPixels": 1048576,
+      "sourceWindowSHA256": "b64cc3d961880eaa97ec5cd6b9e8eb04b2163d045272c5ceef2e7ca43bc8f942",
+      "imageSHA256": "70e16d48d392668da366ebfc0cceb28580ef33b8cb386aa5fe322ab1b91edec4",
+      "bytes": 49546,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r9c2",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 9,
+      "col": 2,
+      "window": [
+        2048,
+        9216,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.17066666666666,
+        10.146666666666667,
+        119.256,
+        10.232
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 866684,
+      "validMainlandPixels": 866684,
+      "sourceWindowSHA256": "3050117277170178b9158b39c71419a8800f93a7c1a45d48579afc52b434248f",
+      "imageSHA256": "57c8c6b34e513647cf379ec93720242d607fa5b009c31442c68073b05e9c5169",
+      "bytes": 58766,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r9c3",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 9,
+      "col": 3,
+      "window": [
+        3072,
+        9216,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.256,
+        10.146666666666667,
+        119.34133333333334,
+        10.232
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 679629,
+      "mainlandPixels": 2976,
+      "validMainlandPixels": 2976,
+      "sourceWindowSHA256": "e4fa0d23f74d08d83123a8d1582e5825e7faddfa1180f42261d13a9986bddcf7",
+      "imageSHA256": "91ee36b4b2c370a4fdda4b5ce447fb0b9591e5650505e5880e737390a96507da",
+      "bytes": 10130,
+      "alphaSHA256": "7988b342e2b5a6a9a40ec9d833586d2d3fa2d66bde139957da43e3efd625f1d2"
+    },
+    {
+      "id": "N10E119-r10c0",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 10,
+      "col": 0,
+      "window": [
+        0,
+        10240,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.0,
+        10.061333333333334,
+        119.08533333333334,
+        10.146666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 1048576,
+      "validMainlandPixels": 1048576,
+      "sourceWindowSHA256": "fadaadaabb90ab4906e2d1585ae795521714205384807f56102283caed609014",
+      "imageSHA256": "f00319560deee99f9a879fcccaf70c6c3eb4685d07e4e5dd98689196d9b8b27f",
+      "bytes": 47304,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r10c1",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 10,
+      "col": 1,
+      "window": [
+        1024,
+        10240,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.08533333333334,
+        10.061333333333334,
+        119.17066666666666,
+        10.146666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048460,
+      "mainlandPixels": 1048576,
+      "validMainlandPixels": 1048460,
+      "sourceWindowSHA256": "6d1c3947f2b724042e057e8effa2933037731a85b45a7c1830a9dac775c32a49",
+      "imageSHA256": "029bc85f2a7fb2aab80b931b01aa5b5a69409db16a308e0e68856769b075a942",
+      "bytes": 57912,
+      "alphaSHA256": "db7e50ca52ade1291aec913fe35df181703f4a6271fb3703c71546a8a8723716"
+    },
+    {
+      "id": "N10E119-r10c2",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 10,
+      "col": 2,
+      "window": [
+        2048,
+        10240,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.17066666666666,
+        10.061333333333334,
+        119.256,
+        10.146666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 609902,
+      "validMainlandPixels": 609902,
+      "sourceWindowSHA256": "3adcdc3d220baf8cdfaceb5d9e0f4c64db3550814b354302a33c5a464d8f55af",
+      "imageSHA256": "fa9f02e1da9bf523e33cf7ea677539b241b1aacd529d87397970561688c7c4b1",
+      "bytes": 56934,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N10E119-r11c0",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 11,
+      "col": 0,
+      "window": [
+        0,
+        11264,
+        1024,
+        736
+      ],
+      "bounds": [
+        119.0,
+        10.0,
+        119.08533333333334,
+        10.061333333333334
+      ],
+      "width": 1024,
+      "height": 736,
+      "validPixels": 753664,
+      "mainlandPixels": 669554,
+      "validMainlandPixels": 669554,
+      "sourceWindowSHA256": "49efbe0119391839856d20a997dd668dd55a79a28468371faa787dedc7334ac7",
+      "imageSHA256": "611f7064c123bac895edfa2d48c057a55488e048267512b32d73d85d2196fb39",
+      "bytes": 34484,
+      "alphaSHA256": "a35274d9d7274c9683a1ceacb425fb4dcb2e2528cb58e89c1ae47cdc8d54f97c"
+    },
+    {
+      "id": "N10E119-r11c1",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 11,
+      "col": 1,
+      "window": [
+        1024,
+        11264,
+        1024,
+        736
+      ],
+      "bounds": [
+        119.08533333333334,
+        10.0,
+        119.17066666666666,
+        10.061333333333334
+      ],
+      "width": 1024,
+      "height": 736,
+      "validPixels": 609872,
+      "mainlandPixels": 441650,
+      "validMainlandPixels": 441650,
+      "sourceWindowSHA256": "33f01a7d9a6219f2dc895b5a079d976ed9642c2a04c086094d14c40a2104ca5d",
+      "imageSHA256": "6ce0d54c5eaf15f58f6809b6fa38a6ab398e13be12587eaf23755bd028fbbe77",
+      "bytes": 29464,
+      "alphaSHA256": "cc6c6dcac35f6bb29fdecfc06506d6e4a16f68432bddfcd654525679f1b0078a"
+    },
+    {
+      "id": "N10E119-r11c2",
+      "sourceTile": "N10E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N10/ESA_WorldCover_10m_2021_v200_N10E119_S2RGBNIR.tif",
+      "sourceObjectETag": "76e3c2749b7f253b1f2101af4d9014d5-41",
+      "sourceObjectBytes": 339983515,
+      "row": 11,
+      "col": 2,
+      "window": [
+        2048,
+        11264,
+        1024,
+        736
+      ],
+      "bounds": [
+        119.17066666666666,
+        10.0,
+        119.256,
+        10.061333333333334
+      ],
+      "width": 1024,
+      "height": 736,
+      "validPixels": 574486,
+      "mainlandPixels": 79206,
+      "validMainlandPixels": 79206,
+      "sourceWindowSHA256": "6f874b7919e35bad3d3bae38e9ff1c1c4638c5260580e84f619fa2a707b1ff0f",
+      "imageSHA256": "e5d02da012c0c545748084f92e25a8383a7d2d2b7342e9b7718b0ae84fdafeab",
+      "bytes": 13756,
+      "alphaSHA256": "86c2b263a0281b46058585c14130c44656665337bc55340647465c472e899836"
+    },
+    {
+      "id": "N11E119-r6c5",
+      "sourceTile": "N11E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N11/ESA_WorldCover_10m_2021_v200_N11E119_S2RGBNIR.tif",
+      "sourceObjectETag": "d04b23fe60a17ac84df75f08e32d3dbb-21",
+      "sourceObjectBytes": 174825629,
+      "row": 6,
+      "col": 5,
+      "window": [
+        5120,
+        6144,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.42666666666666,
+        11.402666666666667,
+        119.512,
+        11.488
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 849203,
+      "mainlandPixels": 65083,
+      "validMainlandPixels": 65083,
+      "sourceWindowSHA256": "ce8cc845e7357df1f4d75653c5280e4a045457c07af457f25b129d82c28c6299",
+      "imageSHA256": "1e295eadc7e1781bfd81a252969754dacb03d78e767d9365989c6e9ebf7b81d2",
+      "bytes": 25564,
+      "alphaSHA256": "608ffd051c035d8dc1e0f4e9cc979a6dba749ae5f687931d307f807606027498"
+    },
+    {
+      "id": "N11E119-r7c4",
+      "sourceTile": "N11E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N11/ESA_WorldCover_10m_2021_v200_N11E119_S2RGBNIR.tif",
+      "sourceObjectETag": "d04b23fe60a17ac84df75f08e32d3dbb-21",
+      "sourceObjectBytes": 174825629,
+      "row": 7,
+      "col": 4,
+      "window": [
+        4096,
+        7168,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.34133333333334,
+        11.317333333333334,
+        119.42666666666666,
+        11.402666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 387669,
+      "mainlandPixels": 438,
+      "validMainlandPixels": 438,
+      "sourceWindowSHA256": "ca1d1edbfd56b9ce8911e9fb2ffef005bc7ffc2753e59546371cde46b49cc888",
+      "imageSHA256": "e4a69e5287bf71d08701de92abeb30924fe34f5c3c0a95d1392d8e7f65828c87",
+      "bytes": 12010,
+      "alphaSHA256": "36471801b64e5cae158a0cfed521d9afa66a357966b2dc614d1ea2e5768635b6"
+    },
+    {
+      "id": "N11E119-r7c5",
+      "sourceTile": "N11E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N11/ESA_WorldCover_10m_2021_v200_N11E119_S2RGBNIR.tif",
+      "sourceObjectETag": "d04b23fe60a17ac84df75f08e32d3dbb-21",
+      "sourceObjectBytes": 174825629,
+      "row": 7,
+      "col": 5,
+      "window": [
+        5120,
+        7168,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.42666666666666,
+        11.317333333333334,
+        119.512,
+        11.402666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 616561,
+      "validMainlandPixels": 616561,
+      "sourceWindowSHA256": "79b895f8e5d3dc984d51bdfda2eac0127fd2f7eb1677693c0c0e21ba6ced4ef0",
+      "imageSHA256": "8a3734e50fc8b4a1f167bb2c3a073ddda14d9b096a92f63b41e4d1b73d1ae27f",
+      "bytes": 54632,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N11E119-r7c6",
+      "sourceTile": "N11E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N11/ESA_WorldCover_10m_2021_v200_N11E119_S2RGBNIR.tif",
+      "sourceObjectETag": "d04b23fe60a17ac84df75f08e32d3dbb-21",
+      "sourceObjectBytes": 174825629,
+      "row": 7,
+      "col": 6,
+      "window": [
+        6144,
+        7168,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.512,
+        11.317333333333334,
+        119.59733333333334,
+        11.402666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 65027,
+      "validMainlandPixels": 65027,
+      "sourceWindowSHA256": "45177bd801361f5fd0e76bc1d88b4a952b8a801f881cd70e3f2c162e1ec32d49",
+      "imageSHA256": "b02857a5721d3ef3fedcd422e9ef58fbbb11a8ece2231c309ab2355162c68dba",
+      "bytes": 30976,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N11E119-r8c4",
+      "sourceTile": "N11E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N11/ESA_WorldCover_10m_2021_v200_N11E119_S2RGBNIR.tif",
+      "sourceObjectETag": "d04b23fe60a17ac84df75f08e32d3dbb-21",
+      "sourceObjectBytes": 174825629,
+      "row": 8,
+      "col": 4,
+      "window": [
+        4096,
+        8192,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.34133333333334,
+        11.232,
+        119.42666666666666,
+        11.317333333333334
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 819935,
+      "mainlandPixels": 90336,
+      "validMainlandPixels": 90336,
+      "sourceWindowSHA256": "f908febdfa43a483875b1a3f52fd0f108a8b8cc92dbcf803a5276ded023ad6ba",
+      "imageSHA256": "b08a0709b8e669d7fd241d8b5c54b0dd4661fb9aa3e44de0a7e4df5dd19f3f9f",
+      "bytes": 31728,
+      "alphaSHA256": "c3ff2178cc5f5994f6a662c1a0cd6318e4ff7222e8dccfe640ed08904a83b6da"
+    },
+    {
+      "id": "N11E119-r8c5",
+      "sourceTile": "N11E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N11/ESA_WorldCover_10m_2021_v200_N11E119_S2RGBNIR.tif",
+      "sourceObjectETag": "d04b23fe60a17ac84df75f08e32d3dbb-21",
+      "sourceObjectBytes": 174825629,
+      "row": 8,
+      "col": 5,
+      "window": [
+        5120,
+        8192,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.42666666666666,
+        11.232,
+        119.512,
+        11.317333333333334
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 1048576,
+      "validMainlandPixels": 1048576,
+      "sourceWindowSHA256": "17ab6ccf7e4dd07d3b32189b3565210909a6d086f864d35f998d95b30dcbc6ba",
+      "imageSHA256": "38537ba37c28b6becf5bd3ee5b913503c133273cb6868a59fcb82a3b5d05380f",
+      "bytes": 66978,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N11E119-r8c6",
+      "sourceTile": "N11E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N11/ESA_WorldCover_10m_2021_v200_N11E119_S2RGBNIR.tif",
+      "sourceObjectETag": "d04b23fe60a17ac84df75f08e32d3dbb-21",
+      "sourceObjectBytes": 174825629,
+      "row": 8,
+      "col": 6,
+      "window": [
+        6144,
+        8192,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.512,
+        11.232,
+        119.59733333333334,
+        11.317333333333334
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 616459,
+      "validMainlandPixels": 616459,
+      "sourceWindowSHA256": "356fb23166c36fed24dc8c8f0fbe01d5d982e060b8ca011903f37e7135c6ceba",
+      "imageSHA256": "49bee81a6fdd4774ec27ff79f0b371b56c2d7650454a729da3a2aa5a85b1b109",
+      "bytes": 50004,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N11E119-r9c4",
+      "sourceTile": "N11E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N11/ESA_WorldCover_10m_2021_v200_N11E119_S2RGBNIR.tif",
+      "sourceObjectETag": "d04b23fe60a17ac84df75f08e32d3dbb-21",
+      "sourceObjectBytes": 174825629,
+      "row": 9,
+      "col": 4,
+      "window": [
+        4096,
+        9216,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.34133333333334,
+        11.146666666666667,
+        119.42666666666666,
+        11.232
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 323215,
+      "validMainlandPixels": 323215,
+      "sourceWindowSHA256": "1505750f7fe57d5be97848d796e5a225f31790a49bd00c2fe2e47246c0c7a5ae",
+      "imageSHA256": "492315970f5c302e52226973bb7de11cd3f5a60b70f0e85f52cce43063e6f929",
+      "bytes": 54672,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N11E119-r9c5",
+      "sourceTile": "N11E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N11/ESA_WorldCover_10m_2021_v200_N11E119_S2RGBNIR.tif",
+      "sourceObjectETag": "d04b23fe60a17ac84df75f08e32d3dbb-21",
+      "sourceObjectBytes": 174825629,
+      "row": 9,
+      "col": 5,
+      "window": [
+        5120,
+        9216,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.42666666666666,
+        11.146666666666667,
+        119.512,
+        11.232
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 1048131,
+      "validMainlandPixels": 1048131,
+      "sourceWindowSHA256": "6b9a04e2b5823f6ef99780ed5f28c2fb0b6cee5c0bb98d90b5907e00b0d0587d",
+      "imageSHA256": "485af324ae690349f5280e2a064d178fb23158682590cffd54d5fdeed59e8454",
+      "bytes": 73426,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N11E119-r9c6",
+      "sourceTile": "N11E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N11/ESA_WorldCover_10m_2021_v200_N11E119_S2RGBNIR.tif",
+      "sourceObjectETag": "d04b23fe60a17ac84df75f08e32d3dbb-21",
+      "sourceObjectBytes": 174825629,
+      "row": 9,
+      "col": 6,
+      "window": [
+        6144,
+        9216,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.512,
+        11.146666666666667,
+        119.59733333333334,
+        11.232
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 340031,
+      "validMainlandPixels": 340031,
+      "sourceWindowSHA256": "198ef2c1855bbb22105ea994a7a96fe97947db060824f3a3fd1f2a0f9dd90f0d",
+      "imageSHA256": "ee4b2dd99e4e40cff5866cbdb04b0361414306e9fcdf0eddd71619454a02522c",
+      "bytes": 54754,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N11E119-r10c3",
+      "sourceTile": "N11E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N11/ESA_WorldCover_10m_2021_v200_N11E119_S2RGBNIR.tif",
+      "sourceObjectETag": "d04b23fe60a17ac84df75f08e32d3dbb-21",
+      "sourceObjectBytes": 174825629,
+      "row": 10,
+      "col": 3,
+      "window": [
+        3072,
+        10240,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.256,
+        11.061333333333334,
+        119.34133333333334,
+        11.146666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 81322,
+      "validMainlandPixels": 81322,
+      "sourceWindowSHA256": "14c5220f76d5d7e6e6551326cf84189762f45375df81db38f51ea6a96061a7c0",
+      "imageSHA256": "5d1b68e698c19dfa5eba16e485a87b49a0d130fefff86c8739b80b23215a90e2",
+      "bytes": 36374,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N11E119-r10c4",
+      "sourceTile": "N11E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N11/ESA_WorldCover_10m_2021_v200_N11E119_S2RGBNIR.tif",
+      "sourceObjectETag": "d04b23fe60a17ac84df75f08e32d3dbb-21",
+      "sourceObjectBytes": 174825629,
+      "row": 10,
+      "col": 4,
+      "window": [
+        4096,
+        10240,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.34133333333334,
+        11.061333333333334,
+        119.42666666666666,
+        11.146666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 132242,
+      "validMainlandPixels": 132242,
+      "sourceWindowSHA256": "9933813205ce8b5adc9834950f076c3557944b8e46d64138376a383bb4b084d8",
+      "imageSHA256": "e41163eb322f92fb6ce74530c228ca77105650d5040230b0e580171e5cb99a0a",
+      "bytes": 40278,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N11E119-r10c5",
+      "sourceTile": "N11E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N11/ESA_WorldCover_10m_2021_v200_N11E119_S2RGBNIR.tif",
+      "sourceObjectETag": "d04b23fe60a17ac84df75f08e32d3dbb-21",
+      "sourceObjectBytes": 174825629,
+      "row": 10,
+      "col": 5,
+      "window": [
+        5120,
+        10240,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.42666666666666,
+        11.061333333333334,
+        119.512,
+        11.146666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 1011998,
+      "validMainlandPixels": 1011998,
+      "sourceWindowSHA256": "cb558dfe9352deeefb984128851aba755bb304c2d151ca9b1b54ae1d778d1fea",
+      "imageSHA256": "ae7b65a97c78bc5c9989c31cdbc0636d2b7debabb6780b81e86ad232c61ce657",
+      "bytes": 63846,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N11E119-r10c6",
+      "sourceTile": "N11E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N11/ESA_WorldCover_10m_2021_v200_N11E119_S2RGBNIR.tif",
+      "sourceObjectETag": "d04b23fe60a17ac84df75f08e32d3dbb-21",
+      "sourceObjectBytes": 174825629,
+      "row": 10,
+      "col": 6,
+      "window": [
+        6144,
+        10240,
+        1024,
+        1024
+      ],
+      "bounds": [
+        119.512,
+        11.061333333333334,
+        119.59733333333334,
+        11.146666666666667
+      ],
+      "width": 1024,
+      "height": 1024,
+      "validPixels": 1048576,
+      "mainlandPixels": 137018,
+      "validMainlandPixels": 137018,
+      "sourceWindowSHA256": "8af085c8fad922e42044247c60b867ad6f99fa3f9f4123fcbe9c258a26251ac2",
+      "imageSHA256": "4080f9dea08aa1b12cbf7719a0549b87f732f3793880f49544e8885c68484cc5",
+      "bytes": 45210,
+      "alphaSHA256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec"
+    },
+    {
+      "id": "N11E119-r11c3",
+      "sourceTile": "N11E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N11/ESA_WorldCover_10m_2021_v200_N11E119_S2RGBNIR.tif",
+      "sourceObjectETag": "d04b23fe60a17ac84df75f08e32d3dbb-21",
+      "sourceObjectBytes": 174825629,
+      "row": 11,
+      "col": 3,
+      "window": [
+        3072,
+        11264,
+        1024,
+        736
+      ],
+      "bounds": [
+        119.256,
+        11.0,
+        119.34133333333334,
+        11.061333333333334
+      ],
+      "width": 1024,
+      "height": 736,
+      "validPixels": 753664,
+      "mainlandPixels": 126993,
+      "validMainlandPixels": 126993,
+      "sourceWindowSHA256": "159dec7fa640a74b41a7d0ad89ffb4780e0723bc6ff7a6cbe78ccfe493a78fc8",
+      "imageSHA256": "96048c2ca9e5ecc8fe8a17e10ecad116afffd6fc87a3fcd86a0dab9005dd57e8",
+      "bytes": 29984,
+      "alphaSHA256": "a35274d9d7274c9683a1ceacb425fb4dcb2e2528cb58e89c1ae47cdc8d54f97c"
+    },
+    {
+      "id": "N11E119-r11c4",
+      "sourceTile": "N11E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N11/ESA_WorldCover_10m_2021_v200_N11E119_S2RGBNIR.tif",
+      "sourceObjectETag": "d04b23fe60a17ac84df75f08e32d3dbb-21",
+      "sourceObjectBytes": 174825629,
+      "row": 11,
+      "col": 4,
+      "window": [
+        4096,
+        11264,
+        1024,
+        736
+      ],
+      "bounds": [
+        119.34133333333334,
+        11.0,
+        119.42666666666666,
+        11.061333333333334
+      ],
+      "width": 1024,
+      "height": 736,
+      "validPixels": 753664,
+      "mainlandPixels": 534597,
+      "validMainlandPixels": 534597,
+      "sourceWindowSHA256": "2610257329b82727b38a31aaf70fef0401fad4cca200eec0129a8ef1fa353cb6",
+      "imageSHA256": "8a191d475e029184d592a3bf9b2d293f4f602b619e76e79bb407067814fc5f82",
+      "bytes": 37614,
+      "alphaSHA256": "a35274d9d7274c9683a1ceacb425fb4dcb2e2528cb58e89c1ae47cdc8d54f97c"
+    },
+    {
+      "id": "N11E119-r11c5",
+      "sourceTile": "N11E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N11/ESA_WorldCover_10m_2021_v200_N11E119_S2RGBNIR.tif",
+      "sourceObjectETag": "d04b23fe60a17ac84df75f08e32d3dbb-21",
+      "sourceObjectBytes": 174825629,
+      "row": 11,
+      "col": 5,
+      "window": [
+        5120,
+        11264,
+        1024,
+        736
+      ],
+      "bounds": [
+        119.42666666666666,
+        11.0,
+        119.512,
+        11.061333333333334
+      ],
+      "width": 1024,
+      "height": 736,
+      "validPixels": 753664,
+      "mainlandPixels": 739339,
+      "validMainlandPixels": 739339,
+      "sourceWindowSHA256": "40ab08f4163a97d8868e7436c5b9967487fad67e09ca1474b47246f3f35a6b90",
+      "imageSHA256": "9e245923ffb432cd3f101b880d9a3f232bf404e3f415c56f02fabcd536b91482",
+      "bytes": 40242,
+      "alphaSHA256": "a35274d9d7274c9683a1ceacb425fb4dcb2e2528cb58e89c1ae47cdc8d54f97c"
+    },
+    {
+      "id": "N11E119-r11c6",
+      "sourceTile": "N11E119",
+      "sourceURL": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N11/ESA_WorldCover_10m_2021_v200_N11E119_S2RGBNIR.tif",
+      "sourceObjectETag": "d04b23fe60a17ac84df75f08e32d3dbb-21",
+      "sourceObjectBytes": 174825629,
+      "row": 11,
+      "col": 6,
+      "window": [
+        6144,
+        11264,
+        1024,
+        736
+      ],
+      "bounds": [
+        119.512,
+        11.0,
+        119.59733333333334,
+        11.061333333333334
+      ],
+      "width": 1024,
+      "height": 736,
+      "validPixels": 753664,
+      "mainlandPixels": 386693,
+      "validMainlandPixels": 386693,
+      "sourceWindowSHA256": "30ba46f14a407490006a20019820c3d3bda79ae46b41390e136c14c69f94b083",
+      "imageSHA256": "36ba67f17cac9b2f1521d66e2ff8294caf5fe5251e296acae11344e4232b3ee7",
+      "bytes": 43174,
+      "alphaSHA256": "a35274d9d7274c9683a1ceacb425fb4dcb2e2528cb58e89c1ae47cdc8d54f97c"
+    }
+  ],
+  "totals": {
+    "tiles": 93,
+    "sourceRawDecodedBytes": 553752576,
+    "compressedBytes": 4262344,
+    "pixels": 92292096,
+    "validPixels": 88088206,
+    "mainlandPixels": 51376224,
+    "validMainlandPixels": 51376108
+  },
+  "httpRangeReceipt": [
+    {
+      "objectBytes": 73418050,
+      "responses": 9,
+      "payloadBytes": 45696322,
+      "uniqueBytes": 45696322,
+      "mergedIntervals": [
+        [
+          0,
+          65535
+        ],
+        [
+          23527424,
+          25427967
+        ],
+        [
+          26083328,
+          28114943
+        ],
+        [
+          31522816,
+          39387135
+        ],
+        [
+          39583744,
+          73418049
+        ]
+      ]
+    },
+    {
+      "objectBytes": 339983515,
+      "responses": 29,
+      "payloadBytes": 223657115,
+      "uniqueBytes": 223657115,
+      "mergedIntervals": [
+        [
+          0,
+          65535
+        ],
+        [
+          106102784,
+          160956415
+        ],
+        [
+          162267136,
+          181075967
+        ],
+        [
+          184877056,
+          209125375
+        ],
+        [
+          213778432,
+          243269631
+        ],
+        [
+          243793920,
+          339983514
+        ]
+      ]
+    },
+    {
+      "objectBytes": 174825629,
+      "responses": 15,
+      "payloadBytes": 68722845,
+      "uniqueBytes": 68722845,
+      "mergedIntervals": [
+        [
+          0,
+          65535
+        ],
+        [
+          86179840,
+          88080383
+        ],
+        [
+          98041856,
+          107282431
+        ],
+        [
+          111673344,
+          125435903
+        ],
+        [
+          128122880,
+          157679615
+        ],
+        [
+          160628736,
+          174825628
+        ]
+      ]
+    }
+  ],
+  "totalHttp206PayloadBytes": 338076282,
+  "totalHttp206Responses": 53,
+  "dataAcquisitionCapBytes": 450000000,
+  "nominalFootprintKm2": 7789.107915449333,
+  "approxMainlandCenterAreaKm2": 4336.988487483436,
+  "areaMethod": "Spherical rectangle using mean Earth radius 6371008.8m; proportion of rasterized native cell centers is an approximate simplified mainland area, not an authoritative survey."
+}

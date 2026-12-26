@@ -27,7 +27,7 @@ test('actual 21 native source block hashes, exact neighboring edges and quantifi
 });
 test('regional viewport or outside loads zero corridor; bounded local viewport fetches only intersecting block',()=>{
  assert.deepEqual(visibleCorridorTiles([118,9,119,10],11.99),[]);
- assert.deepEqual(visibleCorridorTiles([119,10,119.2,10.2],14),[]);
+ assert.deepEqual(visibleCorridorTiles([120.5,10,120.7,10.2],14),[]);
  assert.deepEqual(visibleCorridorTiles([118.63,9.69,118.65,9.71],14).map(x=>x.id),['r3c7']);
  for(const [lng,lat] of [[118.7384,9.7392],[118.5484,9.4371],[118.4039,9.2694]])assert.ok(visibleCorridorTiles([lng,lat,lng,lat],14).length);
 });
