@@ -15,3 +15,14 @@ test('DICT dated government reports retain distinct metrics and no fabricated un
  assert.ok(dictConnectivityReports.every(r=>r.scope.includes('Palawan')&&r.url.startsWith('https://pia.gov.ph/news/')));
  assert.match(paleCoReliabilityReference,/^https:\/\/paleco\.net\/.+#page=14$/);
 });
+
+import {barangaySignalPresence,barangaySignalSource,signalScopeNote} from '../src/utility-statistics.ts'
+test('PSA 2020 barangay signal-presence denominator and distinct province/city scope',()=>{
+ const [province,city]=barangaySignalPresence;
+ assert.equal(barangaySignalSource.referenceDate,'2020-05-01');assert.equal(barangaySignalSource.publication,'2022-06');
+ assert.deepEqual([province.barangays,province.cellular,province.landline],[367,364,1]);
+ assert.deepEqual([city.barangays,city.cellular,city.landline],[66,66,28]);
+ for(const r of barangaySignalPresence){assert.equal(Number((100*r.cellular/r.barangays).toFixed(2)),r.cellularPercent);assert.equal(Number((100*r.landline/r.barangays).toFixed(2)),r.landlinePercent)}
+ assert.match(signalScopeNote,/not people or land area/);assert.match(signalScopeNote,/uptime or current service/);
+ assert.match(province.area,/excludes Puerto Princesa/);
+});
