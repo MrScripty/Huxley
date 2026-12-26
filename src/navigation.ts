@@ -38,6 +38,7 @@ export class Navigation {
  private poseDirty=true;
 
   constructor(private map:GLMap,private status:(s:string)=>void,private sample:(p:Point)=>number|null,private report:(pose:Pose|null,actual:ActualPose|null)=>void=()=>{}){}
+  invalidatePose(){this.poseDirty=true;this.retryAt=0;this.report(null,null);}
   setPerspective(value:Perspective){this.perspective=value;this.poseDirty=true;this.retryAt=0;}
   setPitch(value:number){if(!Number.isFinite(value))return;this.pitch=Math.max(48,Math.min(85,value));this.poseDirty=true;this.retryAt=0;}
   reset(mode:TravelMode):void {

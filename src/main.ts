@@ -141,7 +141,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(b=>b.addEven
 document.querySelectorAll<HTMLButtonElement>('[data-place]').forEach(b=>b.addEventListener('click',()=>{const [lng,lat,zoom]=b.dataset.place!.split(',').map(Number);if(!navigation||!recovery.state().usable)return;navigation.pauseAtMap();if(zoom<10){modeSet('overview');fitMainlandOverview(map,mainlandFallback);selectPoint(initial);}else{jumpToDestination(map,lng,lat,zoom);selectPoint({lng,lat});}}));
 function toggleLayers(id:keyof typeof themes){const visible=el<HTMLInputElement>(id).checked?'visible':'none';for(const layer of map.getStyle().layers??[]){if('source-layer' in layer&&themes[id].includes(layer['source-layer']??''))map.setLayoutProperty(layer.id,'visibility',visible);}}
 for(const id of Object.keys(themes) as (keyof typeof themes)[])el(id).addEventListener('change',()=>{if(map?.isStyleLoaded())toggleLayers(id);});
-el('terrain').addEventListener('change',()=>{if(map?.getSource('atlas-dem'))map.setTerrain(el<HTMLInputElement>('terrain').checked?{source:'atlas-dem',exaggeration:1}:null);updateProbe();});
+el('terrain').addEventListener('change',()=>{if(map?.getSource('atlas-dem'))map.setTerrain(el<HTMLInputElement>('terrain').checked?{source:'atlas-dem',exaggeration:1}:null);navigation?.invalidatePose();updateProbe();});
 el('buildings').addEventListener('change',()=>{if(map?.getLayer('atlas-buildings'))map.setLayoutProperty('atlas-buildings','visibility',el<HTMLInputElement>('buildings').checked?'visible':'none');});
 input.addEventListener('change',updateSun);el('flood-level').addEventListener('input',updateProbe);
 let profileStart:Point|undefined,profileEnd:Point|undefined;
