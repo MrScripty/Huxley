@@ -24,7 +24,7 @@ export function overlayBefore(layers:readonly LayerSpecification[],id:OrderedLay
  if(higher)return higher.id;
  // Keep surface imagery underneath both roads and structure geometry. A
  // sparse/provider-specific style may not expose a transportation layer.
- const aboveSurface=(l:LayerSpecification)=>l.type==='symbol'||('source-layer' in l&&['transportation','building'].includes(l['source-layer']??''))||l.id==='huxley-vegetation'||l.id==='huxley-building-ground-shadow'||l.id==='huxley-historical-building-height'||l.id==='huxley-geology'||['huxley-flood-','huxley-rain-depth-','huxley-administrative-','huxley-conservation-'].some(prefix=>l.id.startsWith(prefix));
+ const aboveSurface=(l:LayerSpecification)=>l.type==='symbol'||('source-layer' in l&&['transportation','building'].includes(l['source-layer']??''))||l.id==='huxley-vegetation'||l.id==='huxley-building-ground-shadow'||l.id==='huxley-historical-building-height'||l.id==='huxley-geology'||['huxley-flood-','huxley-rain-depth-','huxley-administrative-','huxley-conservation-','huxley-modeled-catchments-'].some(prefix=>l.id.startsWith(prefix));
  return layers.find(aboveSurface)?.id;
 }
 /** Insert or repair optional overlay order irrespective of toggle order. */
