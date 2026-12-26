@@ -1,5 +1,6 @@
 export type Source = {name:string,status:'mapped'|'on request'|'dated dataset'|'reference'|'unavailable',detail:string,url?:string};
 export const sources:Source[]=[
+{name:'El Nido modeled canopy height sample',status:'dated dataset',detail:'128×128 bounded historical Meta/WRI modeled source crop (~1.17 m ground sampling), source imagery 2016-12-12. Heights are estimated, not surveyed individual trees or current vegetation.',url:'https://registry.opendata.aws/dataforgood-fb-forests/'},
 {name:'Roads, settlements, waterways, land cover & building footprints',status:'mapped',detail:'OpenFreeMap vector tiles based on OpenStreetMap; volunteer mapping may omit features. Buildings use mapped render heights or provider defaults; trees are land-cover classes, not surveyed individuals.',url:'https://openfreemap.org/'},
 {name:'Terrain elevation',status:'mapped',detail:'AWS Terrain Tiles, Terrarium DEM; variable source dates and resolution. Real terrain with no vertical exaggeration. Surface estimates are not cadastral measurements.',url:'https://registry.opendata.aws/terrain-tiles/'},
 {name:'Weather and marine model',status:'on request',detail:'On-request Open-Meteo model estimates, not a local station or buoy feed. Hosted free API is limited to non-commercial use; model data is CC BY 4.0. Observe returned interval time.',url:'https://open-meteo.com/en/terms'},
