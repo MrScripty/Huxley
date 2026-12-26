@@ -46,6 +46,7 @@ jobs:
             browser-environmental-fixture.png
             browser-map-recovery-fixture.png
             browser-immersive-fixture.png
+            immersive-controlled-evidence.json
             browser-canopy-source.png
             browser-worldcover-source.png
             browser-terrain-textured.png
