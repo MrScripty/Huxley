@@ -1,3 +1,4 @@
+import {mountHouseholdAccess} from './household-access.ts';
 import {applyPendingAdministrativeSelection} from './administrative-selection.ts';
 import {mountResidentWorkforce} from './resident-workforce.ts';
 import {mountAreaComparison,type AreaDataset} from './area-comparison.ts';
@@ -57,6 +58,6 @@ export async function mountSocioeconomic(container:HTMLElement) {
    for(const src of display.sources){const row=document.createElement('div');row.className='source';const a=document.createElement('a');a.textContent=src.title;if(/^https:\/\//.test(src.url)){a.href=src.url;a.target='_blank';a.rel='noopener noreferrer';}row.append(a);const p=document.createElement('p');p.textContent=[src.provider,src.release,src.locator,src.license].filter(Boolean).join(' · ');row.append(p);citations.append(row);}
   }
   selector.addEventListener('change',update);update();applyPendingAdministrativeSelection(container);
-  if(typeof d.economy.year==='number'&&typeof d.economy.currency==='string'&&typeof d.economy.priceBasis==='string')mountAreaComparison(container,d as AreaDataset,selector);mountResidentWorkforce(container,selector);
+  if(typeof d.economy.year==='number'&&typeof d.economy.currency==='string'&&typeof d.economy.priceBasis==='string')mountAreaComparison(container,d as AreaDataset,selector);mountResidentWorkforce(container,selector);mountHouseholdAccess(container,selector,d.population.areas,d.population.asOf);
  }catch(e){status.textContent='Official statistics unavailable: '+String(e);}
 }

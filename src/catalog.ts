@@ -12,6 +12,7 @@ export const sources:Source[]=[
 {name:'Mapped conservation areas',status:'mapped',detail:'Generalized OpenStreetMap conservation polygons where exposed by the provider; not legal boundaries or wildlife observation records.',url:'https://www.openstreetmap.org/copyright'},
 {name:'Regional wildlife evidence',status:'dated dataset',detail:'Dated official regional biodiversity counts; no precise sensitive-species positions are shown.',url:'https://bmb.gov.ph/'},
 {name:'Household internet and utility statistics',status:'dated dataset',detail:'2020 household service indicators. Not live fiber or cell coverage.'},
+{name:'Public Wi-Fi programme availability',status:'dated dataset',detail:'DICT programme snapshots reported by government PIA in February and July 2026; aggregate site counts and public-school launch, not coverage or uptime.',url:'https://pia.gov.ph/news/dict-launches-digital-bayanihan-caravan-in-palawan/'},
 {name:'Power connection statistics',status:'dated dataset',detail:'NEA 2024 annual electrification totals for local cooperatives. Connections are not reliability, uptime or a wiring map.',url:'https://nea.gov.ph/wp-content/uploads/2025/09/NEA-2024-Annual-Report_compressed-2.pdf#page=57'},
 {name:'Utility infrastructure & reliability',status:'unavailable',detail:'No verified current grid, water, cell/fiber coverage or reliability feed.'},
 {name:'Historical tax zonal values',status:'dated dataset',detail:'Selected BIR 2017 values, not current market price or appraisal.'},
