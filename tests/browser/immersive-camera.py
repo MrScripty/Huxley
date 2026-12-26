@@ -53,12 +53,11 @@ pattern=re.compile(r'^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$')
 with sync_playwright() as p:
     browser=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     page=browser.new_page(viewport={'width':1280,'height':850})
-    errors=[];responses=[]
-    result={'kind':'live immersive browser','poses':{},'screenshots':{},'capture_failures':[],'last_stage':'start'}
+    errors=[];responses=[];vector_responses=[];warnings=[]
+    result={'kind':'live immersive browser' if live else 'controlled immersive browser','poses':{},'screenshots':{},'capture_failures':[],'last_stage':'start'}
     def checkpoint(stage):
-      if live:
-        result.update(last_stage=stage,dem_responses=len(responses),page_errors=errors.copy())
-        Path('immersive-live-evidence.json').write_text(json.dumps(result,indent=2)+'\n')
+      result.update(last_stage=stage,dem_responses=len(responses),vector_responses=len(vector_responses),page_errors=errors.copy(),warnings=warnings[-20:])
+      Path('immersive-live-evidence.json' if live else 'immersive-controlled-evidence.json').write_text(json.dumps(result,indent=2)+'\n')
     def capture(name):
       checkpoint(name+' screenshot started')
       try:
@@ -71,7 +70,8 @@ with sync_playwright() as p:
         result['capture_failures'].append({'stage':name,'error':str(error)})
       checkpoint(name+' screenshot attempted')
     page.on('pageerror',lambda err:errors.append(str(err)))
-    page.on('response',lambda r:responses.append(r.url) if 'elevation-tiles-prod/terrarium/' in r.url and r.status==200 else None)
+    page.on('response',lambda r:responses.append(r.url) if 'elevation-tiles-prod/terrarium/' in r.url and r.status==200 else (vector_responses.append(r.url) if r.status==200 and (r.url.endswith('.pbf') or '.mvt' in r.url) else None))
+    page.on('console',lambda entry:warnings.append(entry.text) if entry.type in ('warning','error') and len(warnings)<500 else None)
     if not live:
       page.route('https://tiles.openfreemap.org/styles/liberty',lambda route:route.fulfill(json=fixture_style,headers={'access-control-allow-origin':'*'}))
       page.route('https://huxley-fixture.local/**',lambda route:route.fulfill(body=fixture_tile(route.request.url),content_type='application/x-protobuf',headers={'access-control-allow-origin':'*'}))
@@ -84,7 +84,15 @@ with sync_playwright() as p:
     original_probe=(page.locator('#lat').inner_text(),page.locator('#lng').inner_text())
     result['probe']=original_probe;checkpoint('probe selected')
     page.get_by_role('button',name='Walk',exact=True).click()
-    hud=page.locator('#travel-readout');walk=snapshot(hud)
+    hud=page.locator('#travel-readout')
+    try: walk=snapshot(hud)
+    except Exception:
+      for field in ('travel-status','travel-readout','map-status','survey-status','map-layer-warning'):
+        try: result[field]=page.locator('#'+field).inner_text(timeout=2000)
+        except Exception as error: result[field]=str(error)[:300]
+      try: result['terrain_checkbox']=page.locator('#terrain').is_checked(timeout=2000)
+      except Exception as error: result['terrain_checkbox']=str(error)[:300]
+      checkpoint('walk numerical pose unavailable');print('Walk failure receipt:',json.dumps(result),flush=True);raise
     expect(note).to_have_attribute('data-road-material-layers',re.compile(r'^[1-9]\d*$'))
     expect(note).to_contain_text('pavement, width, lane count and accessibility are not measured')
     assert .5<walk['camera-agl']<4,walk
@@ -137,5 +145,6 @@ with sync_playwright() as p:
       result.update(result['poses']);checkpoint('numeric checks complete')
       assert not result['capture_failures'] and set(result['screenshots'])=={'walk','flight'},result['capture_failures']
       checkpoint('qualified')
-    else: page.screenshot(path='browser-immersive-fixture.png')
+    else:
+      result['poses']['walk']=walk;result['poses']['ascent']=ascent;checkpoint('controlled qualified');page.screenshot(path='browser-immersive-fixture.png')
     browser.close()
