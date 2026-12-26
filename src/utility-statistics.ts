@@ -1,4 +1,4 @@
-import {appendPalecoAreaReliability} from './paleco-reliability'
+import {appendPalecoAreaReliability} from './paleco-reliability.ts'
 // Historical, household-level summary estimates. Public PSA data, CC BY 4.0.
 export const utilitySources={
  internet:{ref:'2024-SR-39',released:'2024-05-13',url:'https://rssomimaropa.psa.gov.ph/statistics/cph/node/1684057501'},
