@@ -24,7 +24,12 @@ with sync_playwright() as p:
     page.on('pageerror',lambda err:errors.append(str(err)))
     page.route('https://tiles.openfreemap.org/styles/liberty',lambda route:route.fulfill(json={'version':8,'sources':{},'layers':[{'id':'background','type':'background','paint':{'background-color':'#495b53'}}]},headers={'access-control-allow-origin':'*'}))
     png=flat_png()
-    page.route('https://s3.amazonaws.com/elevation-tiles-prod/**',lambda route:route.fulfill(body=png,content_type='image/png',headers={'access-control-allow-origin':'*'}))
+    delayed_dem=[]
+    hold_dem=False
+    def dem_route(route):
+        if hold_dem: delayed_dem.append(route)
+        else: route.fulfill(body=png,content_type='image/png',headers={'access-control-allow-origin':'*'})
+    page.route('https://s3.amazonaws.com/elevation-tiles-prod/**',dem_route)
     page.goto('http://127.0.0.1:4173/')
     expect(page.locator('#map-status')).to_contain_text('Map connected',timeout=30000)
     expect(page.locator('#elevation')).to_have_text('≈ 0 m',timeout=30000)
@@ -99,8 +104,16 @@ with sync_playwright() as p:
     assert 1_200_000<area<1_700_000 and abs(volume-final)<=1 and abs(volume-area*.05)<2,(area,volume,final)
     rain.locator('[data-rain]').fill('150')
     expect(result).to_contain_text('Scenario changed; run again')
+    hold_dem=True
     rain.get_by_role('button',name='Run local rain scenario').click()
-    rain.get_by_role('button',name='Cancel',exact=True).click()
+    expect(result).to_contain_text('Loading local DEM')
+    cancel=rain.get_by_role('button',name='Cancel',exact=True)
+    expect(cancel).to_be_enabled()
+    cancel.click()
+    hold_dem=False
+    for pending in delayed_dem:
+        try: pending.abort()
+        except Exception: pass
     expect(result).to_contain_text('Scenario cancelled; no result retained')
     tides=page.locator('section').filter(has=page.get_by_role('heading',name='Historical coastal gauge record',exact=True))
     tides.get_by_role('button',name='Load archived hourly samples').click()
