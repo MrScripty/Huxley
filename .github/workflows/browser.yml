@@ -72,6 +72,9 @@ jobs:
       - name: Immersive terrain camera qualification
         if: always() && steps.live_preview.outcome == 'success'
         run: HUXLEY_LIVE_BROWSER=1 python tests/browser/immersive-camera.py
+      - name: Regional Sentinel imagery qualification
+        if: always() && steps.live_preview.outcome == 'success'
+        run: python tests/browser/sentinel-regional-live.py
       - name: Weather and marine provider qualification
         if: always() && steps.live_preview.outcome == 'success'
         run: python tests/browser/live-weather.py
@@ -91,3 +94,5 @@ jobs:
             immersive-live-evidence.json
             immersive-live-walk.png
             immersive-live-flight.png
+            sentinel-regional-live-*.png
+            sentinel-regional-live-evidence.json
