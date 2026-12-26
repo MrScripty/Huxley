@@ -28,11 +28,14 @@ function crown(write:FaceWriter,p:Vec,rx:number,ry:number,rz:number,random:()=>n
 }
 export const MAX_TREE_MESH_VERTICES=420000;
 export function treeMesh(instances:readonly TreeInstance[],detailed:boolean,maxVertices=MAX_TREE_MESH_VERTICES):{vertices:Float32Array;count:number}{
- const out:number[]=[];let previous=0,count=0;
+ const vertexCount=(t:TreeInstance)=>detailed?(t.shape==='mangrove'?642:690):174;
+ const limit=Math.min(MAX_TREE_MESH_VERTICES,maxVertices),capacity=Math.min(limit,instances.reduce((n,t)=>n+vertexCount(t),0));
+ const out=new Float32Array(capacity*9);let cursor=0,count=0;
  for(const tree of instances){
   const random=rng(tree.seed),h=tree.height,r=tree.radius,s=tree.scale;
   if(!(h>0&&r>0&&s>0)||![tree.x,tree.y,tree.z,h,r,s].every(Number.isFinite))continue;
-  const write:FaceWriter=(a,b,c,col)=>{const n=normal(a,b,c);for(const p of [a,b,c])out.push(tree.x+p[0]*s,tree.y+p[1]*s,tree.z+p[2]*s,n[0],n[1],n[2],...col);};
+  if(cursor/9+vertexCount(tree)>limit)break;
+  const write:FaceWriter=(a,b,c,col)=>{const n=normal(a,b,c);for(const p of [a,b,c]){out[cursor++]=tree.x+p[0]*s;out[cursor++]=tree.y+p[1]*s;out[cursor++]=tree.z+p[2]*s;out[cursor++]=n[0];out[cursor++]=n[1];out[cursor++]=n[2];out[cursor++]=col[0];out[cursor++]=col[1];out[cursor++]=col[2];}};
   const mangrove=tree.shape==='mangrove',base:Vec=mangrove?[.20,.36,.13]:[.19,.37,.13],bark:Vec=mangrove?[.31,.25,.17]:[.29,.23,.15];
   const foliage=mixColor(base,.78+.5*random()),lean:Vec=[(random()-.5)*r*.27,(random()-.5)*r*.27,h*.74];
   limb(write,[0,0,-.20],lean,Math.max(.11,r*.12),Math.max(.06,r*.045),bark);
@@ -50,9 +53,7 @@ export function treeMesh(instances:readonly TreeInstance[],detailed:boolean,maxV
    crown(write,[lean[0],lean[1],h*.72],r,r*.93,h*.25,random,foliage,false);
    crown(write,[lean[0]*.58,lean[1]*.58,h*.88],r*.59,r*.65,h*.12,random,mixColor(foliage,1.1),false);
   }
-  // Keep the GPU buffer and JS preparation bounded. Never split a tree.
-  if(out.length/9>Math.min(MAX_TREE_MESH_VERTICES,maxVertices)){out.length-=out.length-previous;break;}
-  previous=out.length;count++;
+  count++;
  }
- return {vertices:new Float32Array(out),count};
+ return {vertices:out.subarray(0,cursor),count};
 }
