@@ -1,0 +1,8 @@
+# PSA farmgate price source receipt (2026-12-26)
+Source: PSA OpenSTAT livestock/poultry average monthly prices table 0032M4AFN12; [metadata and interactive table](https://openstat.psa.gov.ph/PXWeb/pxweb/en/DB/DB__2M__NFG/0032M4AFN12.px/); [open data attribution terms](https://openstat.psa.gov.ph/About). Exact API: https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/2M/NFG/0032M4AFN12.px .
+
+Request (read-only statistical POST; response CSV):
+```json
+{"query":[{"code":"Geolocation","selection":{"filter":"item","values":["1705300000","1731500000"]}},{"code":"Type","selection":{"filter":"item","values":["1","2","3","4","8","10","11","12"]}},{"code":"Year","selection":{"filter":"item","values":["0","1"]}},{"code":"Month","selection":{"filter":"item","values":["0","1","2","3","4","5","6","7","8","9","10","11","12"]}}],"response":{"format":"csv"}}
+```
+17 CSV lines including header; SHA256 9b0674ae8dfce3624376ff53f295de20ec30ca9f7c2c267a024347819b36344c. Source data and labels transcribed, annual columns omitted, both `..` and `...` displayed as unknown (no zero/imputation). A prior JSON-stat2 response was invalid (468-cell shape, one value), and was not used. Metadata maps exact separate PSGC Palawan province 1705300000 and independent City of Puerto Princesa 1731500000. This is a historical static snapshot, not provider quotations, costs or profits. Live animals PHP/kg liveweight; eggs PHP/piece. Monthly latest observations in captured table September 2026, October–December unpublished. 
