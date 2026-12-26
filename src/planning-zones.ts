@@ -19,6 +19,13 @@ export const planningSnapshots: readonly PlanningSnapshot[] = [
 export const ecanLaw = 'https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/3542'
 export const ecanAgency = 'https://pcsd.gov.ph/about-pcsds/'
 export const ecanClearance = 'https://pcsd.gov.ph/revised-pcsd-administrative-order-no-06/'
+
+export const planningVerificationReferences = [
+ {name:'Puerto Princesa City — published zoning maps',authority:'City Office of the Building Official',date:'2022 guidance, pp. 3–4',scope:'Puerto Princesa City only',url:'https://ocbo.puertoprincesa.ph/wp-content/uploads/2022/08/Zoning-Requirement.pdf#page=3',detail:'Official presentation contains zoning maps; latest legally effective revision and map reuse rights have not been established. Link only.'},
+ {name:'ECAN zoning certification',authority:'Palawan Council for Sustainable Development Staff',date:'2025 Citizen’s Charter, service 98',scope:'Concerned local municipality in Palawan',url:'https://pcsd.gov.ph/wp-content/uploads/2025/03/CITIZENS-CHARTER-2025-1st-Edition-PALAWAN-COUNCIL-FOR-SUSTAINABLE-DEVELOPMENT-STAFF-2.pdf#page=289',detail:'Official procedure describes assessing a proposed project against the approved municipal map; current eligibility and certification must be checked with PCSDS.'},
+ {name:'City zoning clearance guidance',authority:'City Planning and Development Coordinator',date:'Undated official service directory',scope:'Puerto Princesa City only',url:'https://puertoprincesa.ph/office-of-the-city-planning-development-coordinator/',detail:'City office lists zoning clearance among its functions. Verify applicable ordinance, plans, restrictions and project requirements with the office.'}
+] as const;
+
 export function planningSnapshot(id:string): PlanningSnapshot | undefined { return planningSnapshots.find(item=>item.id===id) }
 export function attachPlanningZones(container: HTMLElement): void {
  const title=document.createElement('h3');title.textContent='ECAN land and water planning';
@@ -34,4 +41,5 @@ export function attachPlanningZones(container: HTMLElement): void {
  const table=document.createElement('table');const caption=document.createElement('caption');caption.textContent='Published area and share';table.append(caption);const header=table.insertRow();for(const value of ['Zone','Hectares','Reported share']){const th=document.createElement('th');th.scope='col';th.textContent=value;header.append(th)}
  for(const data of item.rows){const tr=table.insertRow();for(const value of [zoneNames[data.zone],fmt.format(data.hectares),fmt.format(data.percent)+'%']){const cell=tr.insertCell();cell.textContent=value}}const source=document.createElement('p');source.append(link(item.source,'PCSD planning document: '+item.reference));content.replaceChildren(description,table,source)}
  selector.addEventListener('change',update);container.append(title,intro,label,content,legend,links);update();
+ const verify=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Check official local zoning and clearance';verify.append(summary);const caveat=document.createElement('p');caveat.className='muted';caveat.textContent='External official references; no current zoning layer, legal parcel designation or clearance is inferred from a Huxley map point. Confirm the current version and adopted boundary with the appropriate authority.';verify.append(caveat);for(const item of planningVerificationReferences){const p=document.createElement('p');p.append(link(item.url,item.name),' · '+item.authority+' · '+item.date+' · '+item.scope+'. '+item.detail);verify.append(p)}container.append(verify);
 }
