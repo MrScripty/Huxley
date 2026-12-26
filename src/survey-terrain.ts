@@ -5,7 +5,7 @@ const BASE='atlas-dem',SHADE='huxley-dem-hillshade';
 export function installSurveyTerrain(map:GLMap,container:HTMLElement,terrainOn:()=>boolean,isOverview:()=>boolean){
  const section=document.createElement('section');section.innerHTML=`<h2>Local survey terrain (optional)</h2><details><summary>Load your own higher-resolution elevation tiles</summary><p>Choose a local Huxley Terrarium survey folder. Files are not uploaded or retained after reload. Source and accuracy are user-declared. Requires complete 256 px XYZ PNG tiles, no missing/transparent cells. Visual overview only; walk, drive, fly, elevation probe, flood, profile and sunlight analysis still use the AWS DEM.</p><label>Survey pack folder<input id="survey-pack" type="file" webkitdirectory multiple/></label><label class="toggle"><input type="checkbox" id="survey-enable" disabled/>Use local survey for overview</label><button id="survey-locate" type="button" disabled>Find surveyed area</button> <button id="survey-clear" type="button" disabled>Unload survey</button><p id="survey-proof" class="muted"></p><p id="survey-status" role="status">Default AWS terrain. No local pack loaded.</p><a href="https://github.com/MrScripty/Huxley/blob/main/docs/local-survey-terrain.md" target="_blank" rel="noopener noreferrer">Pack format and offline conversion</a></details>`;container.append(section);
  const input=section.querySelector<HTMLInputElement>('#survey-pack')!,enable=section.querySelector<HTMLInputElement>('#survey-enable')!,clear=section.querySelector<HTMLButtonElement>('#survey-clear')!,locate=section.querySelector<HTMLButtonElement>('#survey-locate')!,proof=section.querySelector<HTMLParagraphElement>('#survey-proof')!,status=section.querySelector<HTMLParagraphElement>('#survey-status')!;
- let pack:SurveyPack|null=null,epoch=0,active=false,switching=false,failed=false,shadeHidden=false,shadeVisibility:unknown;
+ let pack:SurveyPack|null=null,epoch=0,active=false,switching=false,failed=false,shadeHidden=false,shadeVisibility:unknown;const served=new Set<string>();
  function setStatus(message:string,state:string){if(status.textContent!==message)status.textContent=message;status.dataset.state=state;if(state!=='active')delete status.dataset.renderedElevation;}
  function restore(){
   if(active||map.getTerrain()?.source===surveySource){map.setTerrain(null);active=false;}
@@ -39,20 +39,21 @@ export function installSurveyTerrain(map:GLMap,container:HTMLElement,terrainOn:(
  }
  addProtocol(surveyProtocol,async (params,abort)=>{const key=parseSurveyRequest(params.url),data=key&&pack?.tiles.get(key);
    if(abort.signal.aborted)throw new DOMException('Tile cancelled','AbortError');
-   if(!data)throw Error('Local survey tile outside validated pack');
-   return {data:data.slice(0)};
+   if(!data||!key)throw Error('Local survey tile outside validated pack');
+   served.add(key);status.dataset.servedTiles=String(served.size);return {data:data.slice(0)};
  });
  map.on('move',()=>{if(active&&!enough())refresh(false);});map.on('moveend',()=>refresh());
  map.on('resize',()=>refresh());
- map.on('error',e=>{if('sourceId' in e&&e.sourceId===surveySource&&active){failed=true;queueMicrotask(()=>refresh());}});
+ map.on('error',e=>{if('sourceId' in e&&e.sourceId===surveySource&&active){failed=true;status.dataset.lastError=e.error?.message??'Local source error';queueMicrotask(()=>refresh());}});
  // Status receipt is renderer-derived at the camera target only; not an analysis.
- map.on('idle',()=>{if(active&&map.getTerrain()?.source===surveySource){const h=map.getCameraTargetElevation();status.dataset.renderedElevation=Number.isFinite(h)?String(h):'';}else delete status.dataset.renderedElevation;});
- function unload(){epoch++;enable.checked=false;enable.disabled=true;input.value='';clear.disabled=true;locate.disabled=true;proof.textContent='';failed=false;try{detach();}finally{pack=null;refresh();}}
+ function receipt(){if(active&&map.getTerrain()?.source===surveySource&&served.size){const h=map.queryTerrainElevation(map.getCenter());if(h!==null&&Number.isFinite(h)&&status.dataset.renderedElevation!==String(h))status.dataset.renderedElevation=String(h);}else delete status.dataset.renderedElevation;}
+ map.on('render',receipt);map.on('idle',receipt);
+ function unload(){epoch++;enable.checked=false;enable.disabled=true;input.value='';clear.disabled=true;locate.disabled=true;proof.textContent='';failed=false;try{detach();}finally{pack=null;served.clear();delete status.dataset.servedTiles;delete status.dataset.lastError;refresh();}}
  clear.addEventListener('click',unload);locate.addEventListener('click',()=>{if(!pack||!isOverview()){setStatus('Select Overview before locating the survey area.','fallback');return;}const b=surveyBounds(pack.manifest,1);map.jumpTo({center:[(b.west+b.east)/2,(b.south+b.north)/2],zoom:Math.min(22,pack.manifest.zoom+3),pitch:35});refresh();});enable.addEventListener('change',()=>{failed=false;refresh();});
  input.addEventListener('change',async()=>{
   const files=[...(input.files??[])];if(!files.length)return;
   const seq=++epoch;enable.disabled=true;enable.checked=false;clear.disabled=false;locate.disabled=true;failed=false;
-  try{detach();pack=null;proof.textContent='';setStatus('Validating local manifest and every PNG tile…','validating');const next=await readSurveyPack(files);if(seq!==epoch)return;
+  try{detach();pack=null;served.clear();delete status.dataset.servedTiles;delete status.dataset.lastError;proof.textContent='';setStatus('Validating local manifest and every PNG tile…','validating');const next=await readSurveyPack(files);if(seq!==epoch)return;
    pack=next;const m=next.manifest,b=surveyBounds(m);proof.textContent=`${m.source} · ${m.surveyDate} · ${m.license} · datum ${m.verticalDatum} · native source spacing ${m.nativeSpacingM} m (declared) · ${next.tiles.size} complete tiles at z${m.zoom} · ${b.west.toFixed(5)}, ${b.south.toFixed(5)} – ${b.east.toFixed(5)}, ${b.north.toFixed(5)}. Enter this area at zoom ${m.zoom+1} or closer. The outer tile margin is excluded for safety.`;
    input.value='';enable.disabled=false;locate.disabled=false;setStatus('Pack validated for structure and complete image coverage only. Enable to preview in overview.','loaded');
   }catch(err){if(seq!==epoch)return;pack=null;input.value='';setStatus('Pack rejected: '+(err instanceof Error?err.message:String(err)),'rejected');enable.disabled=true;}
