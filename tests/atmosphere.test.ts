@@ -34,7 +34,7 @@ test('night and disabled terrain make basic hillshade genuinely transparent, nat
  const water:FillLayerSpecification={id:'water',source:'openmaptiles','source-layer':'water',type:'fill'};
  const layers:LayerSpecification[]=[{id:'background',type:'background'},water];
  const properties=new Map<string,unknown>();
- const map={getSource:()=>({}),getPaintProperty:()=> '#abc',getLayer:(id:string)=>layers.find(l=>l.id===id),getStyle:()=>({layers:[...layers]}),addLayer:(l:LayerSpecification)=>layers.push(l),moveLayer:()=>{},setSky:()=>{},setLight:()=>{},setPaintProperty:(id:string,key:string,value:unknown)=>properties.set(id+':'+key,value)} as unknown as GLMap;
+ const map={on:()=>{},getCanvas:()=>({dataset:{}}),getZoom:()=>7,getTerrain:()=>null,getSource:()=>({}),getPaintProperty:()=> '#abc',getLayer:(id:string)=>layers.find(l=>l.id===id),getStyle:()=>({layers:[...layers]}),addLayer:(l:LayerSpecification)=>layers.push(l),moveLayer:()=>{},setSky:()=>{},setLight:()=>{},setPaintProperty:(id:string,key:string,value:unknown)=>properties.set(id+':'+key,value)} as unknown as GLMap;
  const set=installAtmosphere(map);
  set({elevation:-12,azimuth:40});assert.equal(properties.get(SHADE_ID+':hillshade-shadow-color'),'rgba(31,49,54,0.000)');
  const night=properties.get('water:fill-color');
