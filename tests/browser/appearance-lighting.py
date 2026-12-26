@@ -60,22 +60,27 @@ with sync_playwright() as p:
         expect(page.locator('#travel-status')).to_contain_text('Ready',timeout=60000)
         page.locator('.places').get_by_role('button',name='Puerto Princesa',exact=True).click()
         page.wait_for_timeout(1600)
-        return page
-    page=create_page()
+        bounds=page.locator('canvas.maplibregl-canvas').bounding_box(timeout=15000)
+        assert bounds and bounds['width']>=320 and bounds['height']>=240,bounds
+        clip={k:round(v) for k,v in bounds.items()}
+        assert clip['x']>=0 and clip['y']>=0 and clip['x']+clip['width']<=1280 and clip['y']+clip['height']<=850,clip
+        return page,clip
+    page,clip=create_page()
     # Deliberately artificial all-water tile has no geographic alignment with
     # the genuine Puerto Princesa photo. Isolate the water material first.
     for ident in ['sentinel-detail','sentinel-regional']:
         page.locator('#'+ident).uncheck()
     page.wait_for_timeout(1000)
-    def set_time(page,value,name):
+    def set_time(page,clip,value,name):
         page.locator('#sun-date').fill(value);page.locator('#sun-date').dispatch_event('change');page.wait_for_timeout(1600)
         expect(page.locator('#sun-note')).to_contain_text('Surface detail is decorative')
         print(name,'input',page.locator('#sun-date').input_value(),'solar',page.locator('#sun-elev').inner_text(),'azimuth',page.locator('#sun-az').inner_text(),flush=True)
-        pixels=page.locator('canvas.maplibregl-canvas').screenshot(timeout=40000)
+        pixels=page.screenshot(clip=clip,scale='css',timeout=40000)
+        assert struct.unpack('>II',pixels[16:24])==(clip['width'],clip['height'])
         Path('browser-appearance-'+name+'.png').write_bytes(pixels)
         return pixels
-    morning=set_time(page,'2026-12-25T08:30','day')
-    night=set_time(page,'2026-12-25T01:00','night')
+    morning=set_time(page,clip,'2026-12-25T08:30','day')
+    night=set_time(page,clip,'2026-12-25T01:00','night')
     day,night_colors=png_colors(morning),png_colors(night)
     # Both actual framebuffer captures render source-masked water and varying
     # solar material. Tolerance does not require exact driver-dependent pixels.
@@ -92,10 +97,11 @@ with sync_playwright() as p:
     # RGB change plus retained photo color variation checks compositing;
     # it is not real shore/water classification or live-source evidence.
     page.locator('#sentinel-regional').check();page.locator('#sentinel-detail').check();page.wait_for_timeout(2000)
-    photo_water=png_colors(set_time(page,'2026-12-25T08:30','photo-water'));page.close()
-    reference=create_page(False)
+    photo_water=png_colors(set_time(page,clip,'2026-12-25T08:30','photo-water'));page.close()
+    reference,reference_clip=create_page(False)
+    assert reference_clip==clip,(reference_clip,clip)
     reference.locator('#sentinel-regional').check();reference.locator('#sentinel-detail').check();reference.wait_for_timeout(2000)
-    photo_only=png_colors(set_time(reference,'2026-12-25T08:30','photo-control'))
+    photo_only=png_colors(set_time(reference,reference_clip,'2026-12-25T08:30','photo-control'))
     assert len(photo_water)==len(photo_only)
     delta=[sum(abs(a-b) for a,b in zip(x,y))/3 for x,y in zip(photo_water,photo_only)]
     fraction=sum(x>3 for x in delta)/len(delta)
