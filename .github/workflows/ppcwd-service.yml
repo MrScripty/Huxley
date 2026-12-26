@@ -1,0 +1,40 @@
+name: Puerto Princesa district water service
+on:
+  pull_request:
+    paths:
+      - 'src/ppcwd-service.ts'
+      - 'src/utility-statistics.ts'
+      - 'tests/ppcwd-service.test.ts'
+      - 'tests/browser/ppcwd-service.py'
+      - 'docs/ppcwd-service-receipt.json'
+      - '.github/workflows/ppcwd-service.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  district-water-service:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci && npm run build
+      - run: pip install playwright==1.56.0 && python -m playwright install --with-deps chromium
+      - run: |
+          python -m http.server 4173 --bind 127.0.0.1 --directory dist >/tmp/huxley-water-service-preview.log 2>&1 &
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          python tests/browser/ppcwd-service.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ppcwd-service-evidence
+          path: browser-ppcwd-service.png
