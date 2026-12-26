@@ -51,8 +51,11 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Fly',exact=True).click()
     expect(hud).to_contain_text('fly',timeout=60000)
     fly=snapshot(hud);assert 180<fly['camera-agl']<350,fly
-    page.get_by_role('button',name='Ascend',exact=True).focus()
-    page.keyboard.down('r');page.wait_for_timeout(400);page.keyboard.up('r')
+    assert abs(fly['subject-lat']-first_again['subject-lat'])<.00001 and abs(fly['subject-lng']-first_again['subject-lng'])<.00001,(first_again,fly)
+    ascend=page.get_by_role('button',name='Ascend',exact=True)
+    ascend.focus()
+    ascend.press('Enter')
+    page.wait_for_function('(old)=>Number(document.querySelector("#travel-readout").dataset.cameraAgl)>old',arg=fly['camera-agl'],timeout=30000)
     ascent=snapshot(hud);assert ascent['camera-agl']>fly['camera-agl'],(fly,ascent)
     if live: page.screenshot(path='immersive-live-flight.png',timeout=40000)
     expect(page.locator('canvas.maplibregl-canvas')).to_have_count(1)

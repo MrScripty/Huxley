@@ -42,9 +42,10 @@ export class Navigation {
   setPerspective(value:Perspective){this.perspective=value;this.invalidatePose();}
   setPitch(value:number){if(!Number.isFinite(value))return;this.pitch=Math.max(48,Math.min(85,value));this.invalidatePose();}
   reset(mode:TravelMode):void {
+    const previous=this.mode==='overview'?null:this.position;
     this.mode=mode;this.position=null;this.driveAnchored=false;this.roadState=null;this.poseDirty=true;this.retryAt=0;this.report(null,null);
     if(mode==='overview')this.map.easeTo({zoom:8,pitch:40,duration:450});
-    else {this.position={lng:this.map.getCenter().lng,lat:this.map.getCenter().lat};this.bearing=this.map.getBearing();this.pitch=mode==='fly'?65:82;}
+    else {this.position=previous??{lng:this.map.getCenter().lng,lat:this.map.getCenter().lat};this.bearing=this.map.getBearing();this.pitch=mode==='fly'?65:82;}
     this.status(mode==='overview'?'Free map overview.':mode==='drive'?'Choose a point near a mapped road. Drive anchors to loaded road geometry on first movement.':'Move across loaded DEM terrain. Movement pauses when elevation is unavailable.');
   }
   pauseAtMap():void {this.position=null;this.driveAnchored=false;this.roadState=null;this.poseDirty=true;this.retryAt=0;this.report(null,null);}
