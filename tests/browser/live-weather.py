@@ -4,6 +4,8 @@ credentials, no provider mocking, no inference from HTTP alone. Failure is
 not success: a rejected marine response is recorded, then the script fails.
 """
 import datetime as dt
+import hashlib
+import struct
 import json
 import math
 import os
@@ -15,7 +17,33 @@ from playwright.sync_api import sync_playwright, expect
 POINT=(9.7392,118.7384)
 URL=os.getenv('HUXLEY_PREVIEW_URL','http://127.0.0.1:4173/')
 HOSTS={'weather':'api.open-meteo.com','marine':'marine-api.open-meteo.com'}
-report={'kind':'live-weather-browser','run_at':dt.datetime.now(dt.timezone.utc).isoformat(),'observations':{},'failures':[]}
+report={'kind':'live-weather-browser','run_at':dt.datetime.now(dt.timezone.utc).isoformat(),'observations':{},'failures':[],'screenshots':{},'capture_failures':[]}
+def checkpoint(stage):
+    report['last_stage']=stage
+    Path('live-weather-evidence.json').write_text(json.dumps(report,indent=2)+'\n')
+def capture(page,name):
+    checkpoint(name+' screenshot started')
+    try:
+        panel=page.locator('#live-feeds')
+        bounds=panel.evaluate("""element => {
+            element.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+            const r=element.getBoundingClientRect();
+            return {x:r.x,y:r.y,width:r.width,height:r.height};
+        }""",timeout=20000)
+        viewport=page.viewport_size
+        assert bounds and viewport and bounds['width']>0 and bounds['height']>0
+        # Capture a fixed, bounded viewport rectangle, retaining actual displayed panel pixels.
+        x=max(0,math.floor(bounds['x']));y=max(0,math.floor(bounds['y']))
+        width=min(viewport['width']-x,math.ceil(bounds['x']+bounds['width'])-x)
+        height=min(viewport['height']-y,math.ceil(bounds['y']+bounds['height'])-y)
+        assert width>0 and height>0 and width>=bounds['width']-1 and height>=bounds['height']-1,(bounds,viewport)
+        blob=page.screenshot(clip={'x':x,'y':y,'width':width,'height':height},scale='css',timeout=20000)
+        assert blob[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',blob[16:24])==(width,height)
+        Path('live-weather-'+name+'.png').write_bytes(blob)
+        report['screenshots'][name]={'width':width,'height':height,'sha256':hashlib.sha256(blob).hexdigest()}
+    except Exception as error:
+        report['capture_failures'].append({'stage':name,'error':str(error)})
+    checkpoint(name+' screenshot attempted')
 def utc(s):
     return dt.datetime.fromisoformat(s.replace('Z','+00:00'))
 def coordinate(a,b):
@@ -71,14 +99,18 @@ try:
             except Exception as error:
                 report['failures'].append({'kind':kind,'error':str(error),'rendered':out.inner_text()})
         assert len(provider_requests)==2,provider_requests
-        page.locator('#live-feeds').screenshot(path='live-weather-panel.png')
+        checkpoint('weather and marine provider checks complete')
+        capture(page,'panel')
         page.locator('.places').get_by_role('button',name='El Nido',exact=True).click()
         for idx in range(2):
             expect(page.locator('#live-feeds .callout').nth(idx)).to_contain_text('Selected point changed',timeout=20000)
         assert len(provider_requests)==2,provider_requests
         report['point_invalidation']='Both results invalidated at new point; no automatic provider calls'
-        page.locator('#live-feeds').screenshot(path='live-weather-invalidated.png')
+        checkpoint('point invalidation checks complete')
+        capture(page,'invalidated')
         browser.close()
         assert not report['failures'],report['failures']
+        assert not report['capture_failures'] and set(report['screenshots'])=={'panel','invalidated'},report['capture_failures']
+        checkpoint('qualified')
 finally:
     Path('live-weather-evidence.json').write_text(json.dumps(report,indent=2)+'\n')
