@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m unittest discover -s tests/browser -p 'visual-qualification-test.py'
+      - run: python tests/browser/visual-qualification-test.py
   paired:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && contains(github.event.pull_request.title, '[qualify-visual]')) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qualify-visual]'))
     runs-on: ubuntu-24.04
