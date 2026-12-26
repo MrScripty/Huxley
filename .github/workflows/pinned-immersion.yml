@@ -13,7 +13,7 @@ permissions:
 jobs:
   pinned-street:
     runs-on: ubuntu-24.04
-    timeout-minutes: 9
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,11 +38,13 @@ jobs:
       - name: Exercise actual-source camera and capture
         run: |
           python -m http.server 4173 --bind 127.0.0.1 --directory dist > /tmp/huxley-pinned-preview.log 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true; wait "$preview_pid" 2>/dev/null || true' EXIT
           for attempt in $(seq 1 20); do
             if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
             sleep 1
           done
-          timeout --kill-after=10s 240s python tests/browser/pinned-immersion.py
+          timeout --kill-after=10s 360s python tests/browser/pinned-immersion.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

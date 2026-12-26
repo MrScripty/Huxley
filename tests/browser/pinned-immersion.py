@@ -99,3 +99,4 @@ with sync_playwright() as p:
  moved=snapshot('flight_moved','fly','First person');assert haversine(fly,moved)>1,(fly,moved)
  capture('flight');assert len(served_vector)>=1 and served_dem and not errors,(served_vector,served_dem,errors)
  checkpoint('qualified');browser.close()
+checkpoint('browser closed')
