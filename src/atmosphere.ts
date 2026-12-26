@@ -2,7 +2,7 @@
 import {overlayBefore,repairOverlays} from './overlay-order.ts';
 import type {Map as GLMap,SkySpecification,LightSpecification} from 'maplibre-gl';
 export const SHADE_ID='huxley-dem-hillshade';
-export const atmosphereNotice='Illustrative daylight and distance haze, driven by the geometric solar position, with locally shaded real DEM terrain. No cast shadows, measured atmospheric conditions, volumetric clouds, underwater lighting or physically based material calibration.';
+export const atmosphereNotice='Illustrative daylight and distance haze, driven by the geometric solar position, with locally shaded real DEM terrain. Provider mapped water fills mask terrain hillshade where available; water may still drape over bathymetric DEM geometry rather than a physically flat water surface. No cast shadows, measured atmospheric conditions, volumetric clouds, underwater lighting or physically based material calibration.';
 type Sun={elevation:number;azimuth:number};
 type RGB=[number,number,number];
 type Palette={sky:RGB;horizon:RGB;fog:RGB;light:RGB;intensity:number;shade:number};

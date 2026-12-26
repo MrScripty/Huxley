@@ -43,22 +43,39 @@ def png_rgb_rows(blob):
         rows.append(row);previous=row
     return w,h,bpp,rows
 
-def capture_canvas(page, canvas):
-    """Take an actual screenshot of the canvas bounds, not a synthesized image.
-    Page screenshot avoids the element-stability animation wait on continuously
-    rendering maps while preserving viewport-bounded geographic evidence.
+def get_fixed_canvas_layout(page,canvas):
+    # Capture the real DOM layout once, while the overview has connected and
+    # before switching into the expensive high-detail perspective.
+    layout=canvas.evaluate("""canvas => {
+      const r=canvas.getBoundingClientRect(), map=document.querySelector('#map');
+      const m=map?.getBoundingClientRect();
+      return {count:document.querySelectorAll('canvas.maplibregl-canvas').length,
+        clip:{x:r.x,y:r.y,width:r.width,height:r.height},
+        map:m&&{x:m.x,y:m.y,width:m.width,height:m.height},
+        viewport:{width:window.innerWidth,height:window.innerHeight},
+        backing:{width:canvas.width,height:canvas.height},
+        state:document.querySelector('#map-status')?.textContent};
+    }""",timeout=15000)
+    bounds=layout['clip']
+    assert layout['count']==1 and layout['map'] is not None, layout
+    assert bounds['width']>=320 and bounds['height']>=240, layout
+    assert all(abs(bounds[k]-layout['map'][k])<=1 for k in ('x','y','width','height')),layout
+    assert page.viewport_size==layout['viewport'],layout
+    assert bounds['x']>=0 and bounds['y']>=0,layout
+    assert bounds['x']+bounds['width']<=layout['viewport']['width']+0.01,layout
+    assert bounds['y']+bounds['height']<=layout['viewport']['height']+0.01,layout
+    return layout
+
+def capture_canvas(page,layout):
+    """Use the verified fixed desktop canvas rectangle for actual page pixels.
+    No second locator/element protocol round trip during 3D tile rendering.
     """
-    bounds=canvas.bounding_box(timeout=15000)
-    assert bounds and bounds['width'] >= 320 and bounds['height'] >= 240, bounds
-    viewport=page.viewport_size
-    assert viewport, 'A fixed viewport is required'
-    assert bounds['x'] >= 0 and bounds['y'] >= 0, bounds
-    assert bounds['x']+bounds['width'] <= viewport['width']+0.01, bounds
-    assert bounds['y']+bounds['height'] <= viewport['height']+0.01, bounds
+    assert page.viewport_size==layout['viewport'],'Viewport changed during test'
+    bounds=layout['clip']
     blob=page.screenshot(clip=bounds,timeout=30000,scale='css')
     assert blob[:8] == b'\x89PNG\r\n\x1a\n' and blob[12:16] == b'IHDR'
     width,height=struct.unpack('>II',blob[16:24])
-    assert abs(width-bounds['width']) <= 1 and abs(height-bounds['height']) <= 1, (bounds,width,height)
+    assert abs(width-bounds['width'])<=1 and abs(height-bounds['height'])<=1,(bounds,width,height)
     return blob
 
 def observed_colors(blob):
@@ -83,7 +100,22 @@ with sync_playwright() as p:
     page.goto(os.getenv('HUXLEY_PREVIEW_URL','http://127.0.0.1:4173/'))
     expect(page.locator('#map-status')).to_contain_text('Map connected',timeout=90000)
     canvas=page.locator('canvas.maplibregl-canvas')
-    Path('live-geography-overview.png').write_bytes(capture_canvas(page,canvas))
+    layout=get_fixed_canvas_layout(page,canvas)
+    result['canvas_layout']=layout
+    def checkpoint(stage, error=None):
+        result['last_stage']=stage
+        result['page_errors']=errors.copy()
+        if error is not None: result['capture_error']=str(error)
+        Path('live-geography-evidence.json').write_text(json.dumps(result,indent=2)+'\n')
+    def capture(stage):
+        checkpoint(stage+' started')
+        try: blob=capture_canvas(page,layout)
+        except Exception as error:
+            checkpoint(stage+' failed',error)
+            raise
+        checkpoint(stage+' complete')
+        return blob
+    Path('live-geography-overview.png').write_bytes(capture('overview'))
     page.locator('.places').get_by_role('button',name='Puerto Princesa',exact=True).click()
     expect(page.locator('#lat')).to_have_text('9.73920°',timeout=30000)
     expect(page.locator('#lng')).to_have_text('118.73840°',timeout=30000)
@@ -99,24 +131,24 @@ with sync_playwright() as p:
     assert vector and dem, 'Expected at least one successfully delivered real vector and DEM tile'
     result['assertions']+=['live vector tile HTTP200','live DEM tile HTTP200','selected town with numeric DEM elevation']
     # Map canvas only, actual browser screenshot; require varied map pixels.
-    canvas=page.locator('canvas.maplibregl-canvas')
-    first=capture_canvas(page,canvas);Path('live-geography-town.png').write_bytes(first)
+    first=capture('town');Path('live-geography-town.png').write_bytes(first)
     colors=observed_colors(first);assert colors>20, f'Map rendered too few distinct colors ({colors})'
     result['town_colors']=colors
     page.get_by_role('button',name='Overview',exact=True).click()
     expect(page.get_by_role('button',name='Overview',exact=True)).to_have_attribute('aria-pressed','true')
     page.wait_for_timeout(650)
-    canvas.click(position={'x':150,'y':150})
+    # Same known map rectangle; no locator actionability round trip during tile rendering.
+    page.mouse.click(layout['clip']['x']+150,layout['clip']['y']+150)
     page.wait_for_timeout(250)
-    before=capture_canvas(page,canvas)
+    before=capture('before movement')
     page.keyboard.down('w');page.wait_for_timeout(600);page.keyboard.up('w')
     page.wait_for_timeout(500)
-    after=capture_canvas(page,canvas);Path('live-geography-travel.png').write_bytes(after)
+    after=capture('after movement');Path('live-geography-travel.png').write_bytes(after)
     assert hashlib.sha256(before).digest()!=hashlib.sha256(after).digest(), 'No visible canvas change after navigation'
     result['assertions']+=['rendered map canvas distinct color sample','canvas changed after overview movement']
     result['town_screenshot_sha256']=hashlib.sha256(first).hexdigest()
     result['travel_screenshot_sha256']=hashlib.sha256(after).hexdigest()
     result['observations']='Live provider transport, actual viewport-clipped rendered canvas, numeric DEM and movement. Does not establish each rendered feature identity or visual fidelity.'
     assert not errors,errors
-    Path('live-geography-evidence.json').write_text(json.dumps(result,indent=2)+'\n')
+    checkpoint('qualified')
     browser.close()
