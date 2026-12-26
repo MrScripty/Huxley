@@ -42,7 +42,7 @@ def png_colors(data):
             q=[0,a,b,(a+b)//2,a if da<=db and da<=dc else b if db<=dc else c][mode]
             row[x]=(n+q)&255
         if h//3<y<2*h//3 and y%3==0:
-            pixels.extend(tuple(row[x*bpp:x*bpp+3]) for x in range(w//4,3*w//4,3))
+            pixels.extend(tuple(row[x*bpp:x*bpp+3]) for x in range(w//8,3*w//8,3))
         prior=row
     return pixels
 with sync_playwright() as p:
@@ -60,6 +60,9 @@ with sync_playwright() as p:
         expect(page.locator('#travel-status')).to_contain_text('Ready',timeout=60000)
         page.locator('.places').get_by_role('button',name='Puerto Princesa',exact=True).click()
         page.wait_for_timeout(1600)
+        # Two fixed public zoom steps place the texture above its fade-in range.
+        for _ in range(2):page.locator('.maplibregl-ctrl-zoom-in').click()
+        page.wait_for_timeout(1200)
         bounds=page.locator('canvas.maplibregl-canvas').bounding_box(timeout=15000)
         assert bounds and bounds['width']>=320 and bounds['height']>=240,bounds
         clip={k:round(v) for k,v in bounds.items()}
@@ -87,6 +90,8 @@ with sync_playwright() as p:
     day_water=[rgb for rgb in day if rgb[2]-rgb[0]>30 and rgb[1]>60]
     assert len(day_water)>len(day)*.12,(len(day_water),len(day))
     assert len(set(day_water))>12,len(set(day_water))
+    spread=max(r[0] for r in day_water)-min(r[0] for r in day_water)
+    assert spread>=8,spread
     changed=sum(any(abs(a-b)>15 for a,b in zip(x,y)) for x,y in zip(day,night_colors))/len(day)
     print('day median',sorted(day)[len(day)//2],'night median',sorted(night_colors)[len(night_colors)//2], 'changed fraction:',changed,flush=True)
     assert changed>.15,changed
