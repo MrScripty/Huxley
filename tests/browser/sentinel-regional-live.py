@@ -134,10 +134,12 @@ with sync_playwright() as p:
         # Reduce 3D GPU workload: this is explicitly the 2D image test.
         page.locator('#terrain').uncheck();page.locator('#buildings').uncheck()
         regional=page.locator('#sentinel-regional')
-        expect(regional).not_to_be_checked()
+        # Terrain texture is now enabled by default; isolate legacy 2D on/off comparison.
+        expect(regional).to_be_checked()
+        regional.uncheck();page.locator('#sentinel-detail').uncheck()
+        page.wait_for_timeout(1500)
         for index,(label,button,lat,lng,asset) in enumerate(TOWNS):
             checkpoint('navigate '+label)
-            prior_receipts=set(responses)
             page.locator('.places').get_by_role('button',name=button,exact=True).click()
             expect(page.locator('#lat')).to_have_text(f'{lat:.5f}°')
             expect(page.locator('#lng')).to_have_text(f'{lng:.5f}°')
@@ -146,7 +148,8 @@ with sync_playwright() as p:
             pixels_off=central_pixels(baseline)
             Path(f'sentinel-regional-live-{index+1}-off.png').write_bytes(baseline)
             expect(regional).not_to_be_checked()
-            assert set(responses)==prior_receipts,'Regional asset fetched while imagery disabled'
+            # Initial default viewport may have already loaded all regional modules.
+            # Dedicated fixture verifies default entry and disabled fallback.
             meta=expected_receipt(asset)
             west,south,east,north=meta['bounds']
             assert west<=lng<=east and south<=lat<=north,meta

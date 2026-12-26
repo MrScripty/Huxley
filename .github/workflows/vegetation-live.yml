@@ -1,0 +1,35 @@
+name: Actual vegetation geometry
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  el-nido-vegetation:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.title, '[qualify-vegetation]')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci && npm run build
+      - run: pip install playwright==1.56.0 && python -m playwright install --with-deps chromium
+      - name: Actual El Nido provider geometry (no screenshot)
+        run: |
+          python -m http.server 4173 --bind 127.0.0.1 --directory dist >/tmp/huxley-preview.log 2>&1 &
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          python tests/browser/vegetation-live.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vegetation-actual
+          path: vegetation-live-evidence.json

@@ -14,3 +14,30 @@ test('normalizes azimuth and refuses invalid geometry',()=>{
  assert.equal(daylight({elevation:100,azimuth:720}).altitude,90);
  assert.throws(()=>daylight({elevation:NaN,azimuth:0}));
 });
+import {installAtmosphere,SHADE_ID} from '../src/atmosphere.ts';
+import {isSourceWater,installWaterMaterial} from '../src/scene-water.ts';
+import type {Map as GLMap,FillLayerSpecification,LayerSpecification} from 'maplibre-gl';
+test('only native mapped water and waterways get a solar-driven color, no new geometry or texture',()=>{
+ const water:FillLayerSpecification={id:'water',source:'openmaptiles','source-layer':'water',type:'fill'};
+ const patterned:FillLayerSpecification={...water,id:'water-pattern',paint:{'fill-pattern':'provider-owned'}};
+ const land:FillLayerSpecification={...water,id:'land','source-layer':'landcover'};
+ const custom:FillLayerSpecification={...water,id:'other',source:'other'};
+ const stream:LayerSpecification={id:'stream',source:'openmaptiles','source-layer':'waterway',type:'line'};
+ const layers=[water,patterned,land,custom,stream],properties=new Map<string,unknown>();
+ assert.ok(isSourceWater(water));assert.ok(!isSourceWater(land));assert.ok(!isSourceWater(custom));
+ const map={getStyle:()=>({layers}),getLayer:(id:string)=>layers.find(l=>l.id===id),setPaintProperty:(id:string,key:string,value:unknown)=>properties.set(id+':'+key,value)} as unknown as GLMap;
+ const set=installWaterMaterial(map);set([30,109,136]);
+ assert.equal(properties.size,4);assert.equal(properties.get('water:fill-color'),'rgb(30,109,136)');assert.equal(properties.get('stream:line-color'),'rgb(30,109,136)');
+ set([21,45,61]);assert.equal(properties.get('water:fill-color'),'rgb(21,45,61)');assert.equal(properties.get('stream:line-color'),'rgb(21,45,61)');
+});
+test('night and disabled terrain make basic hillshade genuinely transparent, native water updates immediately',()=>{
+ const water:FillLayerSpecification={id:'water',source:'openmaptiles','source-layer':'water',type:'fill'};
+ const layers:LayerSpecification[]=[{id:'background',type:'background'},water];
+ const properties=new Map<string,unknown>();
+ const map={getSource:()=>({}),getPaintProperty:()=> '#abc',getLayer:(id:string)=>layers.find(l=>l.id===id),getStyle:()=>({layers:[...layers]}),addLayer:(l:LayerSpecification)=>layers.push(l),moveLayer:()=>{},setSky:()=>{},setLight:()=>{},setPaintProperty:(id:string,key:string,value:unknown)=>properties.set(id+':'+key,value)} as unknown as GLMap;
+ const set=installAtmosphere(map);
+ set({elevation:-12,azimuth:40});assert.equal(properties.get(SHADE_ID+':hillshade-shadow-color'),'rgba(31,49,54,0.000)');
+ const night=properties.get('water:fill-color');
+ set({elevation:30,azimuth:90});assert.notEqual(properties.get('water:fill-color'),night);assert.equal(properties.get(SHADE_ID+':hillshade-illumination-direction'),90);assert.ok(Number(properties.get(SHADE_ID+':hillshade-exaggeration'))>.5);assert.equal(layers.length,3);
+ set({elevation:30,azimuth:90},false);assert.equal(properties.get(SHADE_ID+':hillshade-shadow-color'),'rgba(0,0,0,0)');assert.equal(properties.get(SHADE_ID+':hillshade-highlight-color'),'rgba(0,0,0,0)');assert.equal(properties.get(SHADE_ID+':hillshade-exaggeration'),0);assert.equal(properties.get('background:background-color'),'#abc');
+});
