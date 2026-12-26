@@ -1,0 +1,42 @@
+{
+  "citation": "GEBCO Bathymetric Compilation Group 2026 (2026). The GEBCO_2026 Grid - a continuous terrain model for oceans and land at 15 arc-second intervals.",
+  "doi": "https://doi.org/10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa",
+  "download": "https://download.gebco.net/",
+  "terms": "https://www.gebco.net/data-products-gridded-bathymetry-data/gebco2026-grid",
+  "sourceArchiveSHA256": "73d52a31b460480a852d0330b8035f62aba334919d6fdd471aefc318538f227f",
+  "sourceGeoTIFFs": {
+    "gebco_2026_n12.5_s8.0_w116.5_e120.5_geotiff.tif": "c6bec3f5862584309a15c93de795391517ddf3b99645b58584fec111644fd6db",
+    "gebco_2026_tid_n12.5_s8.0_w116.5_e120.5_geotiff.tif": "2b4309aa20f7596885487ef2b86384a8d06c311e4212bc2876554eff11bfd708"
+  },
+  "boundsWsen": [
+    116.5,
+    8,
+    120.5,
+    12.5
+  ],
+  "sourceGrid": [
+    960,
+    1080
+  ],
+  "sourceArcseconds": 15,
+  "previewGrid": [
+    480,
+    540
+  ],
+  "previewArcseconds": 30,
+  "selection": "Both rasters EPSG:4326. A 2x2 cell qualifies only if every native cell is <= -20 m and has a 5x5 neighborhood of negative non-nodata source elevations and valid nonzero TID. Outside source grid is unknown. Store exact bottom-right native signed elevation and TID, not an average.",
+  "format": "gzip; row-major Int16-LE signed elevations, then same-size row-major uint8 TID; missing -32767 and 127 respectively.",
+  "qualifiedCells": 218233,
+  "missingCells": 40967,
+  "qualifiedTIDCounts": {
+    "11": 96309,
+    "14": 488,
+    "16": 1584,
+    "17": 8447,
+    "40": 104875,
+    "44": 6530
+  },
+  "rawSHA256": "60815639031d424af9eded48e8a721b2b8779c1f30a9fe6a04b0234e80ffd0ef",
+  "compressedSHA256": "72c570bd2018369689e0bb3e45a68f01e40bc80ecb5006080f95edad1b8609e0",
+  "compressedBytes": 342526
+}
