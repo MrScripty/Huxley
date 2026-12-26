@@ -1,0 +1,48 @@
+{
+  "source": "Puerto Princesa City Water District, official Transparency Seal monthly data sheet links",
+  "index": "https://ppcwater.gov.ph/transparency/transparency-seal/",
+  "visualReview": "2026-12-26",
+  "scope": "Puerto Princesa City Water District (not province, not city household count). Pages 1 and 6 of each official report visually inspected in a public browser without sign-in. Only limited numeric facts are reproduced; no PDF, layout, signatures, account or infrastructure records redistributed.",
+  "fields": {
+    "page1": "Municipal data / service coverage §1.1: total barangays, served barangays and reported percentage; Service connection data §2.2 active and §2.3 metered.",
+    "page6": "Key performance indicators §11.a non-revenue water (%) - YTD; §11.j 24/7 Water Service (% of Active S Conn), literal Actual Y and benchmark Y in all three reports. No numeric percent; cannot translate Y to 100%, current continuity or uptime."
+  },
+  "rows": [
+    {
+      "date": "2025-12-31",
+      "active": 58841,
+      "metered": 58841,
+      "barangaysServed": 53,
+      "totalBarangays": 66,
+      "reportedBarangayShare": 80.3,
+      "nonRevenueWaterYtdPercent": 18.88,
+      "continuityKpiRaw": "Y",
+      "continuityPercent": null,
+      "source": "https://drive.google.com/file/d/1d7hNWtzOjtFkZhspKtS6oqrp9A2sN_72/view?usp=sharing"
+    },
+    {
+      "date": "2026-06-30",
+      "active": 59268,
+      "metered": 59268,
+      "barangaysServed": 54,
+      "totalBarangays": 66,
+      "reportedBarangayShare": 81.8,
+      "nonRevenueWaterYtdPercent": 18.88,
+      "continuityKpiRaw": "Y",
+      "continuityPercent": null,
+      "source": "https://drive.google.com/file/d/1B_CpSQIctRMmP8cnoK8EGi9yQ2EdAMd0/view?usp=drive_link"
+    },
+    {
+      "date": "2026-09-30",
+      "active": 60055,
+      "metered": 60055,
+      "barangaysServed": 54,
+      "totalBarangays": 66,
+      "reportedBarangayShare": 81.8,
+      "nonRevenueWaterYtdPercent": 18.83,
+      "continuityKpiRaw": "Y",
+      "continuityPercent": null,
+      "source": "https://drive.google.com/file/d/1XrRlqFhnd228E0JF8CYaTXkfNJdcM3D1/view"
+    }
+  ]
+}

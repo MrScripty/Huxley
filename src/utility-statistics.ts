@@ -1,3 +1,4 @@
+import {appendPpcwdService} from './ppcwd-service.ts'
 import {appendMlabCityPerformance} from './mlab-performance.ts'
 import {appendPalecoAreaReliability} from './paleco-reliability.ts'
 // Historical, household-level summary estimates. Public PSA data, CC BY 4.0.
@@ -32,6 +33,7 @@ export function attachUtilityStatistics(container:HTMLElement){
  appendBarangaySignals(container)
  appendConnectivityReports(container)
  appendMlabCityPerformance(container)
+ appendPpcwdService(container)
  appendPalecoAreaReliability(container)
 }
 
