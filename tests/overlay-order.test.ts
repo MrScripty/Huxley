@@ -45,18 +45,6 @@ test('regional imagery below detail and classification, above water and historic
  assert.ok(ids.indexOf(detail.id)<ids.indexOf(cover.id));assert.ok(ids.indexOf(cover.id)<ids.indexOf(road.id));
 });
 
-test('decorative water sits above imagery but below WorldCover and roads, keeping the native mask stationary',()=>{
- const water=layer('water','fill','water'),road=layer('road','line','transportation'),label=layer('label','symbol');
- const [shade,nasa,detail,cover]=overlayOrder.map(id=>layer(id,'raster'));
- const regional=layer('huxley-sentinel-regional-N08E117','raster'),decoration=layer('huxley-water-texture-water','fill','water'),worldCover=layer('huxley-worldcover-2021-0-0','raster');
- assert.equal(isMappedWaterFill(decoration),false);
- const {map,order,moved}=buildMap([worldCover,regional,decoration,water,cover,shade,detail,nasa,road,label]);repairOverlays(map);
- const ids=order();assert.ok(ids.indexOf(shade.id)<ids.indexOf(water.id));
- for(const photo of [nasa,regional,detail])assert.ok(ids.indexOf(photo.id)<ids.indexOf(decoration.id));
- for(const analytic of [cover,worldCover,road,label])assert.ok(ids.indexOf(decoration.id)<ids.indexOf(analytic.id));
- assert.ok(!moved.includes(water.id));
-});
-
 test('native and owned building geometry remains above imagery with no road or label anchor',()=>{
  const bg=layer('background','background'),foot=layer('building','fill','building'),native=layer('building-3d','fill-extrusion','building');
  const walls=layer('atlas-buildings','fill-extrusion','building'),roof=layer('huxley-building-roofs','fill-extrusion','building');
@@ -69,16 +57,16 @@ test('native and owned building geometry remains above imagery with no road or l
  assert.equal(overlayBefore([bg,foot,layer('roads','line','transportation')],detail.id as typeof overlayOrder[number]),foot.id);
 });
 
-test('water-only style orders decoration above late imagery without a semantic layer anchor',()=>{
+test('water-only style orders late imagery above native water and below analytic layers',()=>{
  const bg=layer('background','background'),water=layer('water','fill','water'),river=layer('river','line','waterway');
  const [shade,nasa,detail,cover]=overlayOrder.map(id=>layer(id,'raster'));
- const regional=layer('huxley-sentinel-regional-N08E117','raster'),decor=layer('huxley-water-texture-water','fill','water');
- const m=buildMap([bg,water,decor,river,shade,nasa,detail,regional]);repairOverlays(m.map);
- assert.deepEqual(m.order(),[bg.id,shade.id,water.id,river.id,nasa.id,regional.id,detail.id,decor.id]);
+ const regional=layer('huxley-sentinel-regional-N08E117','raster');
+ const m=buildMap([bg,water,river,shade,nasa,detail,regional]);repairOverlays(m.map);
+ assert.deepEqual(m.order(),[bg.id,shade.id,water.id,river.id,nasa.id,regional.id,detail.id]);
  assert.ok(!m.moved.includes(water.id));assert.ok(!m.moved.includes(river.id));
  const hazard=layer('huxley-flood-screen-raster','raster'),admin=layer('huxley-administrative-fill','fill');
- const withAnalytic=buildMap([bg,water,decor,river,hazard,admin,nasa,cover,detail,regional,shade]);
+ const withAnalytic=buildMap([bg,water,river,hazard,admin,nasa,cover,detail,regional,shade]);
  repairOverlays(withAnalytic.map);
- assert.deepEqual(withAnalytic.order(),[bg.id,shade.id,water.id,river.id,nasa.id,regional.id,detail.id,decor.id,cover.id,hazard.id,admin.id]);
+ assert.deepEqual(withAnalytic.order(),[bg.id,shade.id,water.id,river.id,nasa.id,regional.id,detail.id,cover.id,hazard.id,admin.id]);
  assert.ok(!withAnalytic.moved.includes(hazard.id));
 });
