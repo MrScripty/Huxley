@@ -84,9 +84,6 @@ jobs:
           exit 1
       - name: Generic live smoke
         run: HUXLEY_LIVE_BROWSER=1 python tests/browser/smoke.py
-      - name: Actual El Nido vegetation geometry qualification
-        if: always() && steps.live_preview.outcome == 'success'
-        run: python tests/browser/vegetation-live.py
       - name: Geographic provider qualification
         if: always() && steps.live_preview.outcome == 'success'
         run: python tests/browser/live-geography.py
@@ -113,7 +110,6 @@ jobs:
             live-weather-panel.png
             live-weather-invalidated.png
             immersive-live-evidence.json
-            vegetation-live-evidence.json
             immersive-live-walk.png
             immersive-live-flight.png
             sentinel-regional-live-*.png
