@@ -2,7 +2,7 @@
 Synthetic mode verifies a numerical elevation/pose contract, not real geographic elevation.
 Live mode verifies provider and ground-relative control without claiming survey accuracy.
 """
-import os, math, struct, zlib, json, time
+import os, math, struct, zlib, json, time, hashlib
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 live=os.getenv('HUXLEY_LIVE_BROWSER')=='1'
@@ -54,6 +54,22 @@ with sync_playwright() as p:
     browser=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     page=browser.new_page(viewport={'width':1280,'height':850})
     errors=[];responses=[]
+    result={'kind':'live immersive browser','poses':{},'screenshots':{},'capture_failures':[],'last_stage':'start'}
+    def checkpoint(stage):
+      if live:
+        result.update(last_stage=stage,dem_responses=len(responses),page_errors=errors.copy())
+        Path('immersive-live-evidence.json').write_text(json.dumps(result,indent=2)+'\n')
+    def capture(name):
+      checkpoint(name+' screenshot started')
+      try:
+        # Actual fixed-size viewport pixels, not a synthetic render or locator action.
+        blob=page.screenshot(clip={'x':0,'y':0,'width':1280,'height':850},scale='css',timeout=40000)
+        assert blob[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',blob[16:24])==(1280,850)
+        Path('immersive-live-'+name+'.png').write_bytes(blob)
+        result['screenshots'][name]={'width':1280,'height':850,'sha256':hashlib.sha256(blob).hexdigest()}
+      except Exception as error:
+        result['capture_failures'].append({'stage':name,'error':str(error)})
+      checkpoint(name+' screenshot attempted')
     page.on('pageerror',lambda err:errors.append(str(err)))
     page.on('response',lambda r:responses.append(r.url) if 'elevation-tiles-prod/terrarium/' in r.url and r.status==200 else None)
     if not live:
@@ -65,6 +81,7 @@ with sync_playwright() as p:
     page.locator('.places').get_by_role('button',name='Puerto Princesa',exact=True).click()
     expect(page.locator('#elevation')).to_have_text(re.compile(r'^≈ -?\d+ m$'),timeout=45000)
     original_probe=(page.locator('#lat').inner_text(),page.locator('#lng').inner_text())
+    result['probe']=original_probe;checkpoint('probe selected')
     page.get_by_role('button',name='Walk',exact=True).click()
     hud=page.locator('#travel-readout');walk=snapshot(hud)
     assert .5<walk['camera-agl']<4,walk
@@ -80,28 +97,40 @@ with sync_playwright() as p:
       page.locator('#terrain').check()
       expect(hud).to_contain_text('First person',timeout=30000)
       restored=snapshot(hud);assert .5<restored['camera-agl']<4,restored
-    if live: page.screenshot(path='immersive-live-walk.png',timeout=40000)
+    if live:
+      result['poses']['walk']=walk;result['walk_start_status']=page.locator('#travel-status').inner_text()
+      checkpoint('walk numeric checks passed')
+      capture('walk')
     page.get_by_label('View',exact=True).select_option('third')
     expect(hud).to_contain_text('Third person',timeout=30000)
     third=snapshot(hud);assert 2.5<third['camera-agl']<7,third
     assert abs(third['camera-lat']-third['subject-lat'])+abs(third['camera-lng']-third['subject-lng'])>.00002,third
+    result['poses']['third']=third;checkpoint('third numeric checks passed')
     page.get_by_label('View',exact=True).select_option('first')
     expect(hud).to_contain_text('First person',timeout=30000)
     first_again=snapshot(hud);assert .5<first_again['camera-agl']<4,first_again
+    result['poses']['first_again']=first_again;checkpoint('first restored numeric checks passed')
     page.get_by_role('button',name='Fly',exact=True).click()
     expect(hud).to_contain_text('fly',timeout=60000)
     fly=snapshot(hud);assert 180<fly['camera-agl']<350,fly
     assert abs(fly['subject-lat']-first_again['subject-lat'])<.00001 and abs(fly['subject-lng']-first_again['subject-lng'])<.00001,(first_again,fly)
+    result['poses']['flight']=fly;checkpoint('flight numeric checks passed')
     ascend=page.get_by_role('button',name='Ascend',exact=True)
     ascend.focus()
     ascend.press('Enter')
     page.wait_for_function('(old)=>Number(document.querySelector("#travel-readout").dataset.cameraAgl)>old',arg=fly['camera-agl'],timeout=30000)
     ascent=snapshot(hud);assert ascent['camera-agl']>fly['camera-agl'],(fly,ascent)
-    if live: page.screenshot(path='immersive-live-flight.png',timeout=40000)
+    if live:
+      result['poses']['ascent']=ascent;checkpoint('ascent numeric checks passed')
+      capture('flight')
     expect(page.locator('canvas.maplibregl-canvas')).to_have_count(1)
     page.get_by_role('button',name='Overview',exact=True).click()
     expect(hud).not_to_be_visible()
     assert responses and not errors,(responses,errors)
-    if live:Path('immersive-live-evidence.json').write_text(json.dumps({'walk':walk,'third':third,'flight':fly,'ascent':ascent,'dem_responses':len(responses)},indent=2)+'\n')
+    if live:
+      # Retain legacy pose keys for existing receipt consumers alongside stage evidence.
+      result.update(result['poses']);checkpoint('numeric checks complete')
+      assert not result['capture_failures'] and set(result['screenshots'])=={'walk','flight'},result['capture_failures']
+      checkpoint('qualified')
     else: page.screenshot(path='browser-immersive-fixture.png')
     browser.close()
