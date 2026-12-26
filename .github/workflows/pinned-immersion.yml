@@ -1,0 +1,55 @@
+name: Bounded actual-source immersive camera
+on:
+  pull_request:
+    paths:
+      - 'src/navigation.ts'
+      - 'src/immersive-camera.ts'
+      - 'src/wayfinding.ts'
+      - 'tests/browser/pinned-immersion.py'
+      - '.github/workflows/pinned-immersion.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pinned-street:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci && npm run build
+      - run: pip install playwright==1.56.0 && python -m playwright install --with-deps chromium
+      - name: Prepare exact bounded public source replay
+        run: |
+          mkdir -p /tmp/huxley-immersion-source
+          for x in 13595 13596; do
+            curl --fail --silent --show-error --max-time 25 'https://tiles.openfreemap.org/planet/20261220_080001_pt/14/'"$x"'/7746.pbf' -o /tmp/huxley-immersion-source/"$x"'-7746.pbf'
+          done
+          for tile in 12/3398/1936 14/13595/7746 15/27190/15492 15/27190/15493 15/27191/15492 15/27191/15493; do
+            name=${tile//\//-}
+            curl --fail --silent --show-error --max-time 25 "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/$tile.png" -o "/tmp/huxley-immersion-source/$name.png"
+          done
+      - name: Exercise actual-source camera and capture
+        run: |
+          python -m http.server 4173 --bind 127.0.0.1 --directory dist > /tmp/huxley-pinned-preview.log 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true; wait "$preview_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          timeout --kill-after=10s 360s python tests/browser/pinned-immersion.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pinned-immersion-evidence
+          path: |
+            pinned-immersion-receipt.json
+            pinned-immersion-street.png
+            pinned-immersion-flight.png
