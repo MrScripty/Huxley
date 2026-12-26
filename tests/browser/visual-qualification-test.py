@@ -65,3 +65,6 @@ class EvidenceTest(unittest.TestCase):
     def test_same_probe_different_solar_refused(self):
         a,b=self.receipt(),self.receipt(); b['solar']['input']='another'
         self.assertFalse(self.comparison(a,b)[0])
+
+if __name__=='__main__':
+    unittest.main()
