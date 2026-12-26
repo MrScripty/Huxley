@@ -1,0 +1,77 @@
+import type {Map as GLMap} from 'maplibre-gl';
+import {overlayBefore,repairOverlays,regionalOverlayPrefix} from './overlay-order.ts';
+import {sentinelRegionalTiles,sentinelRegionalCoverage,type RegionalTile} from './sentinel-regional-images.ts';
+
+export const regionalSentinelInfo={
+ title:'Sentinel-2 true colour · mainland regional preview',
+ attribution:'© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0)',
+ source:'https://registry.opendata.aws/esa-worldcover-vito-composites/',
+ license:'https://creativecommons.org/licenses/by/4.0/',
+ date:'2021 annual median',
+ sourcePixelDegrees:1/1500,
+ approximateLandCoverage:sentinelRegionalCoverage,
+ notice:'2021 annual median true-colour preview, about 73–74 m overview pixels (10 m underlying source). Eight cropped source tiles cover the approximate mainland bounds, not all offshore islands. The simplified mainland boundary contains 99.9% valid overview cell centres; not authoritative shoreline coverage. Transparent gaps are unobserved source NoData; water and near-shore coverage vary. Historical color-stretched WebP, not live, street-level, survey data or calibrated color. Native geographic source grid is approximately positioned using tile corners.'
+} as const;
+type Rect=[number,number,number,number];
+export function tileIntersects(tile:RegionalTile,b:Rect):boolean{
+ const [west,south,east,north]=tile.bounds;
+ return west<=b[2]&&east>=b[0]&&south<=b[3]&&north>=b[1];
+}
+export function tileCoordinates(bounds:Rect):[[number,number],[number,number],[number,number],[number,number]]{
+ const [west,south,east,north]=bounds;
+ return [[west,north],[east,north],[east,south],[west,south]];
+}
+/** Each visible tile loads lazily once. Turning off invalidates pending display and
+ * removes its GPU layer/source; leaving viewport releases tile textures. */
+export function installRegionalSentinel(map:GLMap,writeStatus:(text:string)=>void=()=>{},tiles=sentinelRegionalTiles):(enabled:boolean)=>void{
+ let enabled=false,epoch=0;
+ const inflight=new Map<string,number>();
+ const failed=new Set<string>();
+ const sourceId=(t:RegionalTile)=>regionalOverlayPrefix+t.id;
+ const detach=(t:RegionalTile)=>{
+  const id=sourceId(t);
+  if(map.getLayer(id))map.removeLayer(id);
+  if(map.getSource(id))map.removeSource(id);
+ };
+ const view=():Rect=>{const b=map.getBounds();return[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()]};
+ async function add(t:RegionalTile,token:number){
+  const id=sourceId(t);
+  if(map.getSource(id)||inflight.get(t.id)===token||failed.has(t.id))return;
+  inflight.set(t.id,token);
+  try{
+   const image=await t.image();
+   if(!enabled||epoch!==token||!tileIntersects(t,view())||map.getSource(id))return;
+   map.addSource(id,{type:'image',url:image,coordinates:tileCoordinates(t.bounds)});
+   const before=overlayBefore(map.getStyle().layers??[],id as `${typeof regionalOverlayPrefix}${string}`);
+   map.addLayer({id,type:'raster',source:id,paint:{
+    'raster-opacity':['interpolate',['linear'],['zoom'],5,.95,12,.9,15,.55,18,.25],
+    'raster-fade-duration':100
+   }},before);
+   repairOverlays(map);
+  }catch(error){
+   if(enabled&&epoch===token){failed.add(t.id);detach(t);writeStatus(`One regional image could not load: ${t.id}. Disable and re-enable to retry. ${regionalSentinelInfo.notice}`);}
+  }finally{
+   if(inflight.get(t.id)===token)inflight.delete(t.id);
+  }
+ }
+ function refresh(){
+  if(!enabled)return;
+  const b=view();
+  for(const t of tiles){
+   if(tileIntersects(t,b))void add(t,epoch);else detach(t);
+  }
+ }
+ map.on('moveend',refresh);
+ map.on('error',e=>{
+  if(enabled&&'sourceId' in e&&typeof e.sourceId==='string'&&e.sourceId.startsWith(regionalOverlayPrefix)){
+   const t=tiles.find(t=>sourceId(t)===e.sourceId);
+   if(t){failed.add(t.id);writeStatus(`A regional image could not be displayed: ${t.id}. Disable and re-enable to retry. ${regionalSentinelInfo.notice}`);}
+  }
+ });
+ return next=>{
+  if(enabled===next)return;
+  enabled=next;epoch++;failed.clear();
+  if(!next){for(const t of tiles)detach(t);writeStatus('Regional Sentinel-2 imagery off.');return;}
+  writeStatus(regionalSentinelInfo.notice);refresh();
+ };
+}
