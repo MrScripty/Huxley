@@ -31,6 +31,10 @@ jobs:
           python tests/browser/immersive-camera.py
           python tests/browser/el-nido-canopy.py
           python tests/browser/worldcover-100m.py
+          python tests/browser/terrain-texture.py
+          python tests/browser/building-material.py
+          python tests/browser/vegetation-mesh.py
+          HUXLEY_REAL_FOREST_SOURCE=1 python tests/browser/vegetation-mesh.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -44,6 +48,16 @@ jobs:
             browser-immersive-fixture.png
             browser-canopy-source.png
             browser-worldcover-source.png
+            browser-terrain-textured.png
+            browser-terrain-map.png
+            browser-terrain-night.png
+            browser-building-material-fixture.png
+            browser-building-material-off.png
+            browser-building-material-evidence.json
+            vegetation-enabled-fixture.png
+            vegetation-disabled-fixture.png
+            vegetation-enabled-source.png
+            vegetation-disabled-source.png
   live-provider:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qualify-live]'))
     runs-on: ubuntu-24.04

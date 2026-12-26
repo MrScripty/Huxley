@@ -1,0 +1,83 @@
+name: Paired actual-source visual qualification
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  harness:
+    name: Check visual comparison harness
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tests/browser/visual-qualification-test.py
+  paired:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && contains(github.event.pull_request.title, '[qualify-visual]')) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[qualify-visual]'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        scene: [terrain, street, forest]
+    env:
+      BASELINE_SHA: 4f737b67c25d2947c4a0996ed21eec47f49ab19c
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BASELINE_SHA }}
+          path: baseline
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            baseline/package-lock.json
+            candidate/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build exact baseline and candidate
+        run: |
+          (cd baseline && npm ci && npm run build)
+          (cd candidate && npm ci && npm run build)
+      - run: pip install playwright==1.56.0 && python -m playwright install --with-deps chromium
+      - name: Single bounded actual-source capture for each revision
+        run: |
+          mkdir -p visual-evidence
+          python -m http.server 4173 --bind 127.0.0.1 --directory baseline/dist > visual-evidence/baseline-http.log 2>&1 &
+          python -m http.server 4174 --bind 127.0.0.1 --directory candidate/dist > visual-evidence/candidate-http.log 2>&1 &
+          for port in 4173 4174; do
+            for attempt in $(seq 1 20); do
+              if curl -fsS http://127.0.0.1:$port/ >/dev/null; then break; fi
+              sleep 1
+            done
+            curl -fsS http://127.0.0.1:$port/ >/dev/null
+          done
+          test "$(git -C baseline rev-parse HEAD)" = "$BASELINE_SHA"
+          candidate_sha=$(git -C candidate rev-parse HEAD)
+          echo "Exact baseline $BASELINE_SHA candidate $candidate_sha"
+          set +e
+          timeout --kill-after=10s 180s python candidate/tests/browser/visual-qualification.py --scene ${{ matrix.scene }} --variant baseline --revision "$BASELINE_SHA" --url http://127.0.0.1:4173/ --out visual-evidence
+          baseline_status=$?
+          timeout --kill-after=10s 180s python candidate/tests/browser/visual-qualification.py --scene ${{ matrix.scene }} --variant candidate --revision "$candidate_sha" --url http://127.0.0.1:4174/ --out visual-evidence
+          candidate_status=$?
+          python candidate/tests/browser/visual-qualification.py --compare --out visual-evidence
+          compare_status=$?
+          echo "Capture exits: baseline=$baseline_status candidate=$candidate_status comparison=$compare_status"
+          test "$baseline_status" = 0 && test "$candidate_status" = 0 && test "$compare_status" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-qualification-${{ matrix.scene }}
+          path: visual-evidence/
+          if-no-files-found: error

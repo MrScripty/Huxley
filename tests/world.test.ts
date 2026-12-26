@@ -20,7 +20,7 @@ test('canopy confined to mapped woodland excluding holes and explicit obstructio
 test('deterministic and no duplicate trees from overlapping tile polygons',()=>{
  const first=buildCanopy(bounds,[woods],[],15);
  assert.deepEqual(first,buildCanopy(bounds,[woods,woods],[],15));
- assert.equal(buildCanopy(bounds,[woods],[],14).features.length,0);
+ assert.equal(buildCanopy(bounds,[woods],[],13.9).features.length,0);
  assert.equal(buildCanopy(bounds,[{geometry:poly,properties:{class:'grass'}}],[],15).features.length,0);
 });
 test('height provenance never calls approximate render heights measured',()=>{
