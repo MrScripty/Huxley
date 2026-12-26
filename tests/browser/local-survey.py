@@ -30,7 +30,10 @@ with tempfile.TemporaryDirectory() as tmp:
         expect(page.locator('#survey-proof')).to_contain_text('25 complete tiles at z14');expect(page.locator('#survey-proof')).to_contain_text('Synthetic controlled fixture')
         page.locator('#survey-enable').check();expect(status).to_have_attribute('data-state','fallback')
         page.locator('#survey-locate').click();expect(status).to_have_attribute('data-state','active',timeout=30000)
-        page.wait_for_function("Math.abs(Number(document.querySelector('#survey-status').dataset.renderedElevation)-125) < .25",timeout=45000)
+        try:
+            page.wait_for_function("Math.abs(Number(document.querySelector('#survey-status').dataset.renderedElevation)-125) < .25",timeout=45000)
+        finally:
+            print('Local renderer receipt',status.evaluate('(e)=>({text:e.textContent,receipt:{...e.dataset}})'), 'page errors',errors,flush=True)
         expect(page.locator('#elevation')).to_have_text('≈ 25 m',timeout=30000)
         before=float(status.get_attribute('data-rendered-elevation'));assert abs(before-125)<.25,before
         canvas=page.locator('canvas.maplibregl-canvas');box=canvas.bounding_box();assert box
