@@ -22,3 +22,20 @@ test('map-unavailable path is explicit without fabricating a rendered overlay',(
  sink.clear();
  assert.throws(()=>sink.show({x:3398,y:1933,z:12,x0:0,y0:0,width:1,height:1,depthM:new Float64Array([0]),maxDepthM:0,complete:false,elapsedS:10,durationS:100}),/Map style unavailable/);
 });
+
+test('map sink adds one nearest-sampled native image, then removes both layer and source',()=>{
+ const layers=new Map<string,any>(),sources=new Map<string,any>();
+ const map={getLayer:(id:string)=>layers.get(id),getSource:(id:string)=>sources.get(id),removeLayer:(id:string)=>layers.delete(id),removeSource:(id:string)=>sources.delete(id),isStyleLoaded:()=>true,getStyle:()=>({layers:[]}),addLayer:(layer:any)=>layers.set(layer.id,layer),addSource:(id:string,source:any)=>sources.set(id,source)};
+ let image:Uint8ClampedArray|undefined;
+ const descriptor=Object.getOwnPropertyDescriptor(globalThis,'document');
+ Object.defineProperty(globalThis,'document',{configurable:true,value:{createElement:()=>({width:0,height:0,getContext:()=>({createImageData:(w:number,h:number)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:(i:{data:Uint8ClampedArray})=>{image=i.data}}),toDataURL:()=> 'data:image/png;base64,fixture'})}});
+ try {
+  const g={x:3398,y:1933,z:12,x0:4,y0:8,width:2,height:2,depthM:new Float64Array([0,NaN,.05,.1]),maxDepthM:.1,complete:false,elapsedS:10,durationS:100};
+  const sink=createHydraulicMapOverlay(()=>map as any);
+  sink.show(g);assert.equal(layers.size,1);assert.equal(sources.size,1);
+  assert.deepEqual(sources.get('huxley-rain-depth').coordinates,hydraulicCropCorners(g));
+  assert.equal(layers.get('huxley-rain-depth-raster').paint['raster-resampling'],'nearest');
+  assert.deepEqual(image,hydraulicDepthPixels(g.depthM,2,2,.1));
+  sink.clear();assert.equal(layers.size,0);assert.equal(sources.size,0);
+ } finally {if(descriptor)Object.defineProperty(globalThis,'document',descriptor);else Reflect.deleteProperty(globalThis,'document');}
+});
