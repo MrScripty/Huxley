@@ -28,6 +28,7 @@ export function tileCoordinates(bounds:Rect):[[number,number],[number,number],[n
 export function installRegionalSentinel(map:GLMap,writeStatus:(text:string)=>void=()=>{},tiles=sentinelRegionalTiles,prepareDisplay=featherRegionalWaterEdge):(enabled:boolean)=>void{
  let enabled=false,epoch=0;
  const inflight=new Map<string,number>();
+ let displayQueue:Promise<void>=Promise.resolve();
  const failed=new Set<string>();
  const displayUrls=new Map<string,string>();
  const releaseDisplay=(id:string)=>{const url=displayUrls.get(id);if(url){URL.revokeObjectURL(url);displayUrls.delete(id);}};
@@ -46,7 +47,11 @@ export function installRegionalSentinel(map:GLMap,writeStatus:(text:string)=>voi
   try{
    const original=await t.image();
    if(!enabled||epoch!==token||!tileIntersects(t,view())||map.getSource(id))return;
-   const image=tiles===sentinelRegionalTiles?await prepareDisplay(t.id,original):original;
+   // Serialize expensive display decode/encode. Recheck visibility and epoch
+   // before starting so queued old views never allocate obsolete canvases.
+   const prepare=()=>enabled&&epoch===token&&tileIntersects(t,view())?prepareDisplay(t.id,original):Promise.resolve(original);
+   let image=original;
+   if(tiles===sentinelRegionalTiles){const next=displayQueue.then(prepare);displayQueue=next.then(()=>{},()=>{});image=await next;}
    if(!enabled||epoch!==token||!tileIntersects(t,view())||map.getSource(id)){if(image.startsWith('blob:'))URL.revokeObjectURL(image);return;}
    if(image.startsWith('blob:'))displayUrls.set(id,image);
    map.addSource(id,{type:'image',url:image,coordinates:tileCoordinates(t.bounds)});
