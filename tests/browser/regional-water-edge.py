@@ -2,7 +2,7 @@
 the same source WebP and forcing mask fetch failure. Candidate uses exact mask.
 No live third-party provider is needed for this source-based comparison.
 """
-import base64,hashlib,json,os,re,gzip
+import base64,hashlib,json,os,re,gzip,struct,zlib
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 source=Path(__file__).with_name('sentinel-regional-live.py').read_text()
@@ -28,7 +28,7 @@ with sync_playwright() as p:
  expect(page.locator('#travel-status')).to_contain_text('Ready',timeout=60000)
  for id in ['terrain','canopy','drone-texture','sentinel-detail','landcover','buildings','worldcover']:
   box=page.locator('#'+id)
-  if box.count() and box.is_checked():box.uncheck()
+  if box.count() and box.is_enabled() and box.is_checked():box.uncheck()
  page.locator('#sun-date').fill('2026-12-26T12:00')
  page.locator('.places').get_by_role('button',name='Island extent',exact=True).click()
  regional=page.locator('#sentinel-regional')
