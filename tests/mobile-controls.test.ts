@@ -20,3 +20,14 @@ test('mobile dock reparents same button nodes, desktop restores original orderin
  media.matches=false;handler();assert.deepEqual(section.children,[pad,after]);media.matches=true;handler();assert.equal(pad.parentNode?.className,'mobile-movement-dock');
  dispose();assert.deepEqual(main.children,[section]);assert.deepEqual(section.children,[pad,after]);
 });
+
+test('same explicit start action travels with pad and restores exact probe order',()=>{
+ const main=new FakeNode(),section=new FakeNode(),probe=new FakeNode(),pad=new FakeNode(),start=new FakeNode(),before=new FakeNode(),after=new FakeNode();
+ main.append(section,probe);section.append(pad);probe.append(before,start,after);
+ let handler=()=>{};const media={matches:true,addEventListener(_:string,h:()=>void){handler=h},removeEventListener(){}};
+ const dispose=mountMobileControls(main as unknown as HTMLElement,pad as unknown as HTMLElement,media as unknown as MediaQueryList,start as unknown as HTMLElement);
+ assert.equal(start.parentNode,pad.parentNode);assert.deepEqual(probe.children,[before,after]);
+ media.matches=false;handler();assert.deepEqual(probe.children,[before,start,after]);
+ media.matches=true;handler();assert.equal(start.parentNode,pad.parentNode);
+ dispose();assert.deepEqual(probe.children,[before,start,after]);assert.deepEqual(section.children,[pad]);
+});
