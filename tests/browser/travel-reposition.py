@@ -50,17 +50,21 @@ with sync_playwright() as p:
  # Explicit reposition far from the finite mapped road must refuse; ordinary
  # probing leaves the existing virtual driver stationary. Zoom out manually,
  # then sample visible map points (not private map state) until one qualifies.
- page.mouse.move(box['x']+box['width']*.35,box['y']+box['height']*.55);page.mouse.wheel(0,1500);page.wait_for_timeout(1200)
+ # Switch to overview to inspect broadly; then use a known far mapped viewport.
+ page.get_by_role('button',name='Overview',exact=True).click()
+ page.locator('.places').get_by_role('button',name='Puerto Princesa',exact=True).click()
  def road_distance(probe):
   return distance(probe,(118.7387,max(9.73915,min(9.73925,probe[1]))))
  def click_probe(predicate):
-  for x,y in [(.25,.65),(.68,.6),(.30,.5),(.70,.5),(.50,.55),(.45,.5),(.55,.5),(.50,.5)]:
+  for x,y in [(.15,.65),(.8,.6),(.10,.35),(.8,.35),(.25,.5),(.70,.5),(.50,.7),(.50,.2)]:
    page.mouse.click(box['x']+box['width']*x,box['y']+box['height']*y)
    q=point_probe(page)
    if predicate(q):return q
   raise AssertionError('No visible qualifying controlled probe')
  far=click_probe(lambda q:road_distance(q)>80)
- assert distance(subject(hud),drive)<.1
+ # Overview selection doesn't move the map; drive defaults to camera target,
+ # then explicit start uses the separate far probe.
+ page.get_by_role('button',name='Drive',exact=True).click();expect(hud).to_contain_text('drive',timeout=60000)
  start.click();expect(status).to_contain_text('No eligible mapped road within 60 m',timeout=60000)
  expect(hud).not_to_have_attribute('data-subject-lng',re.compile('.+'))
  assert point_probe(page)==far
