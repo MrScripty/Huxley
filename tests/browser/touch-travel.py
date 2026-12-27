@@ -35,6 +35,9 @@ with sync_playwright() as p:
  assert min(sb['width'],sb['height'])>=44 and not intersect(db,hr),(db,hr,sb)
  assert mb['x']<=sb['x'] and sb['x']+sb['width']<=mb['x']+mb['width'] and mb['y']<=sb['y'] and sb['y']+sb['height']<=mb['y']+mb['height'],(mb,sb)
  assert sb['y']>=0 and sb['y']+sb['height']<=844
+ for selector in ['.maplibregl-ctrl-bottom-right','.maplibregl-ctrl-bottom-left']:
+  cb=page.locator(selector).bounding_box()
+  if cb and cb['width'] and cb['height']:assert not intersect(db,cb) and not intersect(hr,cb),(db,hr,cb)
  # A real touch point in unobstructed canvas, before explicit start.
  before=subject(hud);page.touchscreen.tap(round(mb['x']+mb['width']*.73),round(mb['y']+mb['height']*.25))
  selected=probe(page);assert distance(before,selected)>1,(before,selected)
