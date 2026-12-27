@@ -47,6 +47,34 @@ with sync_playwright() as p:
  start.click();expect(hud).to_contain_text('drive',timeout=60000)
  drive=subject(hud);assert abs(drive[0]-118.7387)<.00002 and distance(drive,probe)<60
  assert point_probe(page)==probe
+ # Explicit reposition far from the finite mapped road must refuse; ordinary
+ # probing leaves the existing virtual driver stationary. Zoom out manually,
+ # then sample visible map points (not private map state) until one qualifies.
+ canvas.hover();page.mouse.wheel(0,900);page.wait_for_timeout(1200)
+ def road_distance(probe):
+  return distance(probe,(118.7387,max(9.73915,min(9.73925,probe[1]))))
+ def click_probe(predicate):
+  for x,y in [(.50,.45),(.25,.65),(.68,.6),(.30,.5),(.70,.5),(.50,.55),(.45,.5),(.55,.5),(.50,.5)]:
+   canvas.click(position={'x':box['width']*x,'y':box['height']*y})
+   q=point_probe(page)
+   if predicate(q):return q
+  raise AssertionError('No visible qualifying controlled probe')
+ far=click_probe(lambda q:road_distance(q)>80)
+ assert distance(subject(hud),drive)<.1
+ start.click();expect(status).to_contain_text('No eligible mapped road within 60 m',timeout=60000)
+ expect(hud).not_to_have_attribute('data-subject-lng',re.compile('.+'))
+ assert point_probe(page)==far
+ # Return the visible map toward the known fixture road using the existing
+ # map place navigation, then select and explicitly resume from a qualifying
+ # probe. The failed old anchor is not resurrected.
+ page.locator('.places').get_by_role('button',name='Puerto Princesa',exact=True).click()
+ expect(hud).to_contain_text('drive',timeout=60000)
+ recovery_probe=point_probe(page)
+ assert road_distance(recovery_probe)<60
+ start.click();expect(hud).to_contain_text('drive',timeout=60000)
+ drive=subject(hud);assert road_distance(drive)<3
+ assert point_probe(page)==recovery_probe
+ probe=recovery_probe
  # Turn while continually holding forward, including the perpendicular/no-road
  # heading. The old code can stop turning when graph translation refuses.
  page.locator('#travel-start-here').evaluate('(e)=>e.blur()')
@@ -70,7 +98,7 @@ with sync_playwright() as p:
  assert point_probe(page)==probe
  page.get_by_role('button',name='Overview',exact=True).click();expect(start).not_to_be_visible()
  assert not errors,errors
- report={'kind':'controlled map/DEM; actual browser and keyboard','initialWalk':initial,'inspectedProbe':probe,'walkReposition':walk,'driveReposition':drive,'driveEdge':edge,'driveTurned':turned,'turnDegrees':delta(old,new),'flightReposition':flew,'probeUnchanged':True}
+ report={'kind':'controlled map/DEM; actual browser and keyboard','initialWalk':initial,'inspectedProbe':probe,'walkReposition':walk,'driveReposition':drive,'farRefusedProbe':far,'recoveryProbe':recovery_probe,'driveEdge':edge,'driveTurned':turned,'turnDegrees':delta(old,new),'flightReposition':flew,'probeUnchanged':True}
  print(report,flush=True);Path('browser-travel-reposition-evidence.json').write_text(json.dumps(report,indent=2))
  page.screenshot(path='browser-travel-reposition.png')
  browser.close()

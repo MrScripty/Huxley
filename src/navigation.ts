@@ -58,7 +58,7 @@ export class Navigation {
    * loading view asks the actual source for local features before anchoring. */
   startAt(point:Point):void {
     if(this.mode==='overview'||![point.lng,point.lat].every(Number.isFinite)||Math.abs(point.lng)>180||Math.abs(point.lat)>85)return;
-    this.pauseAtMap();this.position={...point};
+    this.pauseAtMap();this.graph=null;this.position={...point};
     this.map.jumpTo({center:[point.lng,point.lat],zoom:17,pitch:45,bearing:this.bearing});
     this.status(this.mode==='fly'?'Loading terrain at selected virtual flight start. Location probe unchanged.':`Loading mapped local geography at selected ${this.mode} start. Location probe unchanged.`);
   }
@@ -99,7 +99,7 @@ export class Navigation {
       if(!this.graph){this.status('Mapped road topology unavailable or loading; drive paused.');this.poseDirty=true;return;}
       if(!this.driveAnchored){
         roadState=anchorRoad(this.graph,p,60);
-        if(!roadState){this.status('No eligible mapped road within 60 m in loaded tiles. Select a road in view and use Start drive here.');return;}
+        if(!roadState){this.poseDirty=false;this.status('No eligible mapped road within 60 m in loaded tiles. Select a road in view and use Start drive here.');return;}
         driveStartNote=`Virtual start ${nearestSegmentPoint(p,roadState.point,roadState.point).distance.toFixed(0)} m from requested position on mapped road geometry; location probe unchanged. `;
         p=roadState.point;
       }
