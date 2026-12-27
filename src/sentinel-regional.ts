@@ -29,11 +29,14 @@ export function installRegionalSentinel(map:GLMap,writeStatus:(text:string)=>voi
  let enabled=false,epoch=0;
  const inflight=new Map<string,number>();
  const failed=new Set<string>();
+ const displayUrls=new Map<string,string>();
+ const releaseDisplay=(id:string)=>{const url=displayUrls.get(id);if(url){URL.revokeObjectURL(url);displayUrls.delete(id);}};
  const sourceId=(t:RegionalTile)=>regionalOverlayPrefix+t.id;
  const detach=(t:RegionalTile)=>{
   const id=sourceId(t);
   if(map.getLayer(id))map.removeLayer(id);
   if(map.getSource(id))map.removeSource(id);
+  releaseDisplay(id);
  };
  const view=():Rect=>{const b=map.getBounds();return[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()]};
  async function add(t:RegionalTile,token:number){
@@ -42,8 +45,10 @@ export function installRegionalSentinel(map:GLMap,writeStatus:(text:string)=>voi
   inflight.set(t.id,token);
   try{
    const original=await t.image();
-   const image=tiles===sentinelRegionalTiles?await prepareDisplay(t.id,original):original;
    if(!enabled||epoch!==token||!tileIntersects(t,view())||map.getSource(id))return;
+   const image=tiles===sentinelRegionalTiles?await prepareDisplay(t.id,original):original;
+   if(!enabled||epoch!==token||!tileIntersects(t,view())||map.getSource(id)){if(image.startsWith('blob:'))URL.revokeObjectURL(image);return;}
+   if(image.startsWith('blob:'))displayUrls.set(id,image);
    map.addSource(id,{type:'image',url:image,coordinates:tileCoordinates(t.bounds)});
    const before=overlayBefore(map.getStyle().layers??[],id as `${typeof regionalOverlayPrefix}${string}`);
    map.addLayer({id,type:'raster',source:id,paint:{
@@ -66,6 +71,8 @@ export function installRegionalSentinel(map:GLMap,writeStatus:(text:string)=>voi
    if(tileIntersects(t,b))void add(t,epoch);else detach(t);
   }
  }
+ // A visible source holds only one temporary encoded image. Keep its URL for
+ // possible renderer reload until source detaches; do not retain it offscreen.
  map.on('moveend',refresh);
  map.on('error',e=>{
   if(enabled&&'sourceId' in e&&typeof e.sourceId==='string'&&e.sourceId.startsWith(regionalOverlayPrefix)){
