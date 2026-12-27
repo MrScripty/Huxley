@@ -80,7 +80,7 @@ export async function requireRegionalWaterEdgeDigest(bytes:Uint8Array,expected:s
 /** Strictly accepts the two actual source forms: VP8 or VP8X, ALPH, VP8.
  * Preserve every color bit, require bounds/padding/unique alpha, and reject all
  * unexpected structures rather than trying to repair other WebP variants. */
-export function replaceRegionalWebpAlpha(original:Uint8Array,alpha:Uint8Array,width:number,height:number):Uint8Array{
+export function replaceRegionalWebpAlpha(original:Uint8Array,alpha:Uint8Array,width:number,height:number):Uint8Array<ArrayBuffer>{
  if(original.length<20||four(original,0)!=='RIFF'||four(original,8)!=='WEBP'||!alpha.length||
     !Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width>16777216||height>16777216)throw Error('Invalid WebP header');
  const dv=new DataView(original.buffer,original.byteOffset,original.byteLength);if(dv.getUint32(4,true)!==original.length-8)throw Error('Invalid RIFF length');
