@@ -2,7 +2,7 @@
 the same source WebP and forcing mask fetch failure. Candidate uses exact mask.
 No live third-party provider is needed for this source-based comparison.
 """
-import base64,hashlib,json,os,re
+import base64,hashlib,json,os,re,gzip
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 source=Path(__file__).with_name('sentinel-regional-live.py').read_text()
@@ -14,6 +14,7 @@ assets=repo/'src/sentinel-regional-assets'
 with sync_playwright() as p:
  browser=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
  page=browser.new_page(viewport={'width':1280,'height':850})
+ page.add_init_script("""(()=>{const original=URL.createObjectURL.bind(URL),revoke=URL.revokeObjectURL.bind(URL);window.edgeBlobSizes={};window.edgeBlobRevoked=[];URL.createObjectURL=b=>{const url=original(b);if(b.type==='image/png')window.edgeBlobSizes[url]=b.size;return url};URL.revokeObjectURL=url=>{if(url in window.edgeBlobSizes)window.edgeBlobRevoked.push(url);revoke(url)}})()""")
  errors=[];seen={}
  page.on('pageerror',lambda e:errors.append(str(e)))
  style={'version':8,'sources':{},'layers':[{'id':'background','type':'background','paint':{'background-color':'#678fa8'}}]}
@@ -69,5 +70,22 @@ with sync_playwright() as p:
  assert changes>40 and changes/(w*h)<.05,(changes,w,h)
  assert not errors,errors
  report={'camera':'Island extent fixed without navigation between images','changedPixelsRGB15':changes,'totalPixels':w*h,'maskBytes':sum(len(r.body()) for r in seen.values()),'sourceQualifiedBoundaryAlphaReduction':1-receipt['totals']['cutoffAlphaSum']/(255*receipt['totals']['cutoffSamples'])}
+ sizes=page.evaluate('Object.values(window.edgeBlobSizes)');assert len(sizes)==len(expect_meta),(sizes,len(expect_meta))
+ report['visiblePngBytes']=sum(sizes);report['largestPngBytes']=max(sizes)
+ report['largestDecodedImageBytes']=max(t['width']*t['height']*4 for t in expect_meta.values())
+ regional.uncheck();page.wait_for_timeout(500)
+ assert page.evaluate('window.edgeBlobRevoked.length')==len(sizes)
+ # Replay one same-size tampered mask; only exact intact masks may produce URLs.
+ target='N09E118'
+ def tampered(route):
+  raw=bytearray(gzip.decompress((repo/'public/data/regional-water-edge'/f'{target}.bin.gz').read_bytes()));raw[0]^=255
+  route.fulfill(body=gzip.compress(raw),content_type='application/gzip')
+ page.route('**/data/regional-water-edge/N09E118.bin.gz',tampered)
+ regional.check();page.wait_for_timeout(3500)
+ now=page.evaluate('Object.values(window.edgeBlobSizes)');assert len(now)-len(sizes)==len(expect_meta)-1,(len(now),len(sizes))
+ report['tamperedSameLengthFallback']=True
+ regional.uncheck();page.wait_for_timeout(500)
+ assert page.evaluate('window.edgeBlobRevoked.length')==len(now)
+ assert not errors,errors
  print(report,flush=True);Path('regional-water-edge-evidence.json').write_text(json.dumps(report,indent=2))
  browser.close()
