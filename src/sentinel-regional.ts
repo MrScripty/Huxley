@@ -47,8 +47,8 @@ export function installRegionalSentinel(map:GLMap,writeStatus:(text:string)=>voi
   try{
    const original=await t.image();
    if(!enabled||epoch!==token||!tileIntersects(t,view())||map.getSource(id))return;
-   // Serialize expensive display decode/encode. Recheck visibility and epoch
-   // before starting so queued old views never allocate obsolete canvases.
+   // Serialize display fetch/digest. Recheck visibility and epoch
+   // before starting so queued old views never allocate obsolete image buffers.
    const prepare=()=>enabled&&epoch===token&&tileIntersects(t,view())?prepareDisplay(t.id,original):Promise.resolve(original);
    let image=original;
    if(tiles===sentinelRegionalTiles){const next=displayQueue.then(prepare);displayQueue=next.then(()=>{},()=>{});image=await next;}

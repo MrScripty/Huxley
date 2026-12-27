@@ -1,7 +1,7 @@
-"""Regenerate display-only alpha masks from existing pinned regional WebPs, existing 100m
+"""Regenerate display-only alpha masks and lossless encoded WebP alpha chunks from existing pinned regional WebPs, existing 100m
 WorldCover classification GeoTIFF and published masked GEBCO preview. No network.
 Usage: /usr/bin/python3 scripts/derive-regional-water-edge.py map100.tif output-dir
-Requires GDAL, Pillow, numpy, scipy. Original assets are never modified.
+Requires GDAL, Pillow 11.1.0 with system WebP encoder, numpy, scipy. Reproduction checks pinned hashes. Original assets are never modified.
 """
 import re,json,base64,io,gzip,hashlib,sys
 from pathlib import Path
@@ -33,5 +33,30 @@ for t in rows:
  expected=next(r for r in json.loads((root/'docs/regional-water-edge-receipt.json').read_text())['rows'] if r['id']==t['id'])
  assert hashlib.sha256(mask.tobytes()).hexdigest()==expected['maskSHA256']
  assert int(selected.sum())==expected['changed']
- if selected.any():(out/(t['id']+'.bin.gz')).write_bytes(comp)
- print(t['id'],int(selected.sum()),len(comp))
+ if not selected.any():continue
+ (out/(t['id']+'.bin.gz')).write_bytes(comp)
+ import struct
+ def chunks(r):
+  o=12
+  while o<len(r):
+   n=struct.unpack_from('<I',r,o+4)[0];yield r[o:o+4],r[o+8:o+8+n];o+=8+n+(n%2)
+ def assemble(parts):
+  body=b'WEBP'+b''.join(k+struct.pack('<I',len(v))+v+(b'\0' if len(v)%2 else b'') for k,v in parts)
+  return b'RIFF'+struct.pack('<I',len(body))+body
+ payload=base64.b64decode(re.search(r'base64,([A-Za-z0-9+/=]+)',(root/'src/sentinel-regional-assets'/(t['id']+'.ts')).read_text())[1])
+ adjusted=np.array(a,copy=True);adjusted[:,:,3]=np.rint(a[:,:,3].astype(np.float32)*mask/255).astype(np.uint8)
+ im=np.empty_like(adjusted);im[:,:,:3]=0;im[:,:,3]=adjusted[:,:,3]
+ f=io.BytesIO();Image.fromarray(im).save(f,format='WEBP',quality=75,alpha_quality=100,method=6,exact=True)
+ alpha=next(v for k,v in chunks(f.getvalue()) if k==b'ALPH')
+ parts=list(chunks(payload));existing=any(k==b'ALPH' for k,v in parts)
+ if not existing:
+  ext=b'\x10\x00\x00\x00'+(wi-1).to_bytes(3,'little')+(h-1).to_bytes(3,'little')
+  parts=[(b'VP8X',ext),(b'ALPH',alpha)]+parts
+ rebuilt=assemble([(k,alpha if k==b'ALPH' else v) for k,v in parts])
+ b=np.asarray(Image.open(io.BytesIO(rebuilt)).convert('RGBA'))
+ assert np.array_equal(a[:,:,:3],b[:,:,:3]),t['id']
+ assert np.array_equal(adjusted,b),t['id']
+ assert hashlib.sha256(alpha).hexdigest()==expected['alphaSHA256']
+ assert hashlib.sha256(rebuilt).hexdigest()==expected['displaySHA256']
+ (out/(t['id']+'.alpha')).write_bytes(alpha)
+ print(t['id'],int(selected.sum()),len(comp),len(alpha),len(rebuilt))
