@@ -1,0 +1,122 @@
+{
+  "source": "ESA WorldCover 2021 class 80, existing 100m dominant class raster; GEBCO 2026 existing conservatively masked 30 arc-second offshore data",
+  "sourceWorldCoverNativeSha256": [
+    "d697fad61a4d03c146401ab4e0fbf25fa87ffd2c96a5ee306317cefe9600be27",
+    "010093a608ee7ca21a9f6f4b16bef00fba5eff8fc7fb219640b690ac7bab34cc"
+  ],
+  "sourceWorldCover100mSha256": "a1dd22abb241dc72b76dc8c5773d0e8fc85013a9afaf6131302d57348cad733f",
+  "method": "Mosaic all regional original valid-alpha cells in 1/1500° geographic grid. Compute Euclidean distance from true exterior over mosaic, not individual file margins. Project image pixel centers into existing Web Mercator 100m classification and qualify class 80 water with distance >12 cells from any non-water/unknown. Independently use conservative GEBCO masked cells at ≥20 m depth and distance >1 cell from any shallow/excluded cell. Feather inward over 20 source pixels with both geographic safety factors tapered; preserve original alpha exactly outside mask. These are historical classifications and modeled bathymetry for conservative display qualification, not verified real-time coastline or depth. Native imagery and all analytical data unchanged.",
+  "rows": [
+    {
+      "id": "N08E117",
+      "width": 1258,
+      "height": 1023,
+      "changed": 11189,
+      "zero": 74,
+      "cutoffSamples": 778,
+      "cutoffAlphaSum": 109460,
+      "minWaterDistance": 25.942243542145693,
+      "minDepthDistance": 1.4142135623730951,
+      "maskSHA256": "57294515a6a618e76990d0a10d2980c52f5329101cbb017087a29cfb41b84a6c",
+      "gzipBytes": 3623
+    },
+    {
+      "id": "N08E118",
+      "width": 117,
+      "height": 197,
+      "changed": 1243,
+      "zero": 51,
+      "cutoffSamples": 76,
+      "cutoffAlphaSum": 3200,
+      "minWaterDistance": 40.311288741492746,
+      "minDepthDistance": 1.4142135623730951,
+      "maskSHA256": "fb674ec11f76926e25c598935be5a8f67d09ec1e46639dec8555d4c3fa8b48e1",
+      "gzipBytes": 282
+    },
+    {
+      "id": "N09E117",
+      "width": 586,
+      "height": 440,
+      "changed": 1916,
+      "zero": 25,
+      "cutoffSamples": 143,
+      "cutoffAlphaSum": 14261,
+      "minWaterDistance": 26.832815729997478,
+      "minDepthDistance": 1.4142135623730951,
+      "maskSHA256": "039c552e4b7b7ff65222be615514bf6639bf94b442d53f1c2124fa765832f205",
+      "gzipBytes": 792
+    },
+    {
+      "id": "N09E118",
+      "width": 1500,
+      "height": 1500,
+      "changed": 42413,
+      "zero": 1338,
+      "cutoffSamples": 2484,
+      "cutoffAlphaSum": 147352,
+      "minWaterDistance": 20,
+      "minDepthDistance": 1.4142135623730951,
+      "maskSHA256": "300c2afa71efb2ef4ecedbf0800f9230ed8c9b8bb2d0848b81a5ea32fe47d84e",
+      "gzipBytes": 9844
+    },
+    {
+      "id": "N09E119",
+      "width": 54,
+      "height": 24,
+      "changed": 0,
+      "zero": 0,
+      "cutoffSamples": 0,
+      "cutoffAlphaSum": 0,
+      "minWaterDistance": null,
+      "minDepthDistance": null,
+      "maskSHA256": "c561f0815fecaf74a2f375f05e41536825cb806926c37431f0ba2657999bdba5",
+      "gzipBytes": 32
+    },
+    {
+      "id": "N10E118",
+      "width": 552,
+      "height": 636,
+      "changed": 14981,
+      "zero": 690,
+      "cutoffSamples": 853,
+      "cutoffAlphaSum": 16174,
+      "minWaterDistance": 26.248809496813376,
+      "minDepthDistance": 1.4142135623730951,
+      "maskSHA256": "cf2f9f0821c9d90b54df1ff47e5ce968235df05ca1e5691861a37670a87062f6",
+      "gzipBytes": 2335
+    },
+    {
+      "id": "N10E119",
+      "width": 1023,
+      "height": 1500,
+      "changed": 21248,
+      "zero": 604,
+      "cutoffSamples": 1356,
+      "cutoffAlphaSum": 102229,
+      "minWaterDistance": 17.08800749063506,
+      "minDepthDistance": 1.4142135623730951,
+      "maskSHA256": "89e3edd9193f0bca4d16d00caf56d880ec0f2748d74db3d0c90f752c6cc17dba",
+      "gzipBytes": 5130
+    },
+    {
+      "id": "N11E119",
+      "width": 433,
+      "height": 657,
+      "changed": 7886,
+      "zero": 289,
+      "cutoffSamples": 495,
+      "cutoffAlphaSum": 22564,
+      "minWaterDistance": 21.18962010041709,
+      "minDepthDistance": 1.4142135623730951,
+      "maskSHA256": "809b13e9224b8690b8a5e56322484c6f3c2277e647f8e1b01d427f0a5f852756",
+      "gzipBytes": 1479
+    }
+  ],
+  "totals": {
+    "originalValid": 3623424,
+    "changed": 100876,
+    "cutoffSamples": 6185,
+    "cutoffAlphaSum": 415240,
+    "compressedBytes": 23485
+  }
+}
