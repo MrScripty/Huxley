@@ -93,7 +93,10 @@ export async function featherRegionalWaterEdge(id:string,image:string):Promise<s
    const ctx=canvas.getContext('2d');if(!ctx)throw Error('Display canvas unavailable');
    ctx.drawImage(b,0,0);const pixels=ctx.getImageData(0,0,b.width,b.height);
    applyRegionalWaterEdgeAlpha(pixels.data,mask);ctx.putImageData(pixels,0,0);
-   return canvas.toDataURL('image/png');
+   const png=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Display encoding failed')),'image/png'));
+   // Avoid a JS-resident base64 copy; MapLibre will take ownership of the image
+   // bytes. Installer revokes this transient URL once source upload completes.
+   return URL.createObjectURL(png);
   }finally{b.close();}
  }catch{return image;}
 }
