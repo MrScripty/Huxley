@@ -73,6 +73,11 @@ export function applyRegionalWaterEdgeAlpha(rgba:Uint8ClampedArray,mask:Uint8Arr
 }
 /** On first regional image load only, lazily decode the original and its tiny mask.
  * A missing, mismatched or unsupported mask fails back to the exact source image. */
+export async function verifyRegionalWaterEdgeMask(mask:Uint8Array,meta:{width:number;height:number;maskSHA256:string}):Promise<void>{
+ if(mask.length!==meta.width*meta.height)throw Error('Display mask dimensions changed');
+ const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new Uint8Array(mask)))).map(v=>v.toString(16).padStart(2,'0')).join('');
+ if(sha!==meta.maskSHA256)throw Error('Display mask integrity failed');
+}
 export async function featherRegionalWaterEdge(id:string,image:string):Promise<string>{
  const meta=regionalWaterEdgeTiles.find(t=>t.id===id);
  if(!meta||!meta.changed||typeof document==='undefined')return image;
@@ -80,7 +85,7 @@ export async function featherRegionalWaterEdge(id:string,image:string):Promise<s
   const response=await fetch(new URL('data/regional-water-edge/'+id+'.bin.gz',document.baseURI));
   if(!response.ok||!response.body)throw Error('Display mask unavailable');
   const mask=new Uint8Array(await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
-  if(mask.length!==meta.width*meta.height)throw Error('Display mask dimensions changed');
+  await verifyRegionalWaterEdgeMask(mask,meta);
   const b=await createImageBitmap(await(await fetch(image)).blob());
   try{
    if(b.width!==meta.width||b.height!==meta.height)throw Error('Source dimensions changed');
